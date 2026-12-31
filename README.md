@@ -15,6 +15,8 @@ pnpm dev            # API + static web on http://127.0.0.1:8787
 pnpm dev:web        # Vite dev server on http://127.0.0.1:5173 (proxies /api)
 pnpm test           # Vitest suites across the workspace
 pnpm typecheck
+pnpm lint           # oxlint
+pnpm format:check   # oxfmt
 pnpm docs:check
 pnpm specs:check    # Quint model checking (revisions, sync, jobs, github)
 pnpm eval:retrieval # lexical retrieval benchmark

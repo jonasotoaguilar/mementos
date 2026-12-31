@@ -5,7 +5,10 @@ import { slugify } from "@mementos/markdown";
 import type { SearchHit, SearchQuery } from "@mementos/contracts";
 
 function quoteToken(token: string): string {
-  const cleaned = token.replace(/["*^():]/g, " ").replace(/\s+/g, " ").trim();
+  const cleaned = token
+    .replace(/["*^():]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return cleaned;
 }
 
@@ -14,7 +17,8 @@ export function buildFtsQuery(input: string): string {
     .split(/\s+/)
     .map(quoteToken)
     .filter((t) => t.length > 0);
-  if (tokens.length === 0) throw new DomainError("bad_request", "Search query has no searchable terms");
+  if (tokens.length === 0)
+    throw new DomainError("bad_request", "Search query has no searchable terms");
   return tokens.map((t) => `"${t.replace(/"/g, '""')}"*`).join(" AND ");
 }
 
@@ -45,10 +49,18 @@ export function splitSections(markdown: string): Section[] {
       current.lines.push(line);
     }
   }
-  return sections.map((s) => ({ id: s.id, title: s.title, text: s.lines.join("\n").trim(), start: s.start }));
+  return sections.map((s) => ({
+    id: s.id,
+    title: s.title,
+    text: s.lines.join("\n").trim(),
+    start: s.start,
+  }));
 }
 
-export function sectionText(markdown: string, sectionId: string): { title: string; text: string } | null {
+export function sectionText(
+  markdown: string,
+  sectionId: string,
+): { title: string; text: string } | null {
   const sections = splitSections(markdown);
   const found = sections.find((s) => s.id === sectionId);
   return found ? { title: found.title, text: found.text } : null;
@@ -102,12 +114,20 @@ export class SearchService {
       const markdown = row.markdown as string;
       let sections = splitSections(markdown);
       if (query.section) {
-        sections = sections.filter((s) => s.id === query.section || slugify(s.title) === query.section);
+        sections = sections.filter(
+          (s) => s.id === query.section || slugify(s.title) === query.section,
+        );
         if (sections.length === 0) continue;
       }
       const matchingSection =
-        sections.find((s) => terms.some((t) => s.text.toLowerCase().includes(t) || s.title.toLowerCase().includes(t))) ?? sections[0] ?? null;
-      const linkRows = db.prepare("SELECT target_title FROM note_links WHERE source_note_id = ?").all(String(row.note_id)) as { target_title: string }[];
+        sections.find((s) =>
+          terms.some((t) => s.text.toLowerCase().includes(t) || s.title.toLowerCase().includes(t)),
+        ) ??
+        sections[0] ??
+        null;
+      const linkRows = db
+        .prepare("SELECT target_title FROM note_links WHERE source_note_id = ?")
+        .all(String(row.note_id)) as { target_title: string }[];
       items.push({
         noteId: row.note_id as string,
         title: row.title as string,
@@ -119,7 +139,7 @@ export class SearchService {
         state: row.state as SearchHit["state"],
         projectId: (row.project_id as string | null) ?? null,
         tags: JSON.parse(row.tags as string) as string[],
-        links: query.expandRelations ? linkRows.map((l) => l.target_title) : []
+        links: query.expandRelations ? linkRows.map((l) => l.target_title) : [],
       });
     }
     return { items, nextCursor: hasMore ? this.encodeOffset(offset + query.limit) : null };
@@ -145,7 +165,9 @@ export class SearchService {
 
   private decodeOffset(cursor: string): number {
     try {
-      const parsed = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as { offset?: number };
+      const parsed = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as {
+        offset?: number;
+      };
       if (typeof parsed.offset !== "number" || parsed.offset < 0) throw new Error("bad");
       return parsed.offset;
     } catch {
@@ -159,11 +181,13 @@ export class SearchService {
       db.exec("DELETE FROM notes_fts");
       const notes = db.prepare("SELECT * FROM notes").all() as Row[];
       const insert = db.prepare(
-        "INSERT INTO notes_fts (note_id, title, markdown, tags, properties, attachment_text) VALUES (?, ?, ?, ?, ?, ?)"
+        "INSERT INTO notes_fts (note_id, title, markdown, tags, properties, attachment_text) VALUES (?, ?, ?, ?, ?, ?)",
       );
       for (const row of notes) {
         const texts = db
-          .prepare("SELECT text FROM attachment_texts WHERE attachment_id IN (SELECT id FROM attachments WHERE note_id = ?)")
+          .prepare(
+            "SELECT text FROM attachment_texts WHERE attachment_id IN (SELECT id FROM attachments WHERE note_id = ?)",
+          )
           .all(row.id as string) as { text: string }[];
         insert.run(
           row.id as string,
@@ -171,7 +195,7 @@ export class SearchService {
           row.markdown as string,
           (JSON.parse(row.tags as string) as string[]).join(" "),
           String(row.properties),
-          texts.map((t) => t.text).join("\n")
+          texts.map((t) => t.text).join("\n"),
         );
       }
       return { indexed: notes.length, notes: notes.length };

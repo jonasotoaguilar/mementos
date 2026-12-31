@@ -2,6 +2,9 @@
   "name": "@mementos/cli",
   "version": "0.1.0",
   "private": true,
+  "bin": {
+    "mementos": "./src/index.ts"
+  },
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -11,9 +14,6 @@
   "scripts": {
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
-  },
-  "bin": {
-    "mementos": "./src/index.ts"
   },
   "dependencies": {
     "@mementos/client": "workspace:*",

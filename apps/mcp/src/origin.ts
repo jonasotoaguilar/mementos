@@ -1,5 +1,8 @@
 /** Returns true when the Origin header is allowed (loopback-only by default). */
-export function isOriginAllowed(origin: string | undefined, allowlistEnv = process.env.MEMENTOS_MCP_ORIGINS): boolean {
+export function isOriginAllowed(
+  origin: string | undefined,
+  allowlistEnv = process.env.MEMENTOS_MCP_ORIGINS,
+): boolean {
   if (!origin) return true; // non-browser local clients (stdio/curl) send no Origin
   const allowed = (allowlistEnv ?? "")
     .split(",")

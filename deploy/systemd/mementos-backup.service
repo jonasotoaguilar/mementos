@@ -1,0 +1,12 @@
+[Unit]
+Description=Mementos consistent backup (SQLite VACUUM INTO + uploads)
+After=mementos.service
+
+[Service]
+Type=oneshot
+User=mementos
+Group=mementos
+WorkingDirectory=/opt/mementos
+Environment=MEMENTOS_DB=/var/lib/mementos/mementos.db
+Environment=MEMENTOS_UPLOADS=/var/lib/mementos/uploads
+ExecStart=/opt/mementos/deploy/scripts/backup.sh /var/backups/mementos

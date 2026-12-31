@@ -15,9 +15,9 @@
   "dependencies": {
     "@mementos/contracts": "workspace:*",
     "@mementos/markdown": "workspace:*",
-    "@mementos/templates": "workspace:*",
-    "@mementos/study": "workspace:*",
     "@mementos/progression": "workspace:*",
+    "@mementos/study": "workspace:*",
+    "@mementos/templates": "workspace:*",
     "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {

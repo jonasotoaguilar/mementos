@@ -10,6 +10,8 @@ describe("contracts", () => {
   });
   it("validates note input and error envelope", () => {
     expect(noteCreateInputSchema.parse({ markdown: "hi" }).markdown).toBe("hi");
-    expect(errorEnvelopeSchema.parse({ error: { code: "not_found", message: "x" } }).error.code).toBe("not_found");
+    expect(
+      errorEnvelopeSchema.parse({ error: { code: "not_found", message: "x" } }).error.code,
+    ).toBe("not_found");
   });
 });

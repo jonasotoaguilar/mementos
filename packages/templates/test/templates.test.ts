@@ -5,7 +5,7 @@ import {
   importTemplates,
   validateNoteAgainstTemplate,
   validateTemplateDefinition,
-  validateTemplateValues
+  validateTemplateValues,
 } from "../src/index.js";
 
 describe("BUILTIN_TEMPLATES", () => {
@@ -14,13 +14,35 @@ describe("BUILTIN_TEMPLATES", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(slugs).toEqual(
       expect.arrayContaining([
-        "blank", "quick", "daily-note", "reminder", "shopping-list", "daily-checklist",
-        "idea", "feature-request", "bug-report", "task", "adr", "rfc",
-        "technical-reference", "code-snippet", "research-note", "experiment",
-        "source-note", "cornell-note", "concept", "lecture", "worked-example",
-        "agenda", "meeting-notes", "decisions", "tutorial", "how-to",
-        "explanation", "reference"
-      ])
+        "blank",
+        "quick",
+        "daily-note",
+        "reminder",
+        "shopping-list",
+        "daily-checklist",
+        "idea",
+        "feature-request",
+        "bug-report",
+        "task",
+        "adr",
+        "rfc",
+        "technical-reference",
+        "code-snippet",
+        "research-note",
+        "experiment",
+        "source-note",
+        "cornell-note",
+        "concept",
+        "lecture",
+        "worked-example",
+        "agenda",
+        "meeting-notes",
+        "decisions",
+        "tutorial",
+        "how-to",
+        "explanation",
+        "reference",
+      ]),
     );
     expect(BUILTIN_TEMPLATES.length).toBe(28);
     for (const t of BUILTIN_TEMPLATES) {
@@ -32,7 +54,10 @@ describe("BUILTIN_TEMPLATES", () => {
     const task = BUILTIN_TEMPLATES.find((t) => t.slug === "task")!;
     expect(task.capabilities).toContain("task");
     const adr = BUILTIN_TEMPLATES.find((t) => t.slug === "adr")!;
-    expect(adr.fields.find((f) => f.key === "status")).toMatchObject({ required: true, type: "select" });
+    expect(adr.fields.find((f) => f.key === "status")).toMatchObject({
+      required: true,
+      type: "select",
+    });
     const bug = BUILTIN_TEMPLATES.find((t) => t.slug === "bug-report")!;
     expect(bug.fields.find((f) => f.key === "steps")).toMatchObject({ required: true });
   });
@@ -64,14 +89,20 @@ describe("validateTemplateValues", () => {
 
   it("validates number/select/boolean/date and applies defaults", () => {
     const tpl = {
-      slug: "t", name: "T", category: "general" as const, description: "", markdown: "n={{n}} b={{b}} d={{d}} s={{s}}",
-      defaultTags: [], actions: [], capabilities: [] as never[],
+      slug: "t",
+      name: "T",
+      category: "general" as const,
+      description: "",
+      markdown: "n={{n}} b={{b}} d={{d}} s={{s}}",
+      defaultTags: [],
+      actions: [],
+      capabilities: [] as never[],
       fields: [
         { key: "n", label: "N", type: "number" as const, required: true },
         { key: "b", label: "B", type: "boolean" as const, required: false, defaultValue: true },
         { key: "d", label: "D", type: "date" as const, required: false },
-        { key: "s", label: "S", type: "select" as const, required: true, options: ["a", "b"] }
-      ]
+        { key: "s", label: "S", type: "select" as const, required: true, options: ["a", "b"] },
+      ],
     };
     const ok = validateTemplateValues(tpl, { n: "42", d: "2026-01-15", s: "a" });
     expect(ok.ok, JSON.stringify(ok.errors)).toBe(true);
@@ -90,22 +121,34 @@ describe("validateTemplateValues", () => {
 describe("definition validation & import/export", () => {
   it("rejects duplicate field keys and select without options", () => {
     const dup = validateTemplateDefinition({
-      slug: "x", name: "X", category: "general", markdown: "", fields: [
-        { key: "a", label: "A", type: "text" }, { key: "a", label: "A2", type: "text" }
-      ]
+      slug: "x",
+      name: "X",
+      category: "general",
+      markdown: "",
+      fields: [
+        { key: "a", label: "A", type: "text" },
+        { key: "a", label: "A2", type: "text" },
+      ],
     });
     expect(dup.ok).toBe(false);
     expect(Object.values(dup.errors).flat().join(" ")).toMatch(/duplicate/i);
 
     const sel = validateTemplateDefinition({
-      slug: "x", name: "X", category: "general", markdown: "", fields: [
-        { key: "s", label: "S", type: "select" }
-      ]
+      slug: "x",
+      name: "X",
+      category: "general",
+      markdown: "",
+      fields: [{ key: "s", label: "S", type: "select" }],
     });
     expect(sel.ok).toBe(false);
     expect(Object.values(sel.errors).flat().join(" ")).toMatch(/options/i);
 
-    const badCat = validateTemplateDefinition({ slug: "x", name: "X", category: "nope", markdown: "" });
+    const badCat = validateTemplateDefinition({
+      slug: "x",
+      name: "X",
+      category: "nope",
+      markdown: "",
+    });
     expect(badCat.ok).toBe(false);
   });
 

@@ -16,17 +16,66 @@ export const SESSION_MODES: readonly SessionMode[] = [
   "practice",
   "focus",
   "mixed",
-  "exam_simulation"
+  "exam_simulation",
 ];
 
 const META: Record<SessionMode, ModeMeta> = {
-  review: { mode: "review", label: "Review", description: "Due cards first, rated Again to Easy.", revealsAnswers: true, feedback: true, defaultLimit: 20 },
-  quiz: { mode: "quiz", label: "Quiz", description: "Answer, then check feedback right away.", revealsAnswers: true, feedback: true, defaultLimit: 20 },
-  free_recall: { mode: "free_recall", label: "Free Recall", description: "Recall aloud from memory before checking the answer.", revealsAnswers: true, feedback: true, defaultLimit: 20 },
-  practice: { mode: "practice", label: "Practice", description: "Extra reps on active cards, with feedback.", revealsAnswers: true, feedback: true, defaultLimit: 20 },
-  focus: { mode: "focus", label: "Focus", description: "Short due-first session for one notebook.", revealsAnswers: true, feedback: true, defaultLimit: 10 },
-  mixed: { mode: "mixed", label: "Mixed Review", description: "Due cards interleaved across notebooks.", revealsAnswers: true, feedback: true, defaultLimit: 20 },
-  exam_simulation: { mode: "exam_simulation", label: "Exam Simulation", description: "Fixed sequence, no answers or feedback until the end.", revealsAnswers: false, feedback: false, defaultLimit: 20 }
+  review: {
+    mode: "review",
+    label: "Review",
+    description: "Due cards first, rated Again to Easy.",
+    revealsAnswers: true,
+    feedback: true,
+    defaultLimit: 20,
+  },
+  quiz: {
+    mode: "quiz",
+    label: "Quiz",
+    description: "Answer, then check feedback right away.",
+    revealsAnswers: true,
+    feedback: true,
+    defaultLimit: 20,
+  },
+  free_recall: {
+    mode: "free_recall",
+    label: "Free Recall",
+    description: "Recall aloud from memory before checking the answer.",
+    revealsAnswers: true,
+    feedback: true,
+    defaultLimit: 20,
+  },
+  practice: {
+    mode: "practice",
+    label: "Practice",
+    description: "Extra reps on active cards, with feedback.",
+    revealsAnswers: true,
+    feedback: true,
+    defaultLimit: 20,
+  },
+  focus: {
+    mode: "focus",
+    label: "Focus",
+    description: "Short due-first session for one notebook.",
+    revealsAnswers: true,
+    feedback: true,
+    defaultLimit: 10,
+  },
+  mixed: {
+    mode: "mixed",
+    label: "Mixed Review",
+    description: "Due cards interleaved across notebooks.",
+    revealsAnswers: true,
+    feedback: true,
+    defaultLimit: 20,
+  },
+  exam_simulation: {
+    mode: "exam_simulation",
+    label: "Exam Simulation",
+    description: "Fixed sequence, no answers or feedback until the end.",
+    revealsAnswers: false,
+    feedback: false,
+    defaultLimit: 20,
+  },
 };
 
 export function modeMeta(mode: SessionMode): ModeMeta {
@@ -61,7 +110,9 @@ function shuffle<T>(items: readonly T[], rng: () => number): T[] {
 }
 
 function byDue(cards: Flashcard[]): Flashcard[] {
-  return [...cards].sort((a, b) => a.fsrs.due.localeCompare(b.fsrs.due) || a.id.localeCompare(b.id));
+  return [...cards].sort(
+    (a, b) => a.fsrs.due.localeCompare(b.fsrs.due) || a.id.localeCompare(b.id),
+  );
 }
 
 function dueFirst(cards: Flashcard[], now: Date): Flashcard[] {
@@ -80,7 +131,7 @@ function dueFirst(cards: Flashcard[], now: Date): Flashcard[] {
 export function generateSession(
   cards: Flashcard[],
   input: SessionCreateInput,
-  options: { now?: Date; rng?: () => number } = {}
+  options: { now?: Date; rng?: () => number } = {},
 ): { items: { cardId: string; position: number }[] } {
   const meta = modeMeta(input.mode);
   const now = options.now ?? new Date();
@@ -157,6 +208,6 @@ export function scoreSession(answers: readonly (SessionAnswerLike | Rating)[]): 
   return {
     reviewed: ratings.length,
     correct,
-    accuracy: ratings.length === 0 ? 0 : correct / ratings.length
+    accuracy: ratings.length === 0 ? 0 : correct / ratings.length,
   };
 }

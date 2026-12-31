@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "pedantic": "off",
+    "style": "off"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "test-results",
+    "playwright-report",
+    "design/**",
+    "assets/**",
+    "art/**",
+    "docs/**",
+    "apps/web/public/**",
+    "**/*.d.ts"
+  ],
+  "rules": {
+    "no-unused-vars": "warn",
+    "no-undef": "off",
+    "no-console": "off",
+    "oxc/no-async-endpoint-handlers": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-sort": "off",
+    "eslint/no-underscore-dangle": "off",
+    "eslint/no-new": "off",
+    "eslint/no-shadow": "off"
+  }
+}

@@ -10,7 +10,7 @@ Run locally: `pnpm install && pnpm dev` (server on 127.0.0.1:8787) and `pnpm dev
 - [ADRs](./adr/): [0001 monolith](./adr/0001-modular-monolith.md) · [0002 sqlite driver](./adr/0002-sqlite-node-builtin.md) · [0003 local auth](./adr/0003-local-session-auth.md) · [0004 web shell](./adr/0004-vite-spa-web-shell.md) · [0005 progression rules](./adr/0005-progression-ledger-rules.md)
 - [HTTP API](./api/http-api.md)
 - [Security: auth](./security/auth.md) · [threat model](./security/threat-model.md)
-- [Operations: local setup](./operations/local-setup.md) · [config](./operations/config.md) · [deploy & rollback](./operations/deploy-and-rollback.md) · [backup/restore runbook](./operations/runbooks/backup-restore.md)
+- [Operations: local setup](./operations/local-setup.md) · [CI](./operations/ci.md) · [Security checks](./operations/security-checks.md) · [PWA](./operations/pwa.md) · [config](./operations/config.md) · [deploy & rollback](./operations/deploy-and-rollback.md) · [backup/restore runbook](./operations/runbooks/backup-restore.md)
 - [Retrieval evaluation](./architecture/retrieval-evaluation.md) · [Reminders](./operations/reminders.md)
 - Features: [cells](./features/cells/README.md) · [notes](./features/notes/README.md) · [projects](./features/projects/README.md) · [study](./features/study/README.md) · [planning](./features/planning/README.md) · [progression](./features/progression/README.md)
 - Design docs: `docs/ui/` · `docs/implementation-plan.md`

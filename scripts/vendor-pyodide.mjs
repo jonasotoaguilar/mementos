@@ -13,7 +13,10 @@ let pkgDir;
 try {
   pkgDir = dirname(require.resolve("pyodide/package.json"));
 } catch {
-  const candidates = [join(repoRoot, "apps/web/node_modules/pyodide"), join(repoRoot, "node_modules/pyodide")];
+  const candidates = [
+    join(repoRoot, "apps/web/node_modules/pyodide"),
+    join(repoRoot, "node_modules/pyodide"),
+  ];
   pkgDir = candidates.find((candidate) => existsSync(join(candidate, "pyodide.js")));
 }
 if (!pkgDir || !existsSync(join(pkgDir, "pyodide.js"))) {
@@ -22,8 +25,11 @@ if (!pkgDir || !existsSync(join(pkgDir, "pyodide.js"))) {
   const candidates = existsSync(pnpmDir) ? [join(repoRoot, "apps/web/node_modules/.pnpm")] : [];
   for (const dir of candidates) {
     if (existsSync(dir)) {
-      const match = (await import("node:fs")).readdirSync(dir).find((entry) => entry.startsWith("pyodide@"));
-      if (match && existsSync(join(dir, match, "node_modules/pyodide/pyodide.js"))) pkgDir = join(dir, match, "node_modules/pyodide");
+      const match = (await import("node:fs"))
+        .readdirSync(dir)
+        .find((entry) => entry.startsWith("pyodide@"));
+      if (match && existsSync(join(dir, match, "node_modules/pyodide/pyodide.js")))
+        pkgDir = join(dir, match, "node_modules/pyodide");
     }
   }
 }
@@ -32,7 +38,14 @@ if (!pkgDir || !existsSync(join(pkgDir, "pyodide.js"))) {
   process.exit(1);
 }
 mkdirSync(target, { recursive: true });
-const files = ["pyodide.js", "pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"];
+const files = [
+  "pyodide.js",
+  "pyodide.mjs",
+  "pyodide.asm.mjs",
+  "pyodide.asm.wasm",
+  "python_stdlib.zip",
+  "pyodide-lock.json",
+];
 for (const file of files) {
   const source = join(pkgDir, file);
   if (existsSync(source)) cpSync(source, join(target, file));

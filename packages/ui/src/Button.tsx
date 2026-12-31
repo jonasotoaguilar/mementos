@@ -9,7 +9,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /** Skewed plate button; 44px minimum target, visible cyan focus ring, reduced-motion safe. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "primary", className, type = "button", children, ...rest },
-  ref
+  ref,
 ) {
   return (
     <button

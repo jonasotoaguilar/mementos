@@ -6,7 +6,7 @@ import {
   idempotencyKeySchema,
   isoTimestampSchema,
   paginatedSchema,
-  paginationQuerySchema
+  paginationQuerySchema,
 } from "./common.js";
 
 /* ------------------------------------------------------------------ notes */
@@ -34,7 +34,7 @@ export const noteSchema = z.object({
   updatedAt: isoTimestampSchema,
   revision: z.number().int().min(1),
   archivedAt: isoTimestampSchema.nullable(),
-  trashedAt: isoTimestampSchema.nullable()
+  trashedAt: isoTimestampSchema.nullable(),
 });
 export type Note = z.infer<typeof noteSchema>;
 
@@ -47,12 +47,12 @@ export const noteCreateInputSchema = z.object({
   templateId: idSchema.nullable().optional(),
   properties: z.record(z.string(), z.unknown()).optional(),
   favorite: z.boolean().optional(),
-  idempotencyKey: idempotencyKeySchema.optional()
+  idempotencyKey: idempotencyKeySchema.optional(),
 });
 export type NoteCreateInput = z.infer<typeof noteCreateInputSchema>;
 
 export const noteCaptureInputSchema = noteCreateInputSchema.extend({
-  markdown: z.string().min(1).max(2_000_000)
+  markdown: z.string().min(1).max(2_000_000),
 });
 export type NoteCaptureInput = z.infer<typeof noteCaptureInputSchema>;
 
@@ -64,7 +64,7 @@ export const noteUpdateInputSchema = z.object({
   projectId: idSchema.nullable().optional(),
   collectionId: idSchema.nullable().optional(),
   favorite: z.boolean().optional(),
-  properties: z.record(z.string(), z.unknown()).optional()
+  properties: z.record(z.string(), z.unknown()).optional(),
 });
 export type NoteUpdateInput = z.infer<typeof noteUpdateInputSchema>;
 
@@ -76,7 +76,7 @@ export const noteListQuerySchema = paginationQuerySchema.extend({
   favorite: queryBoolean.optional(),
   capability: noteCapabilitySchema.optional(),
   includeAllStates: queryBoolean.optional(),
-  sort: z.enum(["recent", "title", "updated"]).optional()
+  sort: z.enum(["recent", "title", "updated"]).optional(),
 });
 export type NoteListQuery = z.infer<typeof noteListQuerySchema>;
 
@@ -91,13 +91,13 @@ export const noteRevisionSchema = z.object({
   tags: z.array(z.string()),
   properties: z.record(z.string(), z.unknown()),
   reason: z.string(),
-  createdAt: isoTimestampSchema
+  createdAt: isoTimestampSchema,
 });
 export type NoteRevision = z.infer<typeof noteRevisionSchema>;
 
 export const revisionRestoreInputSchema = z.object({
   expectedRevision: expectedRevisionSchema,
-  idempotencyKey: idempotencyKeySchema.optional()
+  idempotencyKey: idempotencyKeySchema.optional(),
 });
 export type RevisionRestoreInput = z.infer<typeof revisionRestoreInputSchema>;
 
@@ -106,7 +106,7 @@ export const noteRevisionListSchema = paginatedSchema(noteRevisionSchema);
 export const backlinkSchema = z.object({
   noteId: idSchema,
   title: z.string(),
-  excerpt: z.string()
+  excerpt: z.string(),
 });
 export type Backlink = z.infer<typeof backlinkSchema>;
 
@@ -117,13 +117,13 @@ export const noteExportSchema = z.object({
   markdown: z.string(),
   title: z.string(),
   noteId: idSchema,
-  exportedAt: isoTimestampSchema
+  exportedAt: isoTimestampSchema,
 });
 export type NoteExport = z.infer<typeof noteExportSchema>;
 
 export const deleteQuerySchema = z.object({
   confirm: queryBoolean.optional(),
-  expectedRevision: z.coerce.number().int().min(1).optional()
+  expectedRevision: z.coerce.number().int().min(1).optional(),
 });
 export type DeleteQuery = z.infer<typeof deleteQuerySchema>;
 
@@ -135,21 +135,21 @@ export const collectionSchema = z.object({
   parentId: idSchema.nullable(),
   sortOrder: z.number().int(),
   createdAt: isoTimestampSchema,
-  updatedAt: isoTimestampSchema
+  updatedAt: isoTimestampSchema,
 });
 export type Collection = z.infer<typeof collectionSchema>;
 
 export const collectionCreateInputSchema = z.object({
   name: z.string().min(1).max(120),
   parentId: idSchema.nullable().optional(),
-  sortOrder: z.number().int().optional()
+  sortOrder: z.number().int().optional(),
 });
 export type CollectionCreateInput = z.infer<typeof collectionCreateInputSchema>;
 
 export const collectionUpdateInputSchema = z.object({
   name: z.string().min(1).max(120).optional(),
   parentId: idSchema.nullable().optional(),
-  sortOrder: z.number().int().optional()
+  sortOrder: z.number().int().optional(),
 });
 export type CollectionUpdateInput = z.infer<typeof collectionUpdateInputSchema>;
 
@@ -163,7 +163,7 @@ export interface CollectionNode {
   children: CollectionNode[];
 }
 export const collectionNodeSchema: z.ZodType<CollectionNode> = z.lazy(() =>
-  collectionSchema.extend({ children: z.array(collectionNodeSchema) })
+  collectionSchema.extend({ children: z.array(collectionNodeSchema) }),
 );
 export const collectionListSchema = z.array(collectionNodeSchema);
 
@@ -175,7 +175,14 @@ export const tagListSchema = z.array(tagCountSchema);
 
 /* -------------------------------------------------------------- templates */
 
-export const templateFieldTypeSchema = z.enum(["text", "number", "date", "select", "boolean", "markdown"]);
+export const templateFieldTypeSchema = z.enum([
+  "text",
+  "number",
+  "date",
+  "select",
+  "boolean",
+  "markdown",
+]);
 export type TemplateFieldType = z.infer<typeof templateFieldTypeSchema>;
 
 export const templateFieldSchema = z.object({
@@ -185,7 +192,7 @@ export const templateFieldSchema = z.object({
   required: z.boolean().default(false),
   options: z.array(z.string()).optional(),
   defaultValue: z.union([z.string(), z.number(), z.boolean()]).optional(),
-  help: z.string().max(300).optional()
+  help: z.string().max(300).optional(),
 });
 export type TemplateField = z.infer<typeof templateFieldSchema>;
 
@@ -197,7 +204,7 @@ export const templateCategorySchema = z.enum([
   "research",
   "study",
   "meetings",
-  "documentation"
+  "documentation",
 ]);
 export type TemplateCategory = z.infer<typeof templateCategorySchema>;
 
@@ -214,12 +221,16 @@ export const templateSchema = z.object({
   capabilities: z.array(noteCapabilitySchema).default([]),
   builtIn: z.boolean().default(false),
   createdAt: isoTimestampSchema,
-  updatedAt: isoTimestampSchema
+  updatedAt: isoTimestampSchema,
 });
 export type Template = z.infer<typeof templateSchema>;
 
 export const templateCreateInputSchema = z.object({
-  slug: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9-]*$/, "Use lowercase letters, digits and hyphens"),
+  slug: z
+    .string()
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9][a-z0-9-]*$/, "Use lowercase letters, digits and hyphens"),
   name: z.string().min(1).max(120),
   category: templateCategorySchema,
   description: z.string().max(500).default(""),
@@ -227,7 +238,7 @@ export const templateCreateInputSchema = z.object({
   fields: z.array(templateFieldSchema).default([]),
   defaultTags: z.array(z.string().min(1).max(60)).default([]),
   actions: z.array(z.string()).default([]),
-  capabilities: z.array(noteCapabilitySchema).default([])
+  capabilities: z.array(noteCapabilitySchema).default([]),
 });
 export type TemplateCreateInput = z.infer<typeof templateCreateInputSchema>;
 export const templateUpdateInputSchema = templateCreateInputSchema.partial();
@@ -237,16 +248,19 @@ export const templateFromNoteInputSchema = z.object({
   slug: z.string().min(1).max(80),
   name: z.string().min(1).max(120),
   category: templateCategorySchema,
-  description: z.string().max(500).default("")
+  description: z.string().max(500).default(""),
 });
 
 export const templateListQuerySchema = z.object({
   category: templateCategorySchema.optional(),
-  builtIn: queryBoolean.optional()
+  builtIn: queryBoolean.optional(),
 });
 export type TemplateListQuery = z.infer<typeof templateListQuerySchema>;
 
-export const templateImportSchema = z.union([templateCreateInputSchema, z.array(templateCreateInputSchema)]);
+export const templateImportSchema = z.union([
+  templateCreateInputSchema,
+  z.array(templateCreateInputSchema),
+]);
 
 export const noteFromTemplateInputSchema = z.object({
   templateId: idSchema,
@@ -254,7 +268,7 @@ export const noteFromTemplateInputSchema = z.object({
   values: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
   projectId: idSchema.nullable().optional(),
   collectionId: idSchema.nullable().optional(),
-  tags: z.array(z.string()).optional()
+  tags: z.array(z.string()).optional(),
 });
 
 export type NoteFromTemplateInput = z.infer<typeof noteFromTemplateInputSchema>;
@@ -269,7 +283,7 @@ export const attachmentSchema = z.object({
   size: z.number().int().min(0),
   sha256: z.string().length(64),
   textExtracted: z.boolean(),
-  createdAt: isoTimestampSchema
+  createdAt: isoTimestampSchema,
 });
 export type Attachment = z.infer<typeof attachmentSchema>;
 
@@ -278,7 +292,7 @@ export const attachmentListSchema = z.array(attachmentSchema);
 export const attachmentTextSchema = z.object({
   attachmentId: idSchema,
   text: z.string(),
-  pages: z.array(z.object({ page: z.number().int().min(1), text: z.string() }))
+  pages: z.array(z.object({ page: z.number().int().min(1), text: z.string() })),
 });
 
 /* ----------------------------------------------------------------- search */
@@ -291,7 +305,7 @@ export const searchQuerySchema = paginationQuerySchema.extend({
   tag: z.string().max(60).optional(),
   state: noteStateSchema.optional(),
   section: z.string().max(120).optional(),
-  expandRelations: queryBoolean.optional()
+  expandRelations: queryBoolean.optional(),
 });
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
 
@@ -306,17 +320,20 @@ export const searchHitSchema = z.object({
   state: noteStateSchema,
   projectId: idSchema.nullable(),
   tags: z.array(z.string()),
-  links: z.array(idSchema).default([])
+  links: z.array(idSchema).default([]),
 });
 export type SearchHit = z.infer<typeof searchHitSchema>;
 export const searchResultSchema = paginatedSchema(searchHitSchema);
 
-export const searchRebuildResultSchema = z.object({ indexed: z.number().int(), notes: z.number().int() });
+export const searchRebuildResultSchema = z.object({
+  indexed: z.number().int(),
+  notes: z.number().int(),
+});
 
 /* ----------------------------------------------------- workspace export/import */
 
 export const attachmentExportSchema = attachmentSchema.extend({
-  contentBase64: z.string()
+  contentBase64: z.string(),
 });
 export const workspaceExportSchema = z.object({
   version: z.literal(1),
@@ -337,13 +354,13 @@ export const workspaceExportSchema = z.object({
   profile: z.unknown().nullable().default(null),
   achievements: z.array(z.unknown()).default([]),
   challenges: z.array(z.unknown()).default([]),
-  audit: z.array(z.unknown()).default([])
+  audit: z.array(z.unknown()).default([]),
 });
 export type WorkspaceExport = z.infer<typeof workspaceExportSchema>;
 
 export const workspaceImportInputSchema = z.object({
   bundle: workspaceExportSchema,
-  mode: z.enum(["merge", "replace"]).default("merge")
+  mode: z.enum(["merge", "replace"]).default("merge"),
 });
 export type WorkspaceImportInput = z.infer<typeof workspaceImportInputSchema>;
 
@@ -353,22 +370,24 @@ export const workspaceImportResultSchema = z.object({
     revisions: z.number().int(),
     collections: z.number().int(),
     templates: z.number().int(),
-    attachments: z.number().int()
-  })
+    attachments: z.number().int(),
+  }),
 });
 export type WorkspaceImportResult = z.infer<typeof workspaceImportResultSchema>;
 
 export const markdownImportInputSchema = z.object({
-  notes: z.array(z.object({
-    filename: z.string().min(1).max(255),
-    markdown: z.string().max(2_000_000),
-    tags: z.array(z.string()).optional(),
-    collectionId: idSchema.nullable().optional()
-  }))
+  notes: z.array(
+    z.object({
+      filename: z.string().min(1).max(255),
+      markdown: z.string().max(2_000_000),
+      tags: z.array(z.string()).optional(),
+      collectionId: idSchema.nullable().optional(),
+    }),
+  ),
 });
 
 export const knowledgeMilestoneInputSchema = z.object({
-  kind: z.enum(["verified_source", "guide_complete"])
+  kind: z.enum(["verified_source", "guide_complete"]),
 });
 export type KnowledgeMilestoneInput = z.infer<typeof knowledgeMilestoneInputSchema>;
 
@@ -377,7 +396,7 @@ export const interactiveCellSchema = z.object({
   index: z.number().int().min(0),
   enabled: z.boolean().default(false),
   runner: cellRunnerSchema,
-  timeoutMs: z.number().int().min(100).max(30000).default(5000)
+  timeoutMs: z.number().int().min(100).max(30000).default(5000),
 });
 export const interactiveCellsSchema = z.array(interactiveCellSchema);
 export type InteractiveCell = z.infer<typeof interactiveCellSchema>;

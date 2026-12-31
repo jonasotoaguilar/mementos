@@ -49,13 +49,29 @@ export function createDomain(options: CreateDomainOptions): Domain {
   const projects = new ProjectsService(ctx, notes, {
     onTicketDone: (ticket) => {
       progression.awardTicketDone(ticket.id, ticket.effort);
-    }
+    },
   });
   const study = new StudyService(ctx, notes, progression);
   const planning = new PlanningService(ctx, notes, progression);
   const integrations = new IntegrationsService(ctx, projects, notes, planning);
   const backup = new BackupService(ctx, search);
-  return { ctx, db, notes, collections, tags, search, templates, attachments, auth, projects, progression, study, planning, integrations, backup };
+  return {
+    ctx,
+    db,
+    notes,
+    collections,
+    tags,
+    search,
+    templates,
+    attachments,
+    auth,
+    projects,
+    progression,
+    study,
+    planning,
+    integrations,
+    backup,
+  };
 }
 
 export { DomainError, statusFor, notFound, validation } from "./errors.js";

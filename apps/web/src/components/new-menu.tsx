@@ -10,7 +10,7 @@ export const NEW_ACTIONS: { id: NewAction; label: string }[] = [
   { id: "checklist", label: "Checklist" },
   { id: "task", label: "Task" },
   { id: "reminder", label: "Reminder" },
-  { id: "study", label: "Study card" }
+  { id: "study", label: "Study card" },
 ];
 
 interface SharedFields {
@@ -19,18 +19,49 @@ interface SharedFields {
   tags: string;
 }
 
-function TaggedFields({ value, onChange, projects, notebooks }: { value: SharedFields; onChange: (next: SharedFields) => void; projects: any[]; notebooks: any[] }) {
+function TaggedFields({
+  value,
+  onChange,
+  projects,
+  notebooks,
+}: {
+  value: SharedFields;
+  onChange: (next: SharedFields) => void;
+  projects: any[];
+  notebooks: any[];
+}) {
   return (
     <>
-      <SelectField label="Related project" value={value.projectId} onChange={(event) => onChange({ ...value, projectId: event.target.value })}>
+      <SelectField
+        label="Related project"
+        value={value.projectId}
+        onChange={(event) => onChange({ ...value, projectId: event.target.value })}
+      >
         <option value="">None</option>
-        {projects.map((project) => <option key={project.id} value={project.id}>{project.key} · {project.name}</option>)}
+        {projects.map((project) => (
+          <option key={project.id} value={project.id}>
+            {project.key} · {project.name}
+          </option>
+        ))}
       </SelectField>
-      <SelectField label="Notebook / deck" value={value.notebookId} onChange={(event) => onChange({ ...value, notebookId: event.target.value })}>
+      <SelectField
+        label="Notebook / deck"
+        value={value.notebookId}
+        onChange={(event) => onChange({ ...value, notebookId: event.target.value })}
+      >
         <option value="">None</option>
-        {notebooks.map((notebook) => <option key={notebook.id} value={notebook.id}>{notebook.title}</option>)}
+        {notebooks.map((notebook) => (
+          <option key={notebook.id} value={notebook.id}>
+            {notebook.title}
+          </option>
+        ))}
       </SelectField>
-      <InputField label="Tags" value={value.tags} onChange={(event) => onChange({ ...value, tags: event.target.value })} hint="Comma separated; nothing is orphaned" />
+      <InputField
+        label="Tags"
+        value={value.tags}
+        onChange={(event) => onChange({ ...value, tags: event.target.value })}
+        hint="Comma separated; nothing is orphaned"
+      />
     </>
   );
 }
@@ -69,7 +100,9 @@ export function NewMenuSheet({ action, onClose, onCreated }: NewMenuProps) {
     setTitle("");
     setFront("");
     setBack("");
-    setDueDate(action === "task" || action === "reminder" ? new Date().toISOString().slice(0, 10) : "");
+    setDueDate(
+      action === "task" || action === "reminder" ? new Date().toISOString().slice(0, 10) : "",
+    );
     setDueTime("");
     setReminderAt("");
     setSyncToCalendar(true);
@@ -77,7 +110,12 @@ export function NewMenuSheet({ action, onClose, onCreated }: NewMenuProps) {
       .then(([p, n]: any[]) => {
         setProjects(p.items);
         const flat: any[] = [];
-        const walk = (nodes: any[]) => { for (const node of nodes) { flat.push(node); walk(node.children ?? []); } };
+        const walk = (nodes: any[]) => {
+          for (const node of nodes) {
+            flat.push(node);
+            walk(node.children ?? []);
+          }
+        };
         walk(n);
         setNotebooks(flat);
       })
@@ -85,14 +123,17 @@ export function NewMenuSheet({ action, onClose, onCreated }: NewMenuProps) {
   }, [action]);
 
   if (!action) return null;
-  const tags = shared.tags.split(",").map((tag) => tag.trim()).filter(Boolean);
+  const tags = shared.tags
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
   const labels: Record<NewAction, string> = {
     quick: "Quick note",
     note: "Note",
     checklist: "Checklist",
     task: "Task",
     reminder: "Reminder",
-    study: "Study card"
+    study: "Study card",
   };
 
   async function submit() {
@@ -101,11 +142,24 @@ export function NewMenuSheet({ action, onClose, onCreated }: NewMenuProps) {
     try {
       if (action === "quick") {
         if (!text.trim()) throw new Error("Write something to capture");
-        const note: any = await api.notes.capture({ markdown: text, projectId: shared.projectId || null, tags });
+        const note: any = await api.notes.capture({
+          markdown: text,
+          projectId: shared.projectId || null,
+          tags,
+        });
         onCreated?.({ type: "note", id: note.id });
       } else if (action === "note" || action === "checklist") {
-        const markdown = action === "checklist" ? `# ${title || "Checklist"}\n\n- [ ] First item\n- [ ] Second item\n` : `# ${title || "Note"}\n\n`;
-        const note: any = await api.notes.create({ title: title || undefined, markdown, projectId: shared.projectId || null, tags, capabilities: [] });
+        const markdown =
+          action === "checklist"
+            ? `# ${title || "Checklist"}\n\n- [ ] First item\n- [ ] Second item\n`
+            : `# ${title || "Note"}\n\n`;
+        const note: any = await api.notes.create({
+          title: title || undefined,
+          markdown,
+          projectId: shared.projectId || null,
+          tags,
+          capabilities: [],
+        });
         onCreated?.({ type: "note", id: note.id });
       } else if (action === "task" || action === "reminder") {
         if (!title.trim()) throw new Error("A title is required");
@@ -115,8 +169,15 @@ export function NewMenuSheet({ action, onClose, onCreated }: NewMenuProps) {
           tags,
           dueDate: dueDate || null,
           dueTime: dueTime || null,
-          reminderAt: action === "reminder" ? (reminderAt ? new Date(reminderAt).toISOString() : dueDate ? new Date(`${dueDate}T${dueTime || "09:00"}:00`).toISOString() : null) : null,
-          syncToCalendar
+          reminderAt:
+            action === "reminder"
+              ? reminderAt
+                ? new Date(reminderAt).toISOString()
+                : dueDate
+                  ? new Date(`${dueDate}T${dueTime || "09:00"}:00`).toISOString()
+                  : null
+              : null,
+          syncToCalendar,
         });
         onCreated?.({ type: "task", id: task.id });
       } else if (action === "study") {
@@ -126,7 +187,7 @@ export function NewMenuSheet({ action, onClose, onCreated }: NewMenuProps) {
           back: back.trim(),
           notebookId: shared.notebookId || null,
           source: "manual",
-          state: "draft"
+          state: "draft",
         });
         onCreated?.({ type: "card", id: card.id });
       }
@@ -150,35 +211,97 @@ export function NewMenuSheet({ action, onClose, onCreated }: NewMenuProps) {
       title={labels[action]}
       onClose={onClose}
       variant={action === "quick" ? "sheet" : "dialog"}
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={() => void submit()} disabled={saving}>{saving ? "Saving…" : "Save"}</Button></>}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={() => void submit()} disabled={saving}>
+            {saving ? "Saving…" : "Save"}
+          </Button>
+        </>
+      }
     >
-      {action === "quick" && <TextAreaField label="Capture" value={text} onChange={(event) => setText(event.target.value)} placeholder="Write anything…" autoFocus />}
-      {(action === "note" || action === "checklist") && <InputField label="Title" value={title} onChange={(event) => setTitle(event.target.value)} />}
+      {action === "quick" && (
+        <TextAreaField
+          label="Capture"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Write anything…"
+          autoFocus
+        />
+      )}
+      {(action === "note" || action === "checklist") && (
+        <InputField
+          label="Title"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+      )}
       {(action === "task" || action === "reminder") && (
         <>
-          <InputField label="Title" value={title} onChange={(event) => setTitle(event.target.value)} />
+          <InputField
+            label="Title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
           <div className="m-row">
-            <InputField label="Date" type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
-            <InputField label="Time" type="time" value={dueTime} onChange={(event) => setDueTime(event.target.value)} />
+            <InputField
+              label="Date"
+              type="date"
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
+            />
+            <InputField
+              label="Time"
+              type="time"
+              value={dueTime}
+              onChange={(event) => setDueTime(event.target.value)}
+            />
           </div>
           {action === "reminder" && (
-            <InputField label="Remind at" type="datetime-local" value={reminderAt} onChange={(event) => setReminderAt(event.target.value)} />
+            <InputField
+              label="Remind at"
+              type="datetime-local"
+              value={reminderAt}
+              onChange={(event) => setReminderAt(event.target.value)}
+            />
           )}
           <label className="m-label" htmlFor="new-sync-cal">
-            <input id="new-sync-cal" type="checkbox" checked={syncToCalendar} onChange={(event) => setSyncToCalendar(event.target.checked)} /> Sync to Calendar
+            <input
+              id="new-sync-cal"
+              type="checkbox"
+              checked={syncToCalendar}
+              onChange={(event) => setSyncToCalendar(event.target.checked)}
+            />{" "}
+            Sync to Calendar
           </label>
-          <p className="section-hint" role="status">Calendar preview: {calendarPreview}</p>
+          <p className="section-hint" role="status">
+            Calendar preview: {calendarPreview}
+          </p>
         </>
       )}
       {action === "study" && (
         <>
-          <TextAreaField label="Front" value={front} onChange={(event) => setFront(event.target.value)} />
-          <TextAreaField label="Back" value={back} onChange={(event) => setBack(event.target.value)} />
+          <TextAreaField
+            label="Front"
+            value={front}
+            onChange={(event) => setFront(event.target.value)}
+          />
+          <TextAreaField
+            label="Back"
+            value={back}
+            onChange={(event) => setBack(event.target.value)}
+          />
           <p className="section-hint">New cards start as DRAFT until reviewed and approved.</p>
         </>
       )}
       <TaggedFields value={shared} onChange={setShared} projects={projects} notebooks={notebooks} />
-      {error && <p role="alert" className="field-error">{error}</p>}
+      {error && (
+        <p role="alert" className="field-error">
+          {error}
+        </p>
+      )}
     </Sheet>
   );
 }

@@ -10,7 +10,7 @@ import type {
   TaskCreateInput,
   TaskListQuery,
   TaskUpdateInput,
-  TodayView
+  TodayView,
 } from "@mementos/contracts";
 import { DomainError, notFound, validation } from "./errors.js";
 import type { Ctx } from "./context.js";
@@ -44,7 +44,7 @@ function rowToTask(row: Row): Task {
     completedAt: (row.completed_at as string | null) ?? null,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
-    revision: row.revision as number
+    revision: row.revision as number,
   };
 }
 
@@ -61,10 +61,12 @@ function rowToEvent(row: Row): CalendarEvent {
     taskId: (row.task_id as string | null) ?? null,
     source: row.source as CalendarEvent["source"],
     externalId: (row.external_id as string | null) ?? null,
+    googleEventId: (row.google_event_id as string | null) ?? null,
+    googleSyncedAt: (row.google_synced_at as string | null) ?? null,
     sourceUpdatedAt: (row.source_updated_at as string | null) ?? null,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
-    revision: row.revision as number
+    revision: row.revision as number,
   };
 }
 
@@ -88,7 +90,13 @@ function addMonths(dateStr: string, months: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function expandOccurrences(start: string, recurrence: Recurrence | null, from: string, to: string, max = 200): string[] {
+export function expandOccurrences(
+  start: string,
+  recurrence: Recurrence | null,
+  from: string,
+  to: string,
+  max = 200,
+): string[] {
   const startDay = dayOf(start);
   if (!recurrence) {
     return startDay >= from && startDay <= to ? [start] : [];
@@ -100,7 +108,8 @@ export function expandOccurrences(start: string, recurrence: Recurrence | null, 
   while (current <= to && current <= endDay && guard++ < 5000 && results.length < max) {
     if (current >= from) results.push(current);
     if (recurrence.freq === "daily") current = addDays(current, recurrence.interval ?? 1);
-    else if (recurrence.freq === "weekly") current = addDays(current, 7 * (recurrence.interval ?? 1));
+    else if (recurrence.freq === "weekly")
+      current = addDays(current, 7 * (recurrence.interval ?? 1));
     else current = addMonths(current, recurrence.interval ?? 1);
   }
   return results;
@@ -110,7 +119,7 @@ export class PlanningService {
   constructor(
     private readonly ctx: Ctx,
     private readonly notes: NotesService,
-    private readonly progression: ProgressionService
+    private readonly progression: ProgressionService,
   ) {}
 
   /* -------------------------------------------------------------- tasks */
@@ -126,12 +135,22 @@ export class PlanningService {
       this.ctx.db
         .prepare(
           `INSERT INTO tasks (id, note_id, project_id, title, done, due_date, due_time, reminder_at, sync_to_calendar, list_id, tags, recurrence, created_at, updated_at, revision)
-           VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
+           VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
         )
         .run(
-          id, input.noteId ?? null, input.projectId ?? null, input.title.trim(), input.dueDate ?? null, input.dueTime ?? null,
-          input.reminderAt ?? null, input.syncToCalendar ? 1 : 0, input.listId ?? null, JSON.stringify(input.tags ?? []),
-          input.recurrence ? JSON.stringify(input.recurrence) : null, now, now
+          id,
+          input.noteId ?? null,
+          input.projectId ?? null,
+          input.title.trim(),
+          input.dueDate ?? null,
+          input.dueTime ?? null,
+          input.reminderAt ?? null,
+          input.syncToCalendar ? 1 : 0,
+          input.listId ?? null,
+          JSON.stringify(input.tags ?? []),
+          input.recurrence ? JSON.stringify(input.recurrence) : null,
+          now,
+          now,
         );
       if (input.noteId) this.notes.setCapabilities(input.noteId, ["task"]);
       const task = this.getTask(id);
@@ -166,12 +185,17 @@ export class PlanningService {
       params.push(query.listId);
     }
     if (query.cursor) {
-      const c = JSON.parse(Buffer.from(query.cursor, "base64url").toString("utf8")) as { createdAt: string; id: string };
+      const c = JSON.parse(Buffer.from(query.cursor, "base64url").toString("utf8")) as {
+        createdAt: string;
+        id: string;
+      };
       where.push("(created_at < ? OR (created_at = ? AND id < ?))");
       params.push(c.createdAt, c.createdAt, c.id);
     }
     const rows = this.ctx.db
-      .prepare(`SELECT * FROM tasks ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY created_at DESC, id DESC LIMIT ?`)
+      .prepare(
+        `SELECT * FROM tasks ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY created_at DESC, id DESC LIMIT ?`,
+      )
       .all(...params, query.limit + 1) as Row[];
     const hasMore = rows.length > query.limit;
     const page = hasMore ? rows.slice(0, query.limit) : rows;
@@ -179,7 +203,12 @@ export class PlanningService {
     const last = items[items.length - 1];
     return {
       items,
-      nextCursor: hasMore && last ? Buffer.from(JSON.stringify({ createdAt: last.createdAt, id: last.id })).toString("base64url") : null
+      nextCursor:
+        hasMore && last
+          ? Buffer.from(JSON.stringify({ createdAt: last.createdAt, id: last.id })).toString(
+              "base64url",
+            )
+          : null,
     };
   }
 
@@ -188,8 +217,12 @@ export class PlanningService {
       const current = this.getTask(id);
       if (current.revision !== input.expectedRevision) {
         throw new DomainError("revision_conflict", `Task ${id} was modified by another writer`, {
-          fields: { expectedRevision: [`Expected revision ${input.expectedRevision} but server has ${current.revision}`] },
-          current
+          fields: {
+            expectedRevision: [
+              `Expected revision ${input.expectedRevision} but server has ${current.revision}`,
+            ],
+          },
+          current,
         });
       }
       const next: Task = {
@@ -199,25 +232,38 @@ export class PlanningService {
         dueDate: input.dueDate !== undefined ? input.dueDate : current.dueDate,
         dueTime: input.dueTime !== undefined ? input.dueTime : current.dueTime,
         reminderAt: input.reminderAt !== undefined ? input.reminderAt : current.reminderAt,
-        syncToCalendar: input.syncToCalendar !== undefined ? input.syncToCalendar : current.syncToCalendar,
+        syncToCalendar:
+          input.syncToCalendar !== undefined ? input.syncToCalendar : current.syncToCalendar,
         listId: input.listId !== undefined ? input.listId : current.listId,
         tags: input.tags !== undefined ? input.tags : current.tags,
         recurrence: input.recurrence !== undefined ? input.recurrence : current.recurrence,
         projectId: input.projectId !== undefined ? input.projectId : current.projectId,
         noteId: input.noteId !== undefined ? input.noteId : current.noteId,
         revision: current.revision + 1,
-        updatedAt: this.ctx.nowIso()
+        updatedAt: this.ctx.nowIso(),
       };
       const becameDone = next.done && !current.done;
       next.completedAt = next.done ? (current.completedAt ?? this.ctx.nowIso()) : null;
       this.ctx.db
         .prepare(
-          `UPDATE tasks SET note_id = ?, project_id = ?, title = ?, done = ?, due_date = ?, due_time = ?, reminder_at = ?, sync_to_calendar = ?, list_id = ?, tags = ?, recurrence = ?, completed_at = ?, updated_at = ?, revision = ? WHERE id = ?`
+          `UPDATE tasks SET note_id = ?, project_id = ?, title = ?, done = ?, due_date = ?, due_time = ?, reminder_at = ?, sync_to_calendar = ?, list_id = ?, tags = ?, recurrence = ?, completed_at = ?, updated_at = ?, revision = ? WHERE id = ?`,
         )
         .run(
-          next.noteId, next.projectId, next.title, next.done ? 1 : 0, next.dueDate, next.dueTime, next.reminderAt,
-          next.syncToCalendar ? 1 : 0, next.listId, JSON.stringify(next.tags),
-          next.recurrence ? JSON.stringify(next.recurrence) : null, next.completedAt, next.updatedAt, next.revision, id
+          next.noteId,
+          next.projectId,
+          next.title,
+          next.done ? 1 : 0,
+          next.dueDate,
+          next.dueTime,
+          next.reminderAt,
+          next.syncToCalendar ? 1 : 0,
+          next.listId,
+          JSON.stringify(next.tags),
+          next.recurrence ? JSON.stringify(next.recurrence) : null,
+          next.completedAt,
+          next.updatedAt,
+          next.revision,
+          id,
         );
       if (becameDone) {
         this.progression.awardTaskCompleted(id);
@@ -244,9 +290,22 @@ export class PlanningService {
     this.ctx.db
       .prepare(
         `INSERT INTO tasks (id, note_id, project_id, title, done, due_date, due_time, reminder_at, sync_to_calendar, list_id, tags, recurrence, created_at, updated_at, revision)
-         VALUES (?, ?, ?, ?, 0, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 1)`
+         VALUES (?, ?, ?, ?, 0, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 1)`,
       )
-      .run(id, done.noteId, done.projectId, done.title, nextDue, done.dueTime, done.syncToCalendar ? 1 : 0, done.listId, JSON.stringify(done.tags), JSON.stringify(recurrence), now, now);
+      .run(
+        id,
+        done.noteId,
+        done.projectId,
+        done.title,
+        nextDue,
+        done.dueTime,
+        done.syncToCalendar ? 1 : 0,
+        done.listId,
+        JSON.stringify(done.tags),
+        JSON.stringify(recurrence),
+        now,
+        now,
+      );
   }
 
   deleteTask(id: string): { ok: true } {
@@ -263,20 +322,35 @@ export class PlanningService {
   }
 
   private syncTaskToCalendar(task: Task): void {
-    const start = task.dueTime ? `${task.dueDate}T${task.dueTime.length === 5 ? `${task.dueTime}:00` : task.dueTime}` : `${task.dueDate}T09:00:00.000`;
-    const existing = this.ctx.db.prepare("SELECT * FROM events WHERE task_id = ? AND source = 'local'").get(task.id) as Row | undefined;
+    const start = task.dueTime
+      ? `${task.dueDate}T${task.dueTime.length === 5 ? `${task.dueTime}:00` : task.dueTime}`
+      : `${task.dueDate}T09:00:00.000`;
+    const existing = this.ctx.db
+      .prepare("SELECT * FROM events WHERE task_id = ? AND source = 'local'")
+      .get(task.id) as Row | undefined;
     const now = this.ctx.nowIso();
     if (existing) {
       this.ctx.db
-        .prepare("UPDATE events SET title = ?, start = ?, all_day = ?, updated_at = ?, revision = revision + 1 WHERE id = ?")
+        .prepare(
+          "UPDATE events SET title = ?, start = ?, all_day = ?, updated_at = ?, revision = revision + 1 WHERE id = ?",
+        )
         .run(task.title, start, task.dueTime ? 0 : 1, now, existing.id as string);
     } else {
       this.ctx.db
         .prepare(
           `INSERT INTO events (id, title, description, start, end, all_day, note_id, task_id, source, created_at, updated_at, revision)
-           VALUES (?, ?, '', ?, NULL, ?, ?, ?, 'local', ?, ?, 1)`
+           VALUES (?, ?, '', ?, NULL, ?, ?, ?, 'local', ?, ?, 1)`,
         )
-        .run(this.ctx.id(), task.title, start, task.dueTime ? 0 : 1, task.noteId, task.id, now, now);
+        .run(
+          this.ctx.id(),
+          task.title,
+          start,
+          task.dueTime ? 0 : 1,
+          task.noteId,
+          task.id,
+          now,
+          now,
+        );
     }
   }
 
@@ -286,7 +360,8 @@ export class PlanningService {
     return tx(this.ctx.db, () => {
       if (input.noteId) this.notes.get(input.noteId);
       const startDate = new Date(input.start);
-      if (Number.isNaN(startDate.getTime())) throw validation("Event start is not a valid date", { start: ["Invalid date"] });
+      if (Number.isNaN(startDate.getTime()))
+        throw validation("Event start is not a valid date", { start: ["Invalid date"] });
       if (input.end) {
         const endDate = new Date(input.end);
         if (Number.isNaN(endDate.getTime()) || endDate.getTime() < startDate.getTime()) {
@@ -298,12 +373,22 @@ export class PlanningService {
       this.ctx.db
         .prepare(
           `INSERT INTO events (id, title, description, start, end, all_day, location, note_id, task_id, source, recurrence, created_at, updated_at, revision)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
         )
         .run(
-          id, input.title.trim(), input.description ?? "", input.start, input.end ?? null, input.allDay ? 1 : 0,
-          input.location ?? null, input.noteId ?? null, input.taskId ?? null, source,
-          input.recurrence ? JSON.stringify(input.recurrence) : null, now, now
+          id,
+          input.title.trim(),
+          input.description ?? "",
+          input.start,
+          input.end ?? null,
+          input.allDay ? 1 : 0,
+          input.location ?? null,
+          input.noteId ?? null,
+          input.taskId ?? null,
+          source,
+          input.recurrence ? JSON.stringify(input.recurrence) : null,
+          now,
+          now,
         );
       return this.getEvent(id);
     });
@@ -316,7 +401,9 @@ export class PlanningService {
   }
 
   eventRecurrence(id: string): Recurrence | null {
-    const row = this.ctx.db.prepare("SELECT recurrence FROM events WHERE id = ?").get(id) as Row | undefined;
+    const row = this.ctx.db.prepare("SELECT recurrence FROM events WHERE id = ?").get(id) as
+      | Row
+      | undefined;
     return row?.recurrence ? parseJson<Recurrence | null>(row.recurrence, null) : null;
   }
 
@@ -336,12 +423,17 @@ export class PlanningService {
       params.push(query.to);
     }
     if (query.cursor) {
-      const c = JSON.parse(Buffer.from(query.cursor, "base64url").toString("utf8")) as { createdAt: string; id: string };
+      const c = JSON.parse(Buffer.from(query.cursor, "base64url").toString("utf8")) as {
+        createdAt: string;
+        id: string;
+      };
       where.push("(created_at < ? OR (created_at = ? AND id < ?))");
       params.push(c.createdAt, c.createdAt, c.id);
     }
     const rows = this.ctx.db
-      .prepare(`SELECT * FROM events ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY start ASC, id ASC LIMIT ?`)
+      .prepare(
+        `SELECT * FROM events ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY start ASC, id ASC LIMIT ?`,
+      )
       .all(...params, query.limit + 1) as Row[];
     const hasMore = rows.length > query.limit;
     const page = hasMore ? rows.slice(0, query.limit) : rows;
@@ -349,7 +441,12 @@ export class PlanningService {
     const last = items[items.length - 1];
     return {
       items,
-      nextCursor: hasMore && last ? Buffer.from(JSON.stringify({ createdAt: last.createdAt, id: last.id })).toString("base64url") : null
+      nextCursor:
+        hasMore && last
+          ? Buffer.from(JSON.stringify({ createdAt: last.createdAt, id: last.id })).toString(
+              "base64url",
+            )
+          : null,
     };
   }
 
@@ -358,8 +455,12 @@ export class PlanningService {
       const current = this.getEvent(id);
       if (current.revision !== input.expectedRevision) {
         throw new DomainError("revision_conflict", `Event ${id} was modified by another writer`, {
-          fields: { expectedRevision: [`Expected revision ${input.expectedRevision} but server has ${current.revision}`] },
-          current
+          fields: {
+            expectedRevision: [
+              `Expected revision ${input.expectedRevision} but server has ${current.revision}`,
+            ],
+          },
+          current,
         });
       }
       const next: CalendarEvent = {
@@ -372,13 +473,24 @@ export class PlanningService {
         location: input.location !== undefined ? input.location : current.location,
         noteId: input.noteId !== undefined ? input.noteId : current.noteId,
         revision: current.revision + 1,
-        updatedAt: this.ctx.nowIso()
+        updatedAt: this.ctx.nowIso(),
       };
       this.ctx.db
         .prepare(
-          "UPDATE events SET title = ?, description = ?, start = ?, end = ?, all_day = ?, location = ?, note_id = ?, updated_at = ?, revision = ? WHERE id = ?"
+          "UPDATE events SET title = ?, description = ?, start = ?, end = ?, all_day = ?, location = ?, note_id = ?, updated_at = ?, revision = ? WHERE id = ?",
         )
-        .run(next.title, next.description, next.start, next.end, next.allDay ? 1 : 0, next.location, next.noteId, next.updatedAt, next.revision, id);
+        .run(
+          next.title,
+          next.description,
+          next.start,
+          next.end,
+          next.allDay ? 1 : 0,
+          next.location,
+          next.noteId,
+          next.updatedAt,
+          next.revision,
+          id,
+        );
       return this.getEvent(id);
     });
   }
@@ -391,23 +503,59 @@ export class PlanningService {
     });
   }
 
-  upsertExternalEvent(source: "google", externalId: string, input: { title: string; description: string; start: string; end: string | null; location: string | null; sourceUpdatedAt: string }): "imported" | "updated" | "skipped" {
+  upsertExternalEvent(
+    source: "google",
+    externalId: string,
+    input: {
+      title: string;
+      description: string;
+      start: string;
+      end: string | null;
+      location: string | null;
+      sourceUpdatedAt: string;
+    },
+  ): "imported" | "updated" | "skipped" {
     return tx(this.ctx.db, () => {
-      const existing = this.ctx.db.prepare("SELECT * FROM events WHERE source = ? AND external_id = ?").get(source, externalId) as Row | undefined;
+      const existing = this.ctx.db
+        .prepare("SELECT * FROM events WHERE source = ? AND external_id = ?")
+        .get(source, externalId) as Row | undefined;
       const now = this.ctx.nowIso();
       if (existing) {
         if (String(existing.source_updated_at ?? "") >= input.sourceUpdatedAt) return "skipped";
         this.ctx.db
-          .prepare("UPDATE events SET title = ?, description = ?, start = ?, end = ?, location = ?, source_updated_at = ?, updated_at = ?, revision = revision + 1 WHERE id = ?")
-          .run(input.title, input.description, input.start, input.end, input.location, input.sourceUpdatedAt, now, existing.id as string);
+          .prepare(
+            "UPDATE events SET title = ?, description = ?, start = ?, end = ?, location = ?, source_updated_at = ?, updated_at = ?, revision = revision + 1 WHERE id = ?",
+          )
+          .run(
+            input.title,
+            input.description,
+            input.start,
+            input.end,
+            input.location,
+            input.sourceUpdatedAt,
+            now,
+            existing.id as string,
+          );
         return "updated";
       }
       this.ctx.db
         .prepare(
           `INSERT INTO events (id, title, description, start, end, all_day, location, source, external_id, source_updated_at, created_at, updated_at, revision)
-           VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 1)`
+           VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 1)`,
         )
-        .run(this.ctx.id(), input.title, input.description, input.start, input.end, input.location, source, externalId, input.sourceUpdatedAt, now, now);
+        .run(
+          this.ctx.id(),
+          input.title,
+          input.description,
+          input.start,
+          input.end,
+          input.location,
+          source,
+          externalId,
+          input.sourceUpdatedAt,
+          now,
+          now,
+        );
       return "imported";
     });
   }
@@ -416,35 +564,55 @@ export class PlanningService {
 
   today(now: Date = this.ctx.now()): TodayView {
     const date = now.toISOString().slice(0, 10);
-    const taskRows = this.ctx.db.prepare("SELECT * FROM tasks ORDER BY done ASC, due_date ASC, created_at ASC").all() as Row[];
+    const taskRows = this.ctx.db
+      .prepare("SELECT * FROM tasks ORDER BY done ASC, due_date ASC, created_at ASC")
+      .all() as Row[];
     const tasks = taskRows.map(rowToTask);
     const events = this.calendar(date, date).days.flatMap((d) =>
-      d.items.filter((i) => i.type === "event").map((i) => this.getEvent(i.id))
+      d.items.filter((i) => i.type === "event").map((i) => this.getEvent(i.id)),
     );
     const dueReviews = (
-      this.ctx.db.prepare("SELECT COUNT(*) AS c FROM flashcards WHERE state = 'active' AND fsrs_due <= ?").get(now.toISOString()) as { c: number }
+      this.ctx.db
+        .prepare("SELECT COUNT(*) AS c FROM flashcards WHERE state = 'active' AND fsrs_due <= ?")
+        .get(now.toISOString()) as { c: number }
     ).c;
     const recentRows = this.ctx.db
-      .prepare("SELECT id, title, updated_at FROM notes WHERE state = 'active' ORDER BY updated_at DESC LIMIT 5")
+      .prepare(
+        "SELECT id, title, updated_at FROM notes WHERE state = 'active' ORDER BY updated_at DESC LIMIT 5",
+      )
       .all() as Row[];
     return {
       date,
       tasks: tasks.filter((t) => !t.done && (t.dueDate === null || t.dueDate <= date)),
-      reminders: tasks.filter((t) => !t.done && t.reminderAt !== null && dayOf(t.reminderAt) <= date),
+      reminders: tasks.filter(
+        (t) => !t.done && t.reminderAt !== null && dayOf(t.reminderAt) <= date,
+      ),
       events,
       dueReviews,
-      recentNotes: recentRows.map((r) => ({ id: r.id as string, title: r.title as string, updatedAt: r.updated_at as string }))
+      recentNotes: recentRows.map((r) => ({
+        id: r.id as string,
+        title: r.title as string,
+        updatedAt: r.updated_at as string,
+      })),
     };
   }
 
   calendar(from: string, to: string, now: Date = this.ctx.now()): CalendarView {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
-      throw validation("from and to must use YYYY-MM-DD", { from: ["Use YYYY-MM-DD"], to: ["Use YYYY-MM-DD"] });
+      throw validation("from and to must use YYYY-MM-DD", {
+        from: ["Use YYYY-MM-DD"],
+        to: ["Use YYYY-MM-DD"],
+      });
     }
     if (from > to) throw validation("from must be before to", { from: ["Range is inverted"] });
     if (from < "1970-01-01" || to > "2999-12-31") throw validation("Date range is out of bounds");
-    const dayCount = Math.round((new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86400000) + 1;
-    if (dayCount > 400) throw validation("Calendar range cannot exceed 400 days", { to: ["Range too wide"] });
+    const dayCount =
+      Math.round(
+        (new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) /
+          86400000,
+      ) + 1;
+    if (dayCount > 400)
+      throw validation("Calendar range cannot exceed 400 days", { to: ["Range too wide"] });
 
     const days = new Map<string, CalendarDay>();
     for (let i = 0; i < dayCount; i++) {
@@ -468,7 +636,7 @@ export class PlanningService {
           time: event.allDay ? null : occurrence.slice(11, 16),
           allDay: event.allDay,
           source: event.source,
-          noteId: event.noteId
+          noteId: event.noteId,
         });
       }
       // Multi-day events that began before the range.
@@ -477,15 +645,28 @@ export class PlanningService {
         const endDay = dayOf(event.end);
         if (startDay < from && endDay >= from) {
           for (const [date, bucket] of days) {
-            if (date <= endDay && !bucket.items.some((i) => i.type === "event" && i.id === event.id)) {
-              bucket.items.push({ type: "event", id: event.id, title: event.title, time: null, allDay: event.allDay, source: event.source, noteId: event.noteId });
+            if (
+              date <= endDay &&
+              !bucket.items.some((i) => i.type === "event" && i.id === event.id)
+            ) {
+              bucket.items.push({
+                type: "event",
+                id: event.id,
+                title: event.title,
+                time: null,
+                allDay: event.allDay,
+                source: event.source,
+                noteId: event.noteId,
+              });
             }
           }
         }
       }
     }
 
-    const taskRows = this.ctx.db.prepare("SELECT * FROM tasks WHERE due_date IS NOT NULL").all() as Row[];
+    const taskRows = this.ctx.db
+      .prepare("SELECT * FROM tasks WHERE due_date IS NOT NULL")
+      .all() as Row[];
     for (const row of taskRows) {
       const task = rowToTask(row);
       const bucket = task.dueDate ? days.get(task.dueDate) : undefined;
@@ -498,11 +679,15 @@ export class PlanningService {
         allDay: task.dueTime === null,
         source: "local",
         noteId: task.noteId,
-        done: task.done
+        done: task.done,
       });
     }
 
-    const ticketRows = this.ctx.db.prepare("SELECT id, title, deadline, note_id FROM tickets WHERE deadline IS NOT NULL AND status <> 'done'").all() as Row[];
+    const ticketRows = this.ctx.db
+      .prepare(
+        "SELECT id, title, deadline, note_id FROM tickets WHERE deadline IS NOT NULL AND status <> 'done'",
+      )
+      .all() as Row[];
     for (const row of ticketRows) {
       const deadline = String(row.deadline);
       const bucket = days.get(deadline.slice(0, 10));
@@ -514,17 +699,27 @@ export class PlanningService {
         time: null,
         allDay: true,
         source: "local",
-        noteId: (row.note_id as string | null) ?? null
+        noteId: (row.note_id as string | null) ?? null,
       });
     }
 
     const dueReviews = (
-      this.ctx.db.prepare("SELECT COUNT(*) AS c FROM flashcards WHERE state = 'active' AND fsrs_due <= ?").get(now.toISOString()) as { c: number }
+      this.ctx.db
+        .prepare("SELECT COUNT(*) AS c FROM flashcards WHERE state = 'active' AND fsrs_due <= ?")
+        .get(now.toISOString()) as { c: number }
     ).c;
     const todayKey = now.toISOString().slice(0, 10);
     const todayBucket = days.get(todayKey);
     if (todayBucket && dueReviews > 0) {
-      todayBucket.items.push({ type: "study", id: "due-reviews", title: `STUDY · ${dueReviews} due`, time: null, allDay: true, source: null, noteId: null });
+      todayBucket.items.push({
+        type: "study",
+        id: "due-reviews",
+        title: `STUDY · ${dueReviews} due`,
+        time: null,
+        allDay: true,
+        source: null,
+        noteId: null,
+      });
     }
 
     for (const bucket of days.values()) {

@@ -15,7 +15,10 @@
     "mementos": "tsx apps/cli/src/index.ts",
     "docs:check": "node docs/tools/docs-check.mjs",
     "specs:check": "bash scripts/specs-check.sh",
-    "eval:retrieval": "node scripts/eval-retrieval.mjs"
+    "eval:retrieval": "node scripts/eval-retrieval.mjs",
+    "lint": "oxlint",
+    "format": "oxfmt apps packages e2e scripts docs/tools/*.mjs",
+    "format:check": "oxfmt --check apps packages e2e scripts docs/tools/*.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -23,6 +26,8 @@
     "@types/node": "^22.10.0",
     "fast-check": "^5.0.1",
     "msw": "^2.12.0",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
     "tsx": "^4.23.18",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

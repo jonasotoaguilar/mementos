@@ -21,8 +21,12 @@ export function openDatabase(options: OpenDatabaseOptions): Db {
 }
 
 export function migrate(db: Db): number[] {
-  db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL);`);
-  const appliedRows = db.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as { version: number }[];
+  db.exec(
+    `CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL);`,
+  );
+  const appliedRows = db
+    .prepare("SELECT version FROM schema_migrations ORDER BY version")
+    .all() as { version: number }[];
   const applied = new Set(appliedRows.map((r) => r.version));
   const newlyApplied: number[] = [];
   for (const migration of MIGRATIONS) {
@@ -33,7 +37,7 @@ export function migrate(db: Db): number[] {
       db.prepare("INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)").run(
         migration.version,
         migration.name,
-        new Date().toISOString()
+        new Date().toISOString(),
       );
       db.exec("COMMIT");
       newlyApplied.push(migration.version);
@@ -49,7 +53,9 @@ export function migrate(db: Db): number[] {
 export function migrateDown(db: Db): void {
   db.exec("PRAGMA foreign_keys = OFF;");
   const tables = db
-    .prepare("SELECT name FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%'")
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%'",
+    )
     .all() as { name: string }[];
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -66,7 +72,9 @@ export function migrateDown(db: Db): void {
 
 export function schemaVersion(db: Db): number {
   try {
-    const row = db.prepare("SELECT MAX(version) AS v FROM schema_migrations").get() as { v: number | null } | undefined;
+    const row = db.prepare("SELECT MAX(version) AS v FROM schema_migrations").get() as
+      | { v: number | null }
+      | undefined;
     return row?.v ?? 0;
   } catch {
     return 0;

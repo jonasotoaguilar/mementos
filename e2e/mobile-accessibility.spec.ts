@@ -44,15 +44,38 @@ test("mobile navigation, hub menu, capture sheet and Notes FAB", async ({ page }
   await dialog.getByLabel("Capture", { exact: true }).fill("Captured from the hub on mobile");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
-  await expect.poll(async () => {
-    const response = await page.request.get("/api/v1/search?q=Captured");
-    const data = (await response.json()) as { items: unknown[] };
-    return data.items.length;
-  }).toBeGreaterThan(0);
+  await expect
+    .poll(async () => {
+      const response = await page.request.get("/api/v1/search?q=Captured");
+      const data = (await response.json()) as { items: unknown[] };
+      return data.items.length;
+    })
+    .toBeGreaterThan(0);
 
-  // Notes FAB only appears on the Notes page
+  // Notes FAB speed-dial only on Notes page (UX-NAV-04)
   await page.goto("/#/notes");
-  await expect(page.locator(".notes-fab")).toBeVisible();
+  const fab = page.locator(".notes-fab");
+  await expect(fab).toBeVisible();
+  await expect(fab).toHaveAttribute("aria-expanded", "false");
+  await fab.click();
+  await expect(fab).toHaveAttribute("aria-expanded", "true");
+  await expect(fab).toContainText("✕");
+  const fabItems = page.getByRole("menuitem");
+  await expect(fabItems).toHaveCount(6);
+  expect(await fabItems.allTextContents()).toEqual([
+    "✎Quick note",
+    "📄Note",
+    "☑Checklist",
+    "✓Task",
+    "⏰Reminder",
+    "▣Study card",
+  ]);
+  await page.keyboard.press("Escape");
+  await expect(fab).toHaveAttribute("aria-expanded", "false");
+  await fab.click();
+  await page.locator(".fab-action").nth(1).click();
+  await expect(page.getByRole("dialog", { name: "Note" })).toBeVisible();
+  await page.getByRole("dialog", { name: "Note" }).getByRole("button", { name: "Cancel" }).click();
   await page.goto("/#/today");
   await expect(page.locator(".notes-fab")).toHaveCount(0);
 
@@ -61,7 +84,7 @@ test("mobile navigation, hub menu, capture sheet and Notes FAB", async ({ page }
     elements.map((el) => {
       const rect = el.getBoundingClientRect();
       return { width: rect.width, height: rect.height };
-    })
+    }),
   );
   for (const box of boxes) {
     expect(box.height).toBeGreaterThanOrEqual(44);
@@ -72,7 +95,14 @@ test("mobile navigation, hub menu, capture sheet and Notes FAB", async ({ page }
   await page.goto("/#/notes");
   await page.getByRole("button", { name: /New/ }).first().click();
   const items = page.getByRole("menuitem");
-  expect(await items.allTextContents()).toEqual(["Quick note", "Note", "Checklist", "Task", "Reminder", "Study card"]);
+  expect(await items.allTextContents()).toEqual([
+    "Quick note",
+    "Note",
+    "Checklist",
+    "Task",
+    "Reminder",
+    "Study card",
+  ]);
   await page.getByRole("menuitem", { name: "Task" }).click();
   const taskDialog = page.getByRole("dialog", { name: "Task" });
   await expect(taskDialog).toBeVisible();
@@ -88,7 +118,17 @@ test("mobile navigation, hub menu, capture sheet and Notes FAB", async ({ page }
 test("accessibility audit (axe) on core views", async ({ page }) => {
   await signIn(page);
   await page.setViewportSize({ width: 1280, height: 900 });
-  const routes = ["/#/today", "/#/inbox", "/#/notes", "/#/search", "/#/templates", "/#/calendar", "/#/profile", "/#/workspace", "/#/settings"];
+  const routes = [
+    "/#/today",
+    "/#/inbox",
+    "/#/notes",
+    "/#/search",
+    "/#/templates",
+    "/#/calendar",
+    "/#/profile",
+    "/#/workspace",
+    "/#/settings",
+  ];
   const failures: string[] = [];
   for (const route of routes) {
     await page.goto(route);
@@ -96,7 +136,9 @@ test("accessibility audit (axe) on core views", async ({ page }) => {
     const results = await new AxeBuilder({ page }).analyze();
     for (const violation of results.violations) {
       if (violation.impact === "critical" || violation.impact === "serious") {
-        failures.push(`${route} :: ${violation.id} (${violation.impact}) x${violation.nodes.length} :: ${violation.nodes[0]?.html.slice(0, 120)}`);
+        failures.push(
+          `${route} :: ${violation.id} (${violation.impact}) x${violation.nodes.length} :: ${violation.nodes[0]?.html.slice(0, 120)}`,
+        );
       }
     }
   }

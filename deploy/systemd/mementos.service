@@ -1,0 +1,26 @@
+[Unit]
+Description=Mementos private workspace server (loopback + Tailscale Serve)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mementos
+Group=mementos
+WorkingDirectory=/opt/mementos
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+Environment=NODE_ENV=production
+Environment=MEMENTOS_DB=/var/lib/mementos/mementos.db
+Environment=MEMENTOS_UPLOADS=/var/lib/mementos/uploads
+ExecStart=/usr/bin/env pnpm --filter @mementos/server start
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mementos
+
+[Install]
+WantedBy=multi-user.target

@@ -1,9 +1,14 @@
 import { createMementosClient, ApiError } from "@mementos/client";
 
-const origin = typeof window !== "undefined" && window.location.origin.startsWith("http") ? window.location.origin : "http://127.0.0.1:8787";
+const origin =
+  typeof window !== "undefined" && window.location.origin.startsWith("http")
+    ? window.location.origin
+    : "http://127.0.0.1:8787";
 
 export function getCsrf(): string | undefined {
-  return typeof window !== "undefined" ? localStorage.getItem("mementos:csrf") ?? undefined : undefined;
+  return typeof window !== "undefined"
+    ? (localStorage.getItem("mementos:csrf") ?? undefined)
+    : undefined;
 }
 
 export function setCsrf(token: string | undefined): void {

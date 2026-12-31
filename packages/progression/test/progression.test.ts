@@ -14,7 +14,7 @@ import {
   computeLevel,
   computeSkillSummaries,
   evaluateAchievements,
-  evaluateChallenge
+  evaluateChallenge,
 } from "../src/index.js";
 
 const sum = (awards: { amount: number }[]) => awards.reduce((a, b) => a + b.amount, 0);
@@ -38,7 +38,12 @@ describe("XP rules", () => {
     expect(sum(first)).toBe(12); // 8 + 4 bonus
     expect(first.some((a) => a.reason === "review_long_interval")).toBe(true);
 
-    const later = awardForReview({ cardId: "c1", rating: 3, elapsedDays: 35, isFirstReviewWindow: false });
+    const later = awardForReview({
+      cardId: "c1",
+      rating: 3,
+      elapsedDays: 35,
+      isFirstReviewWindow: false,
+    });
     expect(sum(later)).toBe(8);
 
     const short = awardForReview({ cardId: "c1", rating: 3, elapsedDays: 10 });
@@ -46,7 +51,8 @@ describe("XP rules", () => {
   });
 
   it("never awards negative XP and gives none for time/open/create style events", () => {
-    for (const a of awardForReview({ cardId: "c", rating: 1 })) expect(a.amount).toBeGreaterThanOrEqual(0);
+    for (const a of awardForReview({ cardId: "c", rating: 1 }))
+      expect(a.amount).toBeGreaterThanOrEqual(0);
     expect(sum(awardForReview({ cardId: "c", rating: 4, elapsedDays: -5 }))).toBe(12);
   });
 
@@ -108,7 +114,7 @@ describe("levels and skills", () => {
       { skill: "recall", amount: 100 },
       { skill: "recall", amount: 50 },
       { skill: "craft", amount: 1000 },
-      { skill: "knowledge", amount: 99 }
+      { skill: "knowledge", amount: 99 },
     ]);
     expect(skills).toHaveLength(5);
     const by = Object.fromEntries(skills.map((s) => [s.skill, s]));
@@ -123,8 +129,15 @@ describe("achievements", () => {
   it("locked medals show honest progress numbers", () => {
     expect(ACHIEVEMENTS.map((a) => a.key)).toContain("century-reviewer");
     const locked = evaluateAchievements(
-      { reviews: 42, ticketsDone: 0, activeDaysLast14: 3, maxIntervalDays: 10, maxEasyIntervalDays: 5, level: 2 },
-      "2026-01-01T00:00:00.000Z"
+      {
+        reviews: 42,
+        ticketsDone: 0,
+        activeDaysLast14: 3,
+        maxIntervalDays: 10,
+        maxEasyIntervalDays: 5,
+        level: 2,
+      },
+      "2026-01-01T00:00:00.000Z",
     );
     const century = locked.find((a) => a.key === "century-reviewer")!;
     expect(century.progress).toEqual({ current: 42, target: 100 });
@@ -136,8 +149,15 @@ describe("achievements", () => {
 
   it("unlocks Century Reviewer, First Ship, Consistent Week and Long Recall", () => {
     const done = evaluateAchievements(
-      { reviews: 100, ticketsDone: 1, activeDaysLast14: 7, maxIntervalDays: 40, maxEasyIntervalDays: 30, level: 5 },
-      "2026-01-01T00:00:00.000Z"
+      {
+        reviews: 100,
+        ticketsDone: 1,
+        activeDaysLast14: 7,
+        maxIntervalDays: 40,
+        maxEasyIntervalDays: 30,
+        level: 5,
+      },
+      "2026-01-01T00:00:00.000Z",
     );
     const byKey = Object.fromEntries(done.map((a) => [a.key, a]));
     expect(byKey["century-reviewer"]?.unlockedAt).toBeTruthy();
@@ -161,7 +181,7 @@ describe("challenges", () => {
     xpReward: 20,
     startedAt: "2026-01-01T00:00:00.000Z",
     expiresAt: "2026-01-02T00:00:00.000Z",
-    completedAt: null
+    completedAt: null,
   };
 
   it("templates match the catalog", () => {
@@ -172,7 +192,10 @@ describe("challenges", () => {
 
   it("evaluates progress and completion", () => {
     expect(evaluateChallenge(challenge, 12)).toMatchObject({ progress: 12, status: "active" });
-    expect(evaluateChallenge(challenge, { dueCards: 30 })).toMatchObject({ progress: 30, status: "completed" });
+    expect(evaluateChallenge(challenge, { dueCards: 30 })).toMatchObject({
+      progress: 30,
+      status: "completed",
+    });
   });
 
   it("skipping/dismissing never penalizes", () => {

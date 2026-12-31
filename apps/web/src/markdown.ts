@@ -4,6 +4,6 @@ export {
   extractInternalLinks,
   extractExcerpt,
   extractCodeBlocks,
-  slugify
+  slugify,
 } from "@mementos/markdown";
 export type { OutlineItem, CodeBlock } from "@mementos/markdown";

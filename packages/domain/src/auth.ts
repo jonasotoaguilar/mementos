@@ -30,7 +30,7 @@ function rowToUser(row: Row): User {
     id: row.id as string,
     username: row.username as string,
     displayName: row.display_name as string,
-    createdAt: row.created_at as string
+    createdAt: row.created_at as string,
   };
 }
 
@@ -42,7 +42,7 @@ function rowToAgentToken(row: Row): AgentToken {
     prefix: row.prefix as string,
     createdAt: row.created_at as string,
     lastUsedAt: (row.last_used_at as string | null) ?? null,
-    revokedAt: (row.revoked_at as string | null) ?? null
+    revokedAt: (row.revoked_at as string | null) ?? null,
   };
 }
 
@@ -51,15 +51,21 @@ export class AuthService {
 
   /** Create the single local user if none exists. Returns null when a user already exists. */
   bootstrapUser(input: { username: string; password: string; displayName?: string }): User | null {
-    if (input.username.trim().length === 0) throw validation("Username is required", { username: ["Required"] });
-    if (input.password.length < 8) throw validation("Password must have at least 8 characters", { password: ["At least 8 characters"] });
+    if (input.username.trim().length === 0)
+      throw validation("Username is required", { username: ["Required"] });
+    if (input.password.length < 8)
+      throw validation("Password must have at least 8 characters", {
+        password: ["At least 8 characters"],
+      });
     const count = (this.ctx.db.prepare("SELECT COUNT(*) AS c FROM users").get() as { c: number }).c;
     if (count > 0) return null;
     const id = this.ctx.id();
     const now = this.ctx.nowIso();
     const username = input.username.trim().toLowerCase();
     this.ctx.db
-      .prepare("INSERT INTO users (id, username, display_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)")
+      .prepare(
+        "INSERT INTO users (id, username, display_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+      )
       .run(id, username, input.displayName ?? username, hashPassword(input.password), now);
     return { id, username, displayName: input.displayName ?? username, createdAt: now };
   }
@@ -73,8 +79,13 @@ export class AuthService {
     return row ? rowToUser(row) : null;
   }
 
-  login(username: string, password: string): { user: User; sessionToken: string; csrfToken: string; expiresAt: string } {
-    const row = this.ctx.db.prepare("SELECT * FROM users WHERE username = ?").get(username.trim().toLowerCase()) as Row | undefined;
+  login(
+    username: string,
+    password: string,
+  ): { user: User; sessionToken: string; csrfToken: string; expiresAt: string } {
+    const row = this.ctx.db
+      .prepare("SELECT * FROM users WHERE username = ?")
+      .get(username.trim().toLowerCase()) as Row | undefined;
     if (!row || !verifyPassword(password, row.password_hash as string)) {
       throw new DomainError("unauthorized", "Invalid username or password");
     }
@@ -83,14 +94,25 @@ export class AuthService {
     const now = this.ctx.now();
     const expiresAt = new Date(now.getTime() + SESSION_TTL_MS).toISOString();
     this.ctx.db
-      .prepare("INSERT INTO sessions (id, user_id, token_hash, csrf_token, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .run(this.ctx.id(), row.id as string, hashToken(sessionToken), csrfToken, now.toISOString(), expiresAt);
+      .prepare(
+        "INSERT INTO sessions (id, user_id, token_hash, csrf_token, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .run(
+        this.ctx.id(),
+        row.id as string,
+        hashToken(sessionToken),
+        csrfToken,
+        now.toISOString(),
+        expiresAt,
+      );
     return { user: rowToUser(row), sessionToken, csrfToken, expiresAt };
   }
 
   authenticateSession(sessionToken: string): { user: User; csrfToken: string } | null {
     const row = this.ctx.db
-      .prepare("SELECT s.*, s.csrf_token AS session_csrf, u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?")
+      .prepare(
+        "SELECT s.*, s.csrf_token AS session_csrf, u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
+      )
       .get(hashToken(sessionToken)) as Row | undefined;
     if (!row) return null;
     if (row.revoked_at) return null;
@@ -99,54 +121,94 @@ export class AuthService {
   }
 
   logout(sessionToken: string): { ok: true } {
-    this.ctx.db.prepare("UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL").run(this.ctx.nowIso(), hashToken(sessionToken));
+    this.ctx.db
+      .prepare("UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL")
+      .run(this.ctx.nowIso(), hashToken(sessionToken));
     return { ok: true as const };
   }
 
   /* --------------------------------------------------------- agent tokens */
 
-  createAgentToken(input: { name: string; scopes: AgentTokenScope[] }): { token: string; meta: AgentToken } {
-    if (input.scopes.length === 0) throw validation("At least one scope is required", { scopes: ["Select read, write and/or publish"] });
+  createAgentToken(input: { name: string; scopes: AgentTokenScope[] }): {
+    token: string;
+    meta: AgentToken;
+  } {
+    if (input.scopes.length === 0)
+      throw validation("At least one scope is required", {
+        scopes: ["Select read, write and/or publish"],
+      });
     const secret = randomBytes(32).toString("base64url");
     const prefix = `mmt_${randomBytes(4).toString("hex")}`;
     const token = `${prefix}_${secret}`;
     const id = this.ctx.id();
     const now = this.ctx.nowIso();
     this.ctx.db
-      .prepare("INSERT INTO agent_tokens (id, name, scopes, prefix, token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .prepare(
+        "INSERT INTO agent_tokens (id, name, scopes, prefix, token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
       .run(id, input.name.trim(), JSON.stringify(input.scopes), prefix, hashToken(token), now);
     return {
       token,
-      meta: { id, name: input.name.trim(), scopes: [...new Set(input.scopes)], prefix, createdAt: now, lastUsedAt: null, revokedAt: null }
+      meta: {
+        id,
+        name: input.name.trim(),
+        scopes: [...new Set(input.scopes)],
+        prefix,
+        createdAt: now,
+        lastUsedAt: null,
+        revokedAt: null,
+      },
     };
   }
 
   listAgentTokens(): AgentToken[] {
-    const rows = this.ctx.db.prepare("SELECT * FROM agent_tokens ORDER BY created_at DESC").all() as Row[];
+    const rows = this.ctx.db
+      .prepare("SELECT * FROM agent_tokens ORDER BY created_at DESC")
+      .all() as Row[];
     return rows.map(rowToAgentToken);
   }
 
   verifyAgentToken(token: string): { meta: AgentToken; scopes: AgentTokenScope[] } | null {
-    const row = this.ctx.db.prepare("SELECT * FROM agent_tokens WHERE token_hash = ?").get(hashToken(token)) as Row | undefined;
+    const row = this.ctx.db
+      .prepare("SELECT * FROM agent_tokens WHERE token_hash = ?")
+      .get(hashToken(token)) as Row | undefined;
     if (!row || row.revoked_at) return null;
-    this.ctx.db.prepare("UPDATE agent_tokens SET last_used_at = ? WHERE id = ?").run(this.ctx.nowIso(), row.id as string);
+    this.ctx.db
+      .prepare("UPDATE agent_tokens SET last_used_at = ? WHERE id = ?")
+      .run(this.ctx.nowIso(), row.id as string);
     const meta = rowToAgentToken(row);
     return { meta, scopes: meta.scopes };
   }
 
   revokeAgentToken(id: string): AgentToken {
-    const row = this.ctx.db.prepare("SELECT * FROM agent_tokens WHERE id = ?").get(id) as Row | undefined;
+    const row = this.ctx.db.prepare("SELECT * FROM agent_tokens WHERE id = ?").get(id) as
+      | Row
+      | undefined;
     if (!row) throw notFound("Agent token", id);
-    this.ctx.db.prepare("UPDATE agent_tokens SET revoked_at = ? WHERE id = ?").run(this.ctx.nowIso(), id);
-    return rowToAgentToken(this.ctx.db.prepare("SELECT * FROM agent_tokens WHERE id = ?").get(id) as Row);
+    this.ctx.db
+      .prepare("UPDATE agent_tokens SET revoked_at = ? WHERE id = ?")
+      .run(this.ctx.nowIso(), id);
+    return rowToAgentToken(
+      this.ctx.db.prepare("SELECT * FROM agent_tokens WHERE id = ?").get(id) as Row,
+    );
   }
 
   /* ------------------------------------------------------------- audit */
 
-  audit(entry: { actor: string; actorType: AuditEntry["actorType"]; action: string; targetType: string; targetId?: string | null; outcome?: AuditEntry["outcome"]; detail?: string }): void {
+  audit(entry: {
+    actor: string;
+    actorType: AuditEntry["actorType"];
+    action: string;
+    targetType: string;
+    targetId?: string | null;
+    outcome?: AuditEntry["outcome"];
+    detail?: string;
+  }): void {
     tx(this.ctx.db, () => {
       this.ctx.db
-        .prepare("INSERT INTO audit_log (id, actor, actor_type, action, target_type, target_id, outcome, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .prepare(
+          "INSERT INTO audit_log (id, actor, actor_type, action, target_type, target_id, outcome, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
         .run(
           this.ctx.id(),
           entry.actor,
@@ -156,7 +218,7 @@ export class AuthService {
           entry.targetId ?? null,
           entry.outcome ?? "ok",
           entry.detail ?? "",
-          this.ctx.nowIso()
+          this.ctx.nowIso(),
         );
     });
   }
@@ -166,14 +228,19 @@ export class AuthService {
     let cursorClause = "";
     if (cursor) {
       try {
-        const c = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as { createdAt: string; id: string };
+        const c = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as {
+          createdAt: string;
+          id: string;
+        };
         cursorClause = "WHERE (created_at < ? OR (created_at = ? AND id < ?))";
         params.push(c.createdAt, c.createdAt, c.id);
       } catch {
         throw new DomainError("bad_request", "Invalid pagination cursor");
       }
     }
-    const rows = this.ctx.db.prepare(`SELECT * FROM audit_log ${cursorClause} ORDER BY created_at DESC, id DESC LIMIT ?`).all(...params, limit + 1) as Row[];
+    const rows = this.ctx.db
+      .prepare(`SELECT * FROM audit_log ${cursorClause} ORDER BY created_at DESC, id DESC LIMIT ?`)
+      .all(...params, limit + 1) as Row[];
     const hasMore = rows.length > limit;
     const page = hasMore ? rows.slice(0, limit) : rows;
     const items: AuditEntry[] = page.map((row) => ({
@@ -185,9 +252,17 @@ export class AuthService {
       targetId: (row.target_id as string | null) ?? null,
       outcome: row.outcome as AuditEntry["outcome"],
       detail: row.detail as string,
-      createdAt: row.created_at as string
+      createdAt: row.created_at as string,
     }));
     const last = items[items.length - 1];
-    return { items, nextCursor: hasMore && last ? Buffer.from(JSON.stringify({ createdAt: last.createdAt, id: last.id })).toString("base64url") : null };
+    return {
+      items,
+      nextCursor:
+        hasMore && last
+          ? Buffer.from(JSON.stringify({ createdAt: last.createdAt, id: last.id })).toString(
+              "base64url",
+            )
+          : null,
+    };
   }
 }

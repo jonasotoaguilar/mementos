@@ -1,6 +1,8 @@
+import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || "/home/sv-home/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome";
+const localChromium = "/home/sv-home/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome";
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || (existsSync(localChromium) ? localChromium : undefined);
 
 export default defineConfig({
   testDir: "./e2e",
@@ -12,7 +14,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: "http://127.0.0.1:8799",
-    launchOptions: { executablePath },
+    launchOptions: executablePath ? { executablePath } : {},
     screenshot: "only-on-failure",
     trace: "off",
     serviceWorkers: "allow"

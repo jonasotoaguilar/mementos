@@ -10,7 +10,14 @@ export interface PlateProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** Paper/ink content plate with hard offset shadow (the calm content surface). */
-export function Plate({ tone = "paper", as = "section", heading, children, className, ...rest }: PlateProps) {
+export function Plate({
+  tone = "paper",
+  as = "section",
+  heading,
+  children,
+  className,
+  ...rest
+}: PlateProps) {
   const Tag = as;
   return (
     <Tag className={`m-plate m-plate--${tone}${className ? ` ${className}` : ""}`} {...rest}>

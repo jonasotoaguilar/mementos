@@ -15,9 +15,43 @@ function mulberry32(seed) {
 }
 
 const rand = mulberry32(42);
-const topics = ["sqlite", "fsrs", "kanban", "markdown", "oauth", "tailscale", "backup", "migrations", "flashcards", "recipes", "meeting", "refactoring", "indexing", "progression", "calendar", "attachments", "security", "testing", "editor", "sync"];
+const topics = [
+  "sqlite",
+  "fsrs",
+  "kanban",
+  "markdown",
+  "oauth",
+  "tailscale",
+  "backup",
+  "migrations",
+  "flashcards",
+  "recipes",
+  "meeting",
+  "refactoring",
+  "indexing",
+  "progression",
+  "calendar",
+  "attachments",
+  "security",
+  "testing",
+  "editor",
+  "sync",
+];
 const verbs = ["design", "review", "plan", "debug", "explore", "document", "refactor", "ship"];
-const fillers = ["the", "a", "and", "with", "for", "about", "notes", "work", "issue", "detail", "session", "project"];
+const fillers = [
+  "the",
+  "a",
+  "and",
+  "with",
+  "for",
+  "about",
+  "notes",
+  "work",
+  "issue",
+  "detail",
+  "session",
+  "project",
+];
 
 function makeDoc(i) {
   const topic = topics[Math.floor(rand() * topics.length)];
@@ -38,18 +72,35 @@ const N = 400;
 const docs = Array.from({ length: N }, (_, i) => makeDoc(i));
 // A handful of hand-written queries with known answers (relevance = expected topic in title/text).
 const queries = [
-  { q: "sqlite migrations", relevant: (d) => /sqlite/i.test(d.title) && /migrations/i.test(d.markdown) },
-  { q: "fsrs flashcards review", relevant: (d) => /fsrs/i.test(d.title) || /\bfsrs\b/i.test(d.markdown) },
+  {
+    q: "sqlite migrations",
+    relevant: (d) => /sqlite/i.test(d.title) && /migrations/i.test(d.markdown),
+  },
+  {
+    q: "fsrs flashcards review",
+    relevant: (d) => /fsrs/i.test(d.title) || /\bfsrs\b/i.test(d.markdown),
+  },
   { q: "oauth pkce", relevant: (d) => /oauth/i.test(d.title) },
-  { q: "tailscale backup", relevant: (d) => /tailscale/i.test(d.title) && /backup/i.test(d.markdown) },
+  {
+    q: "tailscale backup",
+    relevant: (d) => /tailscale/i.test(d.title) && /backup/i.test(d.markdown),
+  },
   { q: "kanban project", relevant: (d) => /kanban/i.test(d.title) },
-  { q: "markdown editor", relevant: (d) => /markdown/i.test(d.title) && /\beditor\b/i.test(d.markdown) },
+  {
+    q: "markdown editor",
+    relevant: (d) => /markdown/i.test(d.title) && /\beditor\b/i.test(d.markdown),
+  },
   { q: "calendar meeting", relevant: (d) => /calendar/i.test(d.title) },
-  { q: "security testing", relevant: (d) => /security/i.test(d.title) && /testing/i.test(d.markdown) }
+  {
+    q: "security testing",
+    relevant: (d) => /security/i.test(d.title) && /testing/i.test(d.markdown),
+  },
 ];
 
 const db = new DatabaseSync(":memory:");
-db.exec("CREATE VIRTUAL TABLE fts USING fts5(note_id UNINDEXED, title, markdown, tokenize='porter unicode61');");
+db.exec(
+  "CREATE VIRTUAL TABLE fts USING fts5(note_id UNINDEXED, title, markdown, tokenize='porter unicode61');",
+);
 db.exec("CREATE TABLE docs (id TEXT PRIMARY KEY, title TEXT, markdown TEXT);");
 const insDoc = db.prepare("INSERT INTO docs (id, title, markdown) VALUES (?, ?, ?)");
 const insFts = db.prepare("INSERT INTO fts (note_id, title, markdown) VALUES (?, ?, ?)");
@@ -61,18 +112,27 @@ for (const d of docs) {
 db.exec("COMMIT");
 
 function ftsQuery(q) {
-  const tokens = q.split(/\s+/).map((t) => t.replace(/["*^():]/g, "")).filter(Boolean);
+  const tokens = q
+    .split(/\s+/)
+    .map((t) => t.replace(/["*^():]/g, ""))
+    .filter(Boolean);
   return tokens.map((t) => `"${t}"*`).join(" AND ");
 }
 
 function runFts(q, limit = 5) {
-  const rows = db.prepare("SELECT note_id, bm25(fts) AS rank FROM fts WHERE fts MATCH ? ORDER BY rank ASC LIMIT ?").all(ftsQuery(q), limit);
+  const rows = db
+    .prepare(
+      "SELECT note_id, bm25(fts) AS rank FROM fts WHERE fts MATCH ? ORDER BY rank ASC LIMIT ?",
+    )
+    .all(ftsQuery(q), limit);
   return rows.map((r) => r.note_id);
 }
 
 function runLike(q, limit = 5) {
   const like = `%${q.replace(/[%_]/g, "").split(/\s+/)[0]}%`;
-  const rows = db.prepare("SELECT id FROM docs WHERE title LIKE ? OR markdown LIKE ? LIMIT ?").all(like, like, limit);
+  const rows = db
+    .prepare("SELECT id FROM docs WHERE title LIKE ? OR markdown LIKE ? LIMIT ?")
+    .all(like, like, limit);
   return rows.map((r) => r.id);
 }
 
@@ -98,7 +158,7 @@ function evaluate(runner) {
     recallAt5: Number((recall / queries.length).toFixed(3)),
     mrr: Number((mrr / queries.length).toFixed(3)),
     avgLatencyMs: Number((totalMs / queries.length).toFixed(3)),
-    averageRelevantDocs: Number((totalRelevant / queries.length).toFixed(1))
+    averageRelevantDocs: Number((totalRelevant / queries.length).toFixed(1)),
   };
 }
 
@@ -112,11 +172,14 @@ const report = {
   naiveLike: like,
   typoQueryHits: typoHit,
   recommendation: {
-    lexical: "Keep SQLite FTS5 + BM25 as the retrieval engine (fast, zero-dependency, unambiguous ranking).",
-    semantic: "Deferred per PRD SEARCH-05: no embeddings until real-usage relevance gaps are measured; sqlite-vec/Vec1 remain candidates after a real-usage baseline.",
-    typoTolerance: "spellfix1 evaluated as optional: a typo query currently returns 0 hits; a trigram/spellfix fallback can be added when real queries demand it.",
-    benchmarkCommand: "node scripts/eval-retrieval.mjs"
-  }
+    lexical:
+      "Keep SQLite FTS5 + BM25 as the retrieval engine (fast, zero-dependency, unambiguous ranking).",
+    semantic:
+      "Deferred per PRD SEARCH-05: no embeddings until real-usage relevance gaps are measured; sqlite-vec/Vec1 remain candidates after a real-usage baseline.",
+    typoTolerance:
+      "spellfix1 evaluated as optional: a typo query currently returns 0 hits; a trigram/spellfix fallback can be added when real queries demand it.",
+    benchmarkCommand: "node scripts/eval-retrieval.mjs",
+  },
 };
 console.log(JSON.stringify(report, null, 2));
 void docById;
