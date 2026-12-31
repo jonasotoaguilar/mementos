@@ -6,3 +6,9 @@ coverage/
 art/staging/
 docs/research/
 art/
+apps/web/public/pyodide/
+
+.mementos/
+test-results/
+playwright-report/
+backups/

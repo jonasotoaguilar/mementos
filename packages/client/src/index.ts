@@ -22,6 +22,8 @@ export class ApiError extends Error {
 
 export interface MementosClient {
   request<T>(method: string, path: string, options?: { query?: Record<string, unknown>; body?: unknown; form?: FormData }): Promise<T>;
+  setCsrfToken(token: string | undefined): void;
+  setToken(token: string | undefined): void;
   auth: {
     bootstrap(input: { username: string; password: string; displayName?: string }): Promise<unknown>;
     login(input: { username: string; password: string }): Promise<{ csrfToken: string; user: { id: string; username: string } }>;
@@ -47,6 +49,8 @@ export interface MementosClient {
 export function createMementosClient(options: ClientOptions = {}): MementosClient {
   const baseUrl = (options.baseUrl ?? process.env.MEMENTOS_URL ?? "http://127.0.0.1:8787").replace(/\/$/, "");
   const fetchImpl = options.fetchImpl ?? fetch;
+  let csrfToken = options.csrfToken;
+  let bearerToken = options.token;
 
   async function request<T>(method: string, path: string, opts: { query?: Record<string, unknown>; body?: unknown; form?: FormData } = {}): Promise<T> {
     const url = new URL(baseUrl + "/api/v1" + path);
@@ -54,9 +58,9 @@ export function createMementosClient(options: ClientOptions = {}): MementosClien
       if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
     }
     const headers: Record<string, string> = {};
-    if (options.token) headers.authorization = `Bearer ${options.token}`;
+    if (bearerToken) headers.authorization = `Bearer ${bearerToken}`;
     if (options.sessionCookie) headers.cookie = options.sessionCookie;
-    if (options.csrfToken && !["GET", "HEAD", "OPTIONS"].includes(method)) headers["x-csrf-token"] = options.csrfToken;
+    if (csrfToken && !["GET", "HEAD", "OPTIONS"].includes(method)) headers["x-csrf-token"] = csrfToken;
     let body: BodyInit | undefined;
     if (opts.form) body = opts.form;
     else if (opts.body !== undefined) {
@@ -95,6 +99,7 @@ export function createMementosClient(options: ClientOptions = {}): MementosClien
     export: (id) => request("GET", `/notes/${qs(id)}/export`),
     backlinks: (id) => request("GET", `/notes/${qs(id)}/backlinks`),
     promote: (id, input) => request("POST", `/notes/${qs(id)}/promote`, { body: input }),
+    knowledgeMilestone: (id, kind) => request("POST", `/notes/${qs(id)}/knowledge-milestone`, { body: { kind } }),
     fromTemplate: (input) => request("POST", "/notes/from-template", { body: input }),
     importMarkdown: (input) => request("POST", "/notes/import-markdown", { body: input }),
     attachments: (id) => request("GET", `/notes/${qs(id)}/attachments`),
@@ -159,6 +164,9 @@ export function createMementosClient(options: ClientOptions = {}): MementosClien
     googleConnect: (input) => request("POST", "/integrations/google-calendar/connect", { body: input }),
     googleConnection: () => request("GET", "/integrations/google-calendar/connection"),
     googleSync: (input = {}) => request("POST", "/integrations/google-calendar/sync", { body: input }),
+    googleOAuthUrl: (redirectUri, clientId) => request("GET", "/integrations/google-calendar/oauth/url", { query: { redirectUri, clientId } }),
+    googleOAuthExchange: (input) => request("POST", "/integrations/google-calendar/oauth/exchange", { body: input }),
+    githubProjectsSync: (input) => request("POST", "/integrations/github/projects-v2/sync", { body: input }),
     jobs: () => request("GET", "/jobs"),
     runJobs: () => request("POST", "/jobs/run")
   };
@@ -178,6 +186,7 @@ export function createMementosClient(options: ClientOptions = {}): MementosClien
     notebooks: () => request("GET", "/notebooks"),
     createNotebook: (input) => request("POST", "/notebooks", { body: input }),
     updateNotebook: (id, input) => request("PATCH", `/notebooks/${qs(id)}`, { body: input }),
+    completeNotebook: (id) => request("POST", `/notebooks/${qs(id)}/complete`),
     deleteNotebook: (id) => request("DELETE", `/notebooks/${qs(id)}`),
     cards: (query = {}) => request("GET", "/cards", { query }),
     createCard: (input) => request("POST", "/cards", { body: input }),
@@ -205,6 +214,8 @@ export function createMementosClient(options: ClientOptions = {}): MementosClien
 
   return {
     request,
+    setCsrfToken(token) { csrfToken = token; },
+    setToken(token) { bearerToken = token; },
     auth: {
       bootstrap: (input) => request("POST", "/auth/bootstrap", { body: input }),
       login: (input) => request("POST", "/auth/login", { body: input }),

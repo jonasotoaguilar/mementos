@@ -47,9 +47,15 @@ function rowToNotebook(row: Row): Notebook {
     kind: row.kind as Notebook["kind"],
     parentId: (row.parent_id as string | null) ?? null,
     noteId: (row.note_id as string | null) ?? null,
+    completedAt: (row.completed_at as string | null) ?? null,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string
   };
+}
+
+export interface NotebookCompletion {
+  notebook: Notebook;
+  xpAwarded: number;
 }
 
 function rowToCard(row: Row): Flashcard {
@@ -175,6 +181,17 @@ export class StudyService {
         .prepare("UPDATE notebooks SET title = ?, kind = ?, parent_id = ?, note_id = ?, updated_at = ? WHERE id = ?")
         .run(next.title, next.kind, next.parentId, next.noteId, next.updatedAt, id);
       return next;
+    });
+  }
+
+  completeNotebook(id: string): { notebook: Notebook; xpAwarded: number } {
+    return tx(this.ctx.db, () => {
+      const notebook = this.getNotebook(id);
+      const now = this.ctx.nowIso();
+      this.ctx.db.prepare("UPDATE notebooks SET completed_at = ?, updated_at = ? WHERE id = ?").run(now, now, id);
+      const xp = this.progression.awardKnowledgeMilestone("guide_complete", `notebook:${id}`);
+      const row = this.ctx.db.prepare("SELECT * FROM notebooks WHERE id = ?").get(id) as Row;
+      return { notebook: rowToNotebook(row), xpAwarded: xp?.amount ?? 0 };
     });
   }
 

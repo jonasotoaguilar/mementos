@@ -1,0 +1,10 @@
+.m-levelup-layer { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(10, 10, 10, .86); }
+.m-levelup { background: var(--mementos-red); color: var(--mementos-white); border: 3px solid var(--mementos-ink); box-shadow: 8px 8px 0 var(--mementos-gold); padding: 24px 32px; text-align: center; animation: m-levelup-in 220ms cubic-bezier(.2, .9, .25, 1); }
+.m-levelup__eyebrow { margin: 0; font: 700 12px/1.4 system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+.m-levelup__level { margin: 4px 0; font-family: Impact, "Arial Narrow Bold", sans-serif; font-size: 72px; line-height: 1; }
+.m-levelup__rank { margin: 0; font-family: Georgia, serif; font-style: italic; font-size: 22px; }
+.m-levelup__xp { margin: 6px 0 14px; font-size: 13px; }
+.m-levelup__continue { min-height: 44px; padding: 8px 22px; background: var(--mementos-paper); color: var(--mementos-ink); border: 2px solid var(--mementos-ink); font: 900 15px Impact, sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.m-levelup__continue:focus-visible { outline: 3px solid var(--mementos-cyan); outline-offset: 3px; }
+@keyframes m-levelup-in { from { transform: scale(.92) rotate(-1deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .m-levelup { animation: none; } }

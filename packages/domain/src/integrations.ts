@@ -12,6 +12,8 @@ import type { Ctx } from "./context.js";
 import { tx, type Row } from "./db.js";
 import type { ProjectsService } from "./projects.js";
 import type { NotesService } from "./notes.js";
+import { createGoogleAuthUrl, createPkcePair, exchangeGoogleCode } from "./oauth.js";
+import { randomBytes } from "node:crypto";
 import type { PlanningService } from "./planning.js";
 
 /* --------------------------------------------------------- github helpers */
@@ -144,14 +146,17 @@ function parseIssueFormYaml(content: string): { data: Record<string, unknown>; u
     if (key === "body" && rest === "") {
       index += 1;
       const fields: Record<string, unknown>[] = [];
+      let fieldListIndent: number | null = null;
       while (index < lines.length) {
         const itemLine = lines[index]!;
         if (itemLine.trim().length === 0 || itemLine.trim().startsWith("#")) {
           index += 1;
           continue;
         }
-        if (indentOf(itemLine) === 0 && itemLine.trim().startsWith("-")) {
-          const fieldIndent = indentOf(itemLine);
+        if (!itemLine.trim().startsWith("-") && indentOf(itemLine) === 0) break;
+        if (itemLine.trim().startsWith("-") && (fieldListIndent === null || indentOf(itemLine) === fieldListIndent)) {
+          fieldListIndent = indentOf(itemLine);
+          const fieldIndent = fieldListIndent;
           const field: Record<string, unknown> = {};
           const first = /^\s*-\s*([A-Za-z0-9_-]+):\s*(.*)$/.exec(itemLine);
           if (first) field[first[1]!] = parseScalar(first[2]!);
@@ -167,22 +172,24 @@ function parseIssueFormYaml(content: string): { data: Record<string, unknown>; u
             if (subMatch) {
               const subKey = subMatch[1]!;
               const subRest = subMatch[2]!.trim();
-              if (subKey === "attributes" && subRest === "") {
-                const attributes: Record<string, unknown> = {};
+              if (subRest === "") {
+                const nested: Record<string, unknown> = {};
+                const subIndent = indentOf(sub);
                 index += 1;
                 while (index < lines.length) {
-                  const attrLine = lines[index]!;
-                  if (attrLine.trim().length === 0) {
+                  const childLine = lines[index]!;
+                  if (childLine.trim().length === 0) {
                     index += 1;
                     continue;
                   }
-                  if (indentOf(attrLine) <= indentOf(sub)) break;
-                  const attrMatch = /^\s*([A-Za-z0-9_-]+):\s*(.*)$/.exec(attrLine);
-                  if (attrMatch) {
-                    const attrKey = attrMatch[1]!;
-                    const attrRest = attrMatch[2]!.trim();
-                    if (attrRest === "") {
-                      const options: unknown[] = [];
+                  if (indentOf(childLine) <= subIndent) break;
+                  const childMatch = /^\s*([A-Za-z0-9_-]+):\s*(.*)$/.exec(childLine);
+                  if (childMatch) {
+                    const childKey = childMatch[1]!;
+                    const childRest = childMatch[2]!.trim();
+                    if (childRest === "") {
+                      const list: unknown[] = [];
+                      const childIndent = indentOf(childLine);
                       index += 1;
                       while (index < lines.length) {
                         const optionLine = lines[index]!;
@@ -190,22 +197,22 @@ function parseIssueFormYaml(content: string): { data: Record<string, unknown>; u
                           index += 1;
                           continue;
                         }
-                        const optionMatch = /^\s*-\s+(.*)$/.exec(optionLine);
-                        if (optionMatch) {
-                          options.push(parseScalar(optionMatch[1]!));
+                        const optionMatch = /^(\s*)-\s+(.*)$/.exec(optionLine);
+                        if (optionMatch && optionMatch[1]!.length > childIndent) {
+                          list.push(parseScalar(optionMatch[2]!));
                           index += 1;
                         } else break;
                       }
-                      attributes[attrKey] = options;
+                      nested[childKey] = list;
                     } else {
-                      attributes[attrKey] = parseScalar(attrRest);
+                      nested[childKey] = parseScalar(childRest);
                       index += 1;
                     }
                   } else {
                     index += 1;
                   }
                 }
-                field.attributes = attributes;
+                field[subKey] = nested;
                 continue;
               }
               field[subKey] = subRest === "" ? [] : parseScalar(subRest);
@@ -583,7 +590,127 @@ export class IntegrationsService {
     return { dryRun: false, ticket: updated, github: updated.github, payload: { title, body } };
   }
 
+  /* ------------------------------------------- github projects v2 (graphql) */
+
+  /**
+   * GH-05: GitHub Projects V2 sync through GraphQL. GitHub owns synchronized fields
+   * (Status, Priority) for items linked to a project V2; Mementos keeps private notes.
+   */
+  async syncGithubProjectsV2(input: { projectId: string; owner: string; projectNumber: number; dryRun?: boolean }): Promise<{ updated: number; skipped: number; items: number; errors: string[] }> {
+    this.projects.getProject(input.projectId);
+    const query = `query($owner: String!, $number: Int!) {
+      organization(login: $owner) {
+        projectV2(number: $number) {
+          items(first: 100) {
+            nodes {
+              id
+              fieldValues(first: 20) {
+                nodes {
+                  ... on ProjectV2ItemFieldSingleSelectValue {
+                    name
+                    field { ... on ProjectV2SingleSelectField { name } }
+                  }
+                }
+              }
+              content {
+                ... on Issue { number title state url repository { nameWithOwner } }
+              }
+            }
+          }
+        }
+      }
+    }`;
+    const result = await requestJson(this.ctx, `${this.ctx.config.githubBaseUrl}/graphql`, {
+      method: "POST",
+      headers: githubHeaders(this.ctx),
+      body: JSON.stringify({ query, variables: { owner: input.owner, number: input.projectNumber } })
+    });
+    if (result.status === 401) {
+      this.recordConnection("github", { owner: input.owner }, "needs_reauth", "GitHub token expired");
+      throw new DomainError("unauthorized", "GitHub token is missing or expired");
+    }
+    if (result.status >= 400) throw new DomainError("unavailable", `GitHub GraphQL returned ${result.status}`);
+    const body = result.body as { errors?: { message: string }[]; data?: { organization?: { projectV2?: { items?: { nodes?: unknown[] } } } } };
+    const errors = (body.errors ?? []).map((e) => e.message);
+    const nodes = (body.data?.organization?.projectV2?.items?.nodes ?? []) as ProjectsV2Node[];
+    let updated = 0;
+    let skipped = 0;
+    for (const node of nodes) {
+      const issue = node.content;
+      if (!issue || !issue.repository?.nameWithOwner || !issue.number) {
+        skipped += 1;
+        continue;
+      }
+      const ticket = this.findTicketByGithub(issue.repository.nameWithOwner, issue.number);
+      if (!ticket) {
+        skipped += 1;
+        continue;
+      }
+      const fields = new Map<string, string>();
+      for (const value of node.fieldValues?.nodes ?? []) {
+        if (value && value.field?.name && value.name) fields.set(value.field.name.toLowerCase(), value.name);
+      }
+      const mappedStatus = mapProjectsV2Status(fields.get("status"));
+      const mappedPriority = mapProjectsV2Priority(fields.get("priority"));
+      if (!mappedStatus && !mappedPriority) {
+        skipped += 1;
+        continue;
+      }
+      if (input.dryRun) {
+        updated += 1;
+        continue;
+      }
+      const project = this.projects.getProject(ticket.projectId);
+      const statusAllowed = mappedStatus && project.statuses.some((s) => s.key === mappedStatus) ? mappedStatus : undefined;
+      const changedStatus = statusAllowed && statusAllowed !== ticket.status;
+      const changedPriority = mappedPriority && mappedPriority !== ticket.priority;
+      if (!changedStatus && !changedPriority) {
+        skipped += 1;
+        continue;
+      }
+      this.projects.updateTicket(ticket.id, {
+        expectedRevision: ticket.revision,
+        ...(statusAllowed ? { status: statusAllowed } : {}),
+        ...(mappedPriority ? { priority: mappedPriority } : {})
+      }, "system");
+      updated += 1;
+    }
+    return { updated, skipped, items: nodes.length, errors };
+  }
+
   /* ---------------------------------------------------- google calendar */
+
+  /** CAL-03: PKCE + loopback OAuth URL for desktop/CLI flows (no public inbound). */
+  googleOAuthUrl(input: { redirectUri: string; clientId?: string }): { url: string; codeVerifier: string; state: string } {
+    const clientId = input.clientId ?? this.ctx.config.googleClientId;
+    if (!clientId) throw validation("Google OAuth client id is not configured", { clientId: ["Set GOOGLE_CLIENT_ID or pass clientId"] });
+    const { verifier, challenge } = createPkcePair();
+    const state = randomBytes(16).toString("base64url");
+    const url = createGoogleAuthUrl(
+      { clientId, redirectUri: input.redirectUri, authBaseUrl: this.ctx.config.googleAuthBaseUrl },
+      challenge,
+      state
+    );
+    return { url, codeVerifier: verifier, state };
+  }
+
+  async googleOAuthExchange(input: { code: string; codeVerifier: string; redirectUri: string; calendarId: string; clientId?: string; clientSecret?: string }): Promise<{ connection: ReturnType<IntegrationsService["googleCalendarConnection"]>; tokens: { hasAccessToken: true; hasRefreshToken: boolean } }> {
+    const clientId = input.clientId ?? this.ctx.config.googleClientId;
+    if (!clientId) throw validation("Google OAuth client id is not configured", { clientId: ["Set GOOGLE_CLIENT_ID or pass clientId"] });
+    const tokens = await exchangeGoogleCode(
+      {
+        clientId,
+        clientSecret: input.clientSecret ?? this.ctx.config.googleClientSecret,
+        redirectUri: input.redirectUri,
+        tokenBaseUrl: this.ctx.config.googleTokenBaseUrl
+      },
+      { code: input.code, codeVerifier: input.codeVerifier },
+      this.ctx.fetchImpl
+    );
+    this.recordConnection("google_calendar", { calendarId: input.calendarId, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }, "idle", null);
+    return { connection: this.googleCalendarConnection(), tokens: { hasAccessToken: true, hasRefreshToken: Boolean(tokens.refreshToken) } };
+  }
+
 
   private recordConnection(provider: string, config: Record<string, unknown>, status: string, error: string | null, syncToken?: string | null, lastSyncAt?: string | null): void {
     const now = this.ctx.nowIso();
@@ -771,4 +898,23 @@ interface GoogleEvent {
   updated?: string;
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
+}
+
+interface ProjectsV2Node {
+  id?: string;
+  fieldValues?: { nodes?: ({ name?: string; field?: { name?: string } } | null)[] };
+  content?: { number?: number; title?: string; state?: string; url?: string; repository?: { nameWithOwner?: string } } | null;
+}
+
+function mapProjectsV2Status(name: string | undefined): "backlog" | "ready" | "in_progress" | "review" | "done" | undefined {
+  if (!name) return undefined;
+  const key = name.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  if (["backlog", "ready", "in_progress", "review", "done"].includes(key)) return key as "backlog" | "ready" | "in_progress" | "review" | "done";
+  return undefined;
+}
+
+function mapProjectsV2Priority(name: string | undefined): "S" | "M" | "L" | undefined {
+  if (!name) return undefined;
+  const v = name.trim().toUpperCase();
+  return v === "S" || v === "M" || v === "L" ? v : undefined;
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { expectedRevisionSchema, idSchema, isoTimestampSchema, paginatedSchema, paginationQuerySchema } from "./common.js";
+import { expectedRevisionSchema, idSchema, isoTimestampSchema, paginatedSchema, paginationQuerySchema, queryBoolean } from "./common.js";
 
 export const recurrenceSchema = z.object({
   freq: z.enum(["daily", "weekly", "monthly"]),
@@ -46,7 +46,7 @@ export const taskUpdateInputSchema = taskCreateInputSchema.partial().extend({
 });
 export type TaskUpdateInput = z.infer<typeof taskUpdateInputSchema>;
 export const taskListQuerySchema = paginationQuerySchema.extend({
-  done: z.coerce.boolean().optional(),
+  done: queryBoolean.optional(),
   dueDate: z.string().max(10).optional(),
   projectId: idSchema.optional(),
   listId: idSchema.optional()
@@ -150,4 +150,17 @@ export const googleCalendarSyncInputSchema = z.object({ dryRun: z.boolean().opti
 export const googleCalendarSyncResultSchema = z.object({
   imported: z.number().int(), updated: z.number().int(), removed: z.number().int(),
   status: googleCalendarConnectionSchema, errors: z.array(z.string())
+});
+
+export const googleOAuthExchangeInputSchema = z.object({
+  code: z.string().min(4),
+  codeVerifier: z.string().min(20),
+  redirectUri: z.string().min(4),
+  calendarId: z.string().max(300).default("primary"),
+  clientId: z.string().min(4).optional(),
+  clientSecret: z.string().optional()
+});
+export const googleOAuthExchangeResultSchema = z.object({
+  connection: googleCalendarConnectionSchema,
+  tokens: z.object({ hasAccessToken: z.literal(true), hasRefreshToken: z.boolean() })
 });

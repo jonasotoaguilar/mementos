@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { WorkspaceExport, WorkspaceImportInput, WorkspaceImportResult } from "@mementos/contracts";
@@ -146,10 +146,22 @@ export class BackupService {
         db.prepare("INSERT OR IGNORE INTO collections (id, name, parent_id, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)")
           .run(c.id, c.name, c.parentId, c.sortOrder, c.createdAt, c.updatedAt);
       }
+      const templateIdMap = new Map<string, string>();
       for (const t of bundle.templates) {
-        db.prepare(
-          "INSERT OR IGNORE INTO templates (id, slug, name, category, description, markdown, fields, default_tags, actions, capabilities, built_in, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-        ).run(t.id, t.slug, t.name, t.category, t.description, t.markdown, JSON.stringify(t.fields), JSON.stringify(t.defaultTags), JSON.stringify(t.actions), JSON.stringify(t.capabilities), t.builtIn ? 1 : 0, t.createdAt, t.updatedAt);
+        if (input.mode === "replace") {
+          db.prepare("DELETE FROM templates WHERE slug = ?").run(t.slug);
+        }
+        const existingBySlug = db.prepare("SELECT id FROM templates WHERE slug = ?").get(t.slug) as { id: string } | undefined;
+        if (existingBySlug) {
+          templateIdMap.set(t.id, existingBySlug.id);
+          db.prepare("UPDATE templates SET name = ?, category = ?, description = ?, markdown = ?, fields = ?, default_tags = ?, actions = ?, capabilities = ?, built_in = ?, updated_at = ? WHERE id = ?")
+            .run(t.name, t.category, t.description, t.markdown, JSON.stringify(t.fields), JSON.stringify(t.defaultTags), JSON.stringify(t.actions), JSON.stringify(t.capabilities), t.builtIn ? 1 : 0, t.updatedAt, existingBySlug.id);
+        } else {
+          templateIdMap.set(t.id, t.id);
+          db.prepare(
+            "INSERT OR IGNORE INTO templates (id, slug, name, category, description, markdown, fields, default_tags, actions, capabilities, built_in, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+          ).run(t.id, t.slug, t.name, t.category, t.description, t.markdown, JSON.stringify(t.fields), JSON.stringify(t.defaultTags), JSON.stringify(t.actions), JSON.stringify(t.capabilities), t.builtIn ? 1 : 0, t.createdAt, t.updatedAt);
+        }
       }
       for (const raw of bundle.projects as Record<string, unknown>[]) {
         db.prepare(
@@ -160,7 +172,7 @@ export class BackupService {
         db.prepare(
           `INSERT OR IGNORE INTO notes (id, title, markdown, excerpt, state, favorite, project_id, collection_id, template_id, tags, properties, capabilities, revision, created_at, updated_at, archived_at, trashed_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        ).run(n.id, n.title, n.markdown, n.excerpt, n.state, n.favorite ? 1 : 0, n.projectId, n.collectionId, n.templateId, JSON.stringify(n.tags), JSON.stringify(n.properties), JSON.stringify(n.capabilities), n.revision, n.createdAt, n.updatedAt, n.archivedAt, n.trashedAt);
+        ).run(n.id, n.title, n.markdown, n.excerpt, n.state, n.favorite ? 1 : 0, n.projectId, n.collectionId, n.templateId ? (templateIdMap.get(n.templateId) ?? n.templateId) : null, JSON.stringify(n.tags), JSON.stringify(n.properties), JSON.stringify(n.capabilities), n.revision, n.createdAt, n.updatedAt, n.archivedAt, n.trashedAt);
       }
       for (const r of bundle.revisions) {
         db.prepare(
@@ -316,4 +328,20 @@ export function verifyBackupFile(backupDbPath: string): { ok: boolean; integrity
   } finally {
     db.close();
   }
+}
+
+/** Copy a verified backup directory into the target database path and uploads directory. */
+export function restoreBackup(backupDir: string, targetDb: string, targetUploads: string): { restored: true; database: string; uploads: string; verification: { ok: boolean; integrity: string } } {
+  const sourceDb = join(backupDir, "mementos.db");
+  if (!existsSync(sourceDb)) throw new Error(`Backup database not found at ${sourceDb}`);
+  const verification = verifyBackupFile(sourceDb);
+  if (!verification.ok) throw new Error(`Backup integrity check failed: ${verification.integrity}`);
+  mkdirSync(join(targetDb, ".."), { recursive: true });
+  copyFileSync(sourceDb, targetDb);
+  const sourceUploads = join(backupDir, "uploads");
+  if (existsSync(sourceUploads)) {
+    mkdirSync(targetUploads, { recursive: true });
+    cpSync(sourceUploads, targetUploads, { recursive: true });
+  }
+  return { restored: true, database: targetDb, uploads: targetUploads, verification };
 }

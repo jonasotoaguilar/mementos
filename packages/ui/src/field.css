@@ -1,0 +1,6 @@
+.m-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.m-field__label { font: 700 12px/1.4 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.m-field__control { width: 100%; min-height: 44px; padding: 8px 10px; background: var(--mementos-paper); color: var(--mementos-ink); border: 2px solid var(--mementos-ink); box-sizing: border-box; }
+.m-field__control:focus-visible { outline: 3px solid var(--mementos-cyan); outline-offset: 2px; }
+.m-field__hint { margin: 0; font-size: 12px; color: var(--mementos-muted); }
+.m-field__error { margin: 0; font-size: 12px; font-weight: 700; color: var(--mementos-red-deep); }

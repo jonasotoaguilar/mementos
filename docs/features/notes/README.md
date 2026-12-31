@@ -14,4 +14,4 @@ flowchart LR
   Search[GET /search] --> FTS
   Edit[PATCH /notes/:id] -->|expectedRevision| Notes
 ```
-States: `active → archived | trash → active` (restore); permanent delete requires `confirm=true` (428 otherwise). Every save appends a `note_revisions` row; restoring an old revision creates a new revision preserving later history. Attachments are validated, hashed and text-indexed (`packages/domain/src/attachments.ts`).
+States: `active → archived | trash → active` (restore); permanent delete requires `confirm=true` (428 otherwise). Every save appends a `note_revisions` row; restoring an old revision creates a new revision preserving later history. Attachments are validated, hashed and text-indexed (`packages/domain/src/attachments.ts`). Fenced code can be opted into interactive cells; see [cells](../cells/README.md).

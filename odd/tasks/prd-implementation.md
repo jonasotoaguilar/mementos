@@ -25,12 +25,12 @@ Runner: `pnpm test` (Vitest), `pnpm typecheck`, `pnpm test:e2e` (Playwright).
 - T2 · S1,S6 · parent · done · roadmap/plan (`odd/tasks/prd-implementation.md`, `docs/`), workspace bootstrap & foundation
 - T3 · S6 · worker · done · `packages/markdown` + `packages/templates` (20 tests)
 - T4 · S6 · worker · done · `packages/study` + `packages/progression` (28 tests)
-- T5 · S6 · parent · done · `packages/contracts` + `packages/client` + `packages/domain` + `apps/server` (8 integration tests)
-- T6 · S6 · parent · done · `apps/cli` + `apps/mcp` (MCP 2 tests; CLI untested beyond typecheck)
-- T7 · S6 · parent · done · `apps/web` React+Vite PWA shell (all views, offline capture outbox, vite build OK); `packages/ui` tokens reused
-- T8 · S6 · parent · done · GitHub/Google Calendar integrations mocked in tests; backup/restore CLI + deploy files
-- T9 · S2,S6 · parent · done · architecture docs tree + 5 ADRs + docs-check clean + Quint specs; Playwright E2E specs not written
-- T10 · S1,S6 · parent · done · design PR #1 merged; implementation PR (single major PR) merged
+- T5 · S6 · parent · done · `packages/contracts` + `packages/client` + `packages/domain` + `apps/server` (18 integration tests)
+- T6 · S6 · parent · done · `apps/cli` + `apps/mcp` (MCP 5 tests via in-memory transport; CLI 3 integration tests spawning real commands against the API)
+- T7 · S6 · parent · done · `apps/web` React+Vite PWA shell (all views: Today/Inbox/Notes editor with CodeMirror+preview+revisions+attachments/outline, Search, Templates, Projects tabs+board/backlog/roadmap/ticket with dnd-kit and publish safety, Knowledge with notebooks+PDF.js, Study 7 mode plates + sessions, Calendar month grid/filter, Profile dossier, Workspace, Settings, mobile hub nav + FAB, interactive cells, audio toggle, level-up splash, offline outbox, share target); `packages/ui` expanded with Button/Pill/Plate/Field/Sheet/ProgressBar/LevelUpSplash
+- T8 · S6 · parent · done · GitHub REST import/sync + Projects V2 GraphQL + issue templates; Google Calendar incremental sync + PKCE OAuth; backup/restore verified with integrity check; deploy files
+- T9 · S2,S6 · parent · done · architecture docs tree + 7 ADRs + retrieval evaluation + docs-check clean; Quint specs typechecked and model-checked; Playwright E2E (9 tests incl axe accessibility, mobile, offline, cells isolation, Python runtime, visual snapshots) passing
+- T10 · S1,S6 · parent · done · design PR #1 merged; P1 PR #3 merged; completion PR (this branch) single PR merged
 
 ## Log
 
@@ -40,3 +40,6 @@ Runner: `pnpm test` (Vitest), `pnpm typecheck`, `pnpm test:e2e` (Playwright).
 
 - L4 — Evidence (2026-12-31): `pnpm test` green (contracts 2, markdown 12, ui 5, study 13, progression 15, templates 8, mcp 2, server 8 = 65 tests); all workspace packages typecheck; `pnpm --filter @mementos/web build` produces dist + service worker; `node docs/tools/docs-check.mjs` reports 29 documents current.
 - L5 — Deferrals recorded: PRD P5 interactive cells and semantic retrieval left deferred per PRD §9.8/§11 (browser-execution isolation not prototyped); TanStack Start, Drizzle and Better Auth replaced by ADR-0002/0003/0004 (node:sqlite + SQL migrations, local session auth, Vite SPA); Playwright E2E and formal Quint model-checking not executed in this environment; GitHub/Google integration tests use injected fetch mocks.
+
+- L6 — Completion evidence (2026-12-31): interactive cells (JS/HTML/SQLite WASM/self-hosted Pyodide) in sandboxed opaque-origin iframes with CSP, timeout, cancel, output caps — covered by web unit tests + 2 E2E tests + ADR 0006; original procedural WebAudio loop toggle/M/persist/pause-on-hidden + ADR 0007; knowledge milestones (notebook complete, verified source), consistency-return XP, recurring task occurrence spawn, level-up splash; GitHub issue templates/flags, Projects V2 GraphQL sync, Google PKCE OAuth URL + exchange; SEARCH-05 lexical benchmark + evaluation doc; Quint specs model-checked (4 specs, 5 invariants, no violation); CLI integration tests; MCP in-memory protocol tests; Playwright E2E 9/9 passing (desktop, mobile, offline sync exactly-once, cells isolation/timeout/cancel/CSP, Python runtime, PWA manifest+SW, visual snapshots) and axe accessibility audit clean on core views; Vitest 95 tests passing across 10 packages; all packages typecheck; web build OK; docs-check 34 documents current.
+- L7 — Remaining PRD-scoped deferrals after evaluation: embeddings/semantic retrieval remain deferred by PRD SEARCH-05 until real-usage relevance gaps are measured (evaluated in docs/architecture/retrieval-evaluation.md); typo tolerance (spellfix1) evaluated, not bundled; advanced P5 automation/local-first sync follow separate design notes per PRD §9.8/§11.

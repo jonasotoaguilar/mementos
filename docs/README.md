@@ -11,6 +11,7 @@ Run locally: `pnpm install && pnpm dev` (server on 127.0.0.1:8787) and `pnpm dev
 - [HTTP API](./api/http-api.md)
 - [Security: auth](./security/auth.md) · [threat model](./security/threat-model.md)
 - [Operations: local setup](./operations/local-setup.md) · [config](./operations/config.md) · [deploy & rollback](./operations/deploy-and-rollback.md) · [backup/restore runbook](./operations/runbooks/backup-restore.md)
-- Features: [notes](./features/notes/README.md) · [projects](./features/projects/README.md) · [study](./features/study/README.md) · [planning](./features/planning/README.md) · [progression](./features/progression/README.md)
+- [Retrieval evaluation](./architecture/retrieval-evaluation.md) · [Reminders](./operations/reminders.md)
+- Features: [cells](./features/cells/README.md) · [notes](./features/notes/README.md) · [projects](./features/projects/README.md) · [study](./features/study/README.md) · [planning](./features/planning/README.md) · [progression](./features/progression/README.md)
 - Design docs: `docs/ui/` · `docs/implementation-plan.md`
-- Formal specs: `specs/formal/*.qnt` (revisions, sync, jobs, github)
+- Formal specs: `specs/formal/*.qnt` (revisions, sync, jobs, github) · `bash scripts/specs-check.sh`

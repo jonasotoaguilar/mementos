@@ -16,6 +16,9 @@ pnpm dev:web        # Vite dev server on http://127.0.0.1:5173 (proxies /api)
 pnpm test           # Vitest suites across the workspace
 pnpm typecheck
 pnpm docs:check
+pnpm specs:check    # Quint model checking (revisions, sync, jobs, github)
+pnpm eval:retrieval # lexical retrieval benchmark
+pnpm test:e2e       # Playwright E2E + axe accessibility (needs Chromium; build web first)
 ```
 
 First run: open the web app and create the local account. CLI: `pnpm mementos --help` (set `MEMENTOS_URL` and `MEMENTOS_TOKEN` from a token created in Settings). MCP: `apps/mcp/src/index.ts` (stdio) or `apps/mcp/src/http.ts` (loopback Streamable HTTP), skill in `apps/mcp/skill.md`.

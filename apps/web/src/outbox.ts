@@ -5,6 +5,7 @@ export interface OutboxItem {
   markdown: string;
   idempotencyKey: string;
   createdAt: string;
+  projectId?: string;
 }
 
 const dbp = () => openDB("mementos-offline", 1, {

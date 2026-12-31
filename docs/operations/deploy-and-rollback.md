@@ -7,3 +7,5 @@ status: current
 ---
 Deploy: `docker compose -f deploy/docker-compose.yml up -d --build` then `tailscale serve --bg --https=443 http://127.0.0.1:8787` (tailnet only). Health: `GET /api/v1/health`.
 Rollback: take a backup before upgrades (`deploy/scripts/backup.sh`), stop the container, run `deploy/scripts/restore.sh <backup-dir> <db> <uploads>` if a migration regressed, then restart the previous image. Tests cover `migrateDown`/migrate helpers in `packages/domain/src/db.ts`.
+
+Before building the container/web bundle run `pnpm --filter @mementos/web build` (it vendors Pyodide into `apps/web/public/pyodide` for Python cells; the folder is generated and gitignored). Static serving needs CORS headers on `/pyodide/` (configured in `apps/server/src/app.ts`).

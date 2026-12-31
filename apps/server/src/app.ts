@@ -3,7 +3,8 @@ import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
 import fastifyStatic from "@fastify/static";
 import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
   agentTokenCreateInputSchema,
@@ -20,6 +21,9 @@ import {
   eventUpdateInputSchema,
   githubImportInputSchema,
   githubSyncInputSchema,
+  githubProjectsSyncInputSchema,
+  googleOAuthExchangeInputSchema,
+  knowledgeMilestoneInputSchema,
   googleCalendarConnectInputSchema,
   googleCalendarSyncInputSchema,
   loginInputSchema,
@@ -63,7 +67,7 @@ export interface BuildAppOptions {
   uploadsDir?: string;
   logger?: boolean;
   fetchImpl?: typeof fetch;
-  config?: { githubToken?: string; githubBaseUrl?: string; googleCalendarBaseUrl?: string; sleep?: (ms: number) => Promise<void> };
+  config?: { githubToken?: string; githubBaseUrl?: string; googleCalendarBaseUrl?: string; googleClientId?: string; googleClientSecret?: string; googleAuthBaseUrl?: string; googleTokenBaseUrl?: string; sleep?: (ms: number) => Promise<void> };
   clock?: () => Date;
   id?: () => string;
   webDist?: string;
@@ -114,11 +118,22 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<{ app: Fa
     ...(options.config || process.env.GITHUB_TOKEN ? { config: { githubToken: process.env.GITHUB_TOKEN ?? "", ...(options.config ?? {}) } } : {})
   });
 
+  domain.templates.ensureSeeded();
+
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: 25 * 1024 * 1024, files: 1 } });
 
   app.addHook("onRequest", async (req, reply) => {
     reply.header("x-request-id", req.id);
+  });
+
+  // Sandboxed cell iframes have an opaque origin; the self-hosted Python runtime needs CORS to load.
+  app.addHook("onSend", async (req, reply, payload) => {
+    if (req.url.startsWith("/pyodide/")) {
+      reply.header("access-control-allow-origin", "*");
+      reply.header("cross-origin-resource-policy", "cross-origin");
+    }
+    return payload;
   });
 
   app.addHook("preClose", async () => {
@@ -366,6 +381,15 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<{ app: Fa
   app.get("/api/v1/attachments/:id/text", { preHandler: guard("read") }, async (req) => domain.attachments.text((req.params as { id: string }).id));
   app.delete("/api/v1/attachments/:id", { preHandler: guard("write") }, async (req) => domain.attachments.delete((req.params as { id: string }).id));
 
+  app.post("/api/v1/notes/:id/knowledge-milestone", { preHandler: guard("write") }, async (req) => {
+    const id = (req.params as { id: string }).id;
+    const note = domain.notes.get(id);
+    if (note.state !== "active") throw new DomainError("conflict", "Only active notes can claim knowledge milestones");
+    const input = parse(knowledgeMilestoneInputSchema, req.body);
+    const event = domain.progression.awardKnowledgeMilestone(input.kind, `note:${id}`);
+    return { awarded: event?.amount ?? 0, event };
+  });
+
   /* -------------------------------------------------------------- search */
 
   app.get("/api/v1/search", { preHandler: guard("read") }, async (req) => domain.search.search(parse(searchQuerySchema, req.query)));
@@ -423,6 +447,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<{ app: Fa
     return result;
   });
   app.post("/api/v1/integrations/github/sync", { preHandler: guard("publish") }, async (req) => domain.integrations.syncGithub(parse(githubSyncInputSchema, req.body)));
+  app.post("/api/v1/integrations/github/projects-v2/sync", { preHandler: guard("publish") }, async (req) =>
+    domain.integrations.syncGithubProjectsV2(parse(githubProjectsSyncInputSchema, req.body))
+  );
   app.get("/api/v1/integrations/github/templates", { preHandler: guard("read") }, async (req) => {
     const repo = (req.query as { repo?: string }).repo;
     if (!repo) throw validation("repo query parameter is required", { repo: ["Required"] });
@@ -434,6 +461,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<{ app: Fa
   app.get("/api/v1/integrations/google-calendar/connection", { preHandler: guard("read") }, async () => domain.integrations.googleCalendarConnection());
   app.post("/api/v1/integrations/google-calendar/sync", { preHandler: guard("write") }, async (req) =>
     domain.integrations.syncGoogleCalendar(parse(googleCalendarSyncInputSchema, req.body))
+  );
+  app.get("/api/v1/integrations/google-calendar/oauth/url", { preHandler: guard("session") }, async (req) => {
+    const q = parse(z.object({ redirectUri: z.string().min(4), clientId: z.string().min(4).optional() }), req.query);
+    return domain.integrations.googleOAuthUrl(q);
+  });
+  app.post("/api/v1/integrations/google-calendar/oauth/exchange", { preHandler: guard("session") }, async (req) =>
+    domain.integrations.googleOAuthExchange(parse(googleOAuthExchangeInputSchema, req.body))
   );
   app.get("/api/v1/jobs", { preHandler: guard("read") }, async () => domain.integrations.listJobs());
   app.post("/api/v1/jobs/run", { preHandler: guard("write") }, async () => domain.integrations.runPendingJobs());
@@ -460,6 +494,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<{ app: Fa
   app.post("/api/v1/notebooks", { preHandler: guard("write") }, async (req) => domain.study.createNotebook(parse(notebookCreateInputSchema, req.body)));
   app.patch("/api/v1/notebooks/:id", { preHandler: guard("write") }, async (req) => domain.study.updateNotebook((req.params as { id: string }).id, parse(notebookUpdateInputSchema, req.body)));
   app.delete("/api/v1/notebooks/:id", { preHandler: guard("write") }, async (req) => domain.study.deleteNotebook((req.params as { id: string }).id));
+  app.post("/api/v1/notebooks/:id/complete", { preHandler: guard("write") }, async (req) => domain.study.completeNotebook((req.params as { id: string }).id));
 
   app.get("/api/v1/cards", { preHandler: guard("read") }, async (req) => domain.study.listCards(parse(cardListQuerySchema, req.query)));
   app.post("/api/v1/cards", { preHandler: guard("write") }, async (req) =>
@@ -501,7 +536,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<{ app: Fa
 
   /* --------------------------------------------------- static web bundle */
 
-  const webDist = resolve(options.webDist ?? join(process.cwd(), "apps/web/dist"));
+  const defaultWebDist = resolve(dirname(fileURLToPath(import.meta.url)), "../../web/dist");
+  const webDist = resolve(options.webDist ?? process.env.MEMENTOS_WEB_DIST ?? defaultWebDist);
   if (existsSync(webDist)) {
     await app.register(fastifyStatic, { root: webDist, wildcard: false });
     app.setNotFoundHandler((req, reply) => {

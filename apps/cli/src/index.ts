@@ -396,15 +396,18 @@ program.command("completion <shell>").description("Print shell completion (bash|
   }
 });
 
-program.command("profile <action>").option("--name <name>").option("--url <url>").option("--token <token>").action((action: string, opts: { name?: string; url?: string; token?: string }) => {
+program.command("profile <action>").option("--name <name>").action((action: string, opts: { name?: string }) => {
   const store = loadProfiles();
   const name = opts.name ?? "default";
+  const globalOpts = program.opts<{ url?: string; token?: string }>();
+  const url = globalOpts.url ?? process.env.MEMENTOS_URL;
+  const tokenValue = globalOpts.token ?? process.env.MEMENTOS_TOKEN;
   if (action === "set") {
-    if (!opts.url) {
+    if (!url) {
       console.error("--url is required");
       process.exit(2);
     }
-    store.profiles[name] = { url: opts.url, ...(opts.token ? { token: opts.token } : {}) };
+    store.profiles[name] = { url, ...(tokenValue ? { token: tokenValue } : {}) };
     if (!store.default) store.default = name;
     saveProfiles(store);
     output({ ok: true, profile: name });

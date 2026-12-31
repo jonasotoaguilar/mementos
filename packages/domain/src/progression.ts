@@ -146,6 +146,46 @@ export class ProgressionService {
     return rows.map(rowToXpEvent);
   }
 
+  /** Days without any XP activity before `now`; null when there is no prior activity. */
+  private inactiveGapDays(now: Date): number | null {
+    const row = this.ctx.db.prepare("SELECT MAX(created_at) AS last FROM xp_events").get() as { last: string | null };
+    if (!row.last) return null;
+    return (now.getTime() - new Date(row.last).getTime()) / 86400000;
+  }
+
+  /** Award Consistency XP when activity resumes after at least 5 inactive days (idempotent per day). */
+  awardConsistencyReturn(now: Date = this.ctx.now()): XpEvent | null {
+    if (!this.profile().progressionEnabled) return null;
+    const gap = this.inactiveGapDays(now);
+    if (gap === null || gap < 5) return null;
+    const day = now.toISOString().slice(0, 10);
+    return this.award({
+      skill: "consistency",
+      amount: 5,
+      reason: "consistency_return",
+      sourceType: "session",
+      sourceId: day,
+      idempotencyKey: `consistency_return:${day}`
+    });
+  }
+
+  /** Knowledge XP for study milestones (guide completion / verified source), kept small to avoid rewarding hoarding. */
+  awardKnowledgeMilestone(kind: "verified_source" | "guide_complete", sourceId: string): XpEvent | null {
+    if (!this.profile().progressionEnabled) return null;
+    const key = `knowledge:${kind}:${sourceId}`;
+    const existing = this.ctx.db.prepare("SELECT id FROM xp_events WHERE idempotency_key = ?").get(key);
+    if (existing) return null;
+    return this.award({
+      skill: "knowledge",
+      amount: kind === "guide_complete" ? 10 : 3,
+      reason: "knowledge_milestone",
+      sourceType: "note",
+      sourceId,
+      idempotencyKey: `knowledge:${kind}:${sourceId}`,
+      metadata: { kind }
+    });
+  }
+
   /**
    * Mint XP from a canonical domain event. Idempotent by idempotencyKey.
    * Applies the daily soft cap (50% beyond 150 XP/day) and the weekly challenge cap (+100/week).
@@ -409,10 +449,11 @@ export class ProgressionService {
     const bonus = input.isFirstReview && input.scheduledDays >= 30 ? 4 : 0;
     const amount = base + bonus;
     if (amount === 0) return null;
+    this.awardConsistencyReturn();
     return this.award({
       skill: "recall",
       amount,
-      reason: input.rating === 1 ? "review_rating" : "review_rating",
+      reason: "review_rating",
       sourceType: "card",
       sourceId: input.cardId,
       idempotencyKey: `review:${input.reviewLogId}`,
@@ -424,6 +465,7 @@ export class ProgressionService {
   awardSessionCompleted(input: { sessionId: string; mode: string; reviewed: number }): number {
     if (!this.profile().progressionEnabled) return 0;
     if (input.reviewed === 0) return 0;
+    this.awardConsistencyReturn();
     const practice = this.award({
       skill: "practice",
       amount: 10,

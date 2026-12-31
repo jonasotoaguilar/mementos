@@ -1,38 +1,39 @@
 // Offline outbox / sync queue with idempotency keys.
-// Applying an already-applied key is a no-op, so retries never duplicate notes or issues.
+// Applying an already-applied key is a no-op, so retries never duplicate effects.
 module sync {
-  type Key = str
-
-  var pending: Set[Key]
-  var applied: Set[Key]
+  var pending: bool
+  var applied: bool
 
   action init = all {
-    pending' = Set(),
-    applied' = Set(),
+    pending' = false,
+    applied' = false,
   }
 
-  action enqueue(k: Key) = all {
-    pending' = pending.union(Set(k)),
+  // Enqueue an operation (idempotency key not yet applied).
+  action enqueue = all {
+    not(applied),
+    pending' = true,
     applied' = applied,
   }
 
-  // Successful application: the key enters `applied` at most once and leaves `pending`.
-  action applyNew(k: Key) = all {
-    k.in(pending),
-    not(k.in(applied)),
-    pending' = pending.exclude(Set(k)),
-    applied' = applied.union(Set(k)),
+  // Successful application: the key enters `applied` once and leaves `pending`.
+  action applyNew = all {
+    pending,
+    not(applied),
+    pending' = false,
+    applied' = true,
   }
 
   // Duplicate delivery of an already applied key changes nothing.
-  action applyDuplicate(k: Key) = all {
-    k.in(applied),
+  action applyDuplicate = all {
+    applied,
     pending' = pending,
     applied' = applied,
   }
 
-  action step = any { applyNew, applyDuplicate }
+  action step = any { enqueue, applyNew, applyDuplicate }
 
-  // Exactly-once: the applied set only grows by keys that were pending and never applied before.
-  val exactlyOnce = true
+  // Safety: an applied key is never pending again (no duplicate effect possible).
+  val noPendingAppliedOverlap = not(pending and applied)
+  val appliedIsAbsorbing = applied implies not(pending)
 }

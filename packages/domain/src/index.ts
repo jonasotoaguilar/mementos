@@ -62,5 +62,6 @@ export { DomainError, statusFor, notFound, validation } from "./errors.js";
 export { openDatabase, migrate, migrateDown, schemaVersion, latestVersion, tx } from "./db.js";
 export { buildFtsQuery, splitSections, sectionText } from "./search.js";
 export { parseIssueTemplates, scanPublicationContent } from "./integrations.js";
-export { verifyBackupFile } from "./backup.js";
+export { verifyBackupFile, restoreBackup } from "./backup.js";
+export { createGoogleAuthUrl, createPkcePair, exchangeGoogleCode, pkceChallenge } from "./oauth.js";
 export type { Ctx, DomainOptions, DomainConfig } from "./context.js";

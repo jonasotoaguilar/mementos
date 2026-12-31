@@ -360,6 +360,12 @@ CREATE TABLE jobs (
   }
 ];
 
+MIGRATIONS.push({
+  version: 2,
+  name: "notebook-completed",
+  sql: `ALTER TABLE notebooks ADD COLUMN completed_at TEXT;`
+});
+
 export function currentVersion(): number {
   return MIGRATIONS[MIGRATIONS.length - 1]!.version;
 }

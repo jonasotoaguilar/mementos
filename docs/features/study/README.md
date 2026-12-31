@@ -15,3 +15,5 @@ flowchart LR
   FSRS --> Logs[review_logs] --> XP[xp_events recall]
 ```
 Drafts never enter sessions and cannot be rated (409). Agent-created cards always start as drafts. Progress by topic uses review records, never time spent.
+
+Notebook completion (`POST /notebooks/:id/complete`) records `completed_at` and awards +10 Knowledge XP idempotently. Flashcards from agent tokens always start as drafts.

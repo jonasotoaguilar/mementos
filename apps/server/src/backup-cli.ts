@@ -1,6 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, cpSync, rmSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { createDomain, verifyBackupFile } from "@mementos/domain";
+import { createDomain, restoreBackup, verifyBackupFile } from "@mementos/domain";
 
 const [command, ...args] = process.argv.slice(2);
 const dbPath = process.env.MEMENTOS_DB ?? ".mementos/mementos.db";
@@ -22,24 +22,12 @@ if (command === "backup") {
     console.error("Usage: backup-cli.ts restore <backup-dir> [target-db] [target-uploads]");
     process.exit(2);
   }
-  const sourceDb = join(backupDir, "mementos.db");
-  if (!existsSync(sourceDb)) {
-    console.error(`Backup database not found at ${sourceDb}`);
-    process.exit(3);
-  }
-  const verification = verifyBackupFile(sourceDb);
-  if (!verification.ok) {
-    console.error(`Backup integrity check failed: ${verification.integrity}`);
+  try {
+    console.log(JSON.stringify(restoreBackup(backupDir, targetDb, targetUploads)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);
   }
-  mkdirSync(join(targetDb, ".."), { recursive: true });
-  copyFileSync(sourceDb, targetDb);
-  const sourceUploads = join(backupDir, "uploads");
-  if (existsSync(sourceUploads)) {
-    mkdirSync(targetUploads, { recursive: true });
-    cpSync(sourceUploads, targetUploads, { recursive: true });
-  }
-  console.log(JSON.stringify({ restored: true, database: targetDb, uploads: targetUploads, verification }));
 } else if (command === "verify") {
   const dir = args[0];
   if (!dir) {
