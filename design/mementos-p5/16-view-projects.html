@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Final design: Projects</title>
+<style>
+  :root{--ink:#0A0A0A;--paper:#F5F1E8;--white:#fff;--red:#E60012;--red-deep:#B00010;--cyan:#35DDF0;--gold:#FFD23F;--meta-paper:#5A5752;--meta-ink:#B8B4AB;--display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:"Courier New",ui-monospace,monospace;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font:15px/1.5 var(--body)}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:24px 40px 40px}
+  .head{display:flex;gap:16px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:12px}
+  .badge{flex:0 0 auto;width:64px;height:64px;display:grid;place-items:center;background:var(--red);color:#fff;border:3px solid var(--paper);box-shadow:4px 4px 0 var(--paper);font:40px/1 var(--display);transform:rotate(-3deg)}
+  .kicker{font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 4px}
+  h1{font:clamp(30px,3.6vw,48px)/.95 var(--display);text-transform:uppercase;margin:0;color:#fff;text-shadow:3px 3px 0 var(--red)}
+  .intro{max-width:780px;margin:8px 0 0;color:var(--meta-ink);font-size:14px}.intro b{color:#fff}
+  .moves{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0}
+  .moves li{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:5px 10px;font:13px var(--display);letter-spacing:.05em;text-transform:uppercase}
+  .desk{position:relative;width:1360px;height:700px;margin:0 auto;background:var(--ink);border:2px solid var(--paper);box-shadow:8px 8px 0 var(--red);overflow:hidden}
+  .rings{position:absolute;inset:0;background:var(--ink);pointer-events:none;overflow:hidden}
+  .rings::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(24deg,transparent 0 28%,rgba(230,0,18,.75) 28% 30%,transparent 30% 100%),
+    linear-gradient(-38deg,transparent 0 52%,rgba(245,241,232,.5) 52% 53.2%,transparent 53.2% 100%),
+    linear-gradient(112deg,transparent 0 62%,rgba(230,0,18,.6) 62% 63.4%,transparent 63.4% 100%)}
+  .rings::after{content:"";position:absolute;right:-10px;bottom:-14px;width:200px;height:130px;color:var(--paper);opacity:.26;background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:8px 8px}
+  .phone .rings::after{width:150px;height:100px;opacity:.22}
+  .rail{position:absolute;left:0;top:0;bottom:0;width:220px;padding:16px 12px;background:var(--ink);z-index:4;display:flex;flex-direction:column}
+  .wm{font:22px var(--display);text-transform:uppercase;color:#fff;display:flex;gap:6px;align-items:center;margin:0 0 16px;transform:rotate(-2deg)}.wm svg{width:26px;height:26px}
+  .rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rail a{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:6px 10px;color:var(--paper);text-decoration:none;font:21px var(--display);text-transform:uppercase;transform:rotate(-1.4deg)}
+  .rail a[aria-current]{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--paper);transform:rotate(-2.5deg) translateX(4px)}
+  .rail .n{font:12px var(--mono)}
+  .strip{position:absolute;left:236px;right:20px;top:14px;height:40px;background:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);display:flex;align-items:center;gap:12px;padding:0 12px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.5deg);z-index:5;white-space:nowrap;overflow:hidden}
+  .strip .lv{margin-left:auto;background:var(--gold);color:var(--ink);padding:2px 6px;font-weight:700}
+  .panel{position:absolute;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.5);padding:12px 14px;z-index:3;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .panel.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}.panel.red{background:var(--red-deep);color:#fff;border-color:var(--ink)}
+  .panel h2,.panel h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;margin:0}
+  .k{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red-deep);margin:0 0 4px}.panel.ink .k,.panel.red .k{color:var(--gold)}
+  .p-board{left:236px;top:66px;width:1104px;height:424px;transform:rotate(-.4deg)}
+  .p-board h2{font-size:26px;line-height:1;margin-bottom:4px}
+  .p-board .sub{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);margin:0 0 8px}
+  .lens{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .lens span{font:12px var(--display);letter-spacing:.05em;text-transform:uppercase;border:2px solid var(--ink);background:var(--white);padding:4px 9px}
+  .lens .on{background:var(--red);color:#fff}
+  .cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .col{background:var(--white);border:2px solid var(--ink);padding:7px;min-height:250px}
+  .col h3{font:700 10px var(--mono);letter-spacing:.07em;text-transform:uppercase;margin:0 0 6px;display:flex;justify-content:space-between;gap:4px}
+  .col h3 span{color:var(--red-deep)}
+  .tcard{border:2px solid var(--ink);background:var(--paper);box-shadow:2px 2px 0 var(--ink);padding:6px 7px;margin-bottom:7px;font-size:11px;line-height:1.35}
+  .tcard b{display:block;font-size:12px;line-height:1.25}
+  .tcard .id{font:10px var(--mono);letter-spacing:.05em;color:var(--meta-paper);display:block;margin-bottom:2px}
+  .tcard .row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .chip{font:700 9px var(--mono);letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--ink);padding:1px 4px;background:var(--white)}
+  .chip.ink{background:var(--ink);color:var(--paper)}.chip.red{background:var(--red-deep);color:#fff;border-color:var(--ink)}.chip.gold{background:var(--gold);color:var(--ink)}
+  .chip.haz{background:repeating-linear-gradient(45deg,var(--gold) 0 4px,var(--ink) 4px 8px);color:var(--ink);text-shadow:0 0 2px var(--gold)}
+  .pri{font-family:var(--display);font-size:18px;line-height:1;float:right}
+  .p-lens{left:236px;top:506px;width:520px;height:172px;transform:rotate(.6deg)}
+  .p-lens h3{font-size:18px;margin-bottom:6px}
+  .p-lens p,.p-ticket p{margin:0;font-size:12px;line-height:1.45}
+  .opt{display:flex;justify-content:space-between;gap:8px;border-top:2px solid var(--ink);padding:6px 0;font-size:12px}
+  .opt:first-of-type{border-top:0}
+  .opt b{font-family:var(--display);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+  .p-ticket{left:772px;top:506px;width:568px;height:172px;transform:rotate(-.5deg)}
+  .p-ticket h3{font-size:18px;margin-bottom:4px}
+  .p-ticket .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:12px}
+  .p-ticket .row b{font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--red-deep);margin-right:3px}
+  .lower{display:flex;gap:22px;margin-top:22px;align-items:flex-start}
+  .phone{flex:0 0 auto;width:390px;height:640px;background:var(--ink);border:2px solid var(--paper);box-shadow:6px 6px 0 var(--red);position:relative;overflow:hidden;color:var(--paper)}
+  
+  .ph-strip{position:relative;z-index:2;margin:10px 12px 0;background:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);display:flex;align-items:center;gap:8px;padding:5px 8px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.6deg)}
+  .ph-strip .brand{display:flex;align-items:center;gap:5px;font:16px var(--display);color:#fff}.ph-strip .brand svg{width:20px;height:20px}
+  .ph-strip .cap-btn{margin-left:auto;width:44px;height:44px;background:var(--red);color:#fff;border:2px solid var(--paper);font:22px var(--display);display:grid;place-items:center}
+  .ph-strip .lv{background:var(--gold);color:var(--ink);padding:2px 5px;font-weight:700}
+  .ph-body{position:relative;z-index:2;padding:12px 12px 132px;height:calc(100% - 58px);overflow:hidden}
+  .ph-body h2{font:30px var(--display);text-transform:uppercase;margin:0 0 2px;color:#fff}.ph-body h2 em{font-family:var(--serif);font-style:italic;color:var(--gold)}
+  .ph-body .sub{font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--meta-ink);margin:0 0 8px}
+  .card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:9px 10px;margin-bottom:8px;transform:rotate(-.6deg)}
+  .card h3{font:16px var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px}
+  .card p{margin:0;font-size:12px;line-height:1.45}
+  .card .meta{font:10px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--meta-paper);margin:0 0 4px}
+  .card.ink{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:3px 3px 0 var(--gold);transform:rotate(.5deg)}
+  .card.ink .meta{color:var(--meta-ink)}
+  .m-nav{position:absolute;left:0;right:0;bottom:0;height:80px;z-index:5;color:var(--ink);--fx:193px}
+  .m-nav::before{content:"";position:absolute;inset:0;background:var(--paper);border-radius:20px 20px 0 0;z-index:0;pointer-events:none;
+    -webkit-mask:radial-gradient(circle 34px at var(--fx) 0px,transparent 33.5px,#000 34px);
+    mask:radial-gradient(circle 36px at var(--fx) 0px,transparent 35.5px,#000 36px)}
+  .m-nav ul{list-style:none;margin:0;padding:0 6px;display:grid;height:100%;grid-template-columns:1fr 1fr 74px 1fr 1fr;position:relative;z-index:2}
+  .m-nav li{display:flex;position:relative}
+  .m-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);text-decoration:none;font:11px var(--display);letter-spacing:.06em;text-transform:uppercase;background:transparent;border:0;position:relative;min-height:48px}
+  .m-item svg{width:24px;height:24px;position:relative;z-index:4;color:var(--ink)}
+  .m-item .lbl{position:relative;z-index:4;background:var(--paper)}
+  .m-item .badge{position:absolute;top:10px;right:calc(50% - 30px);z-index:5;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;font-weight:700;padding:0 5px;line-height:1.5}
+  .m-item.is-focus{background:transparent}
+  .m-item.is-focus .lbl{color:var(--red-deep);background:var(--paper);padding:2px 4px;transform:translateY(14px)}
+  .m-item.is-focus svg{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:56px;height:56px;padding:16px;border-radius:50%;background:var(--red);color:#fff;border:0;box-shadow:none;z-index:5;box-sizing:border-box}
+  .notes{flex:1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:16px 18px}
+  .notes h2{font:22px var(--display);text-transform:uppercase;margin:0 0 4px}.notes p,.notes li{font-size:13px;line-height:1.5}
+  .notes ul{margin:0 0 10px;padding-left:18px}
+  .foot{margin-top:20px;border-top:2px solid var(--red);padding-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--meta-ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="brand-mark" viewBox="0 0 64 64"><path d="M6 6H48L58 16V58H16L6 48Z" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/><path d="M15 49V18h9l8 12 8-12h9v31h-9V31l-8 12-8-12v18z" fill="#F5F1E8"/><path d="M32 46.5l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#FFD23F" stroke="#0A0A0A" stroke-width="1.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.7 6.9 7.4.4-5.7 4.7 1.8 7.2L12 16.7l-6.2 4 1.8-7.2L1.9 8.8l7.4-.4z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 5h18v11h-6l-1.5-2.5h-3L9 16H3zM3 16v3h18v-3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 3.5h7V21H4zM13 3.5h7V21h-7zM11 3.5v17.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M5 3.5h10l4 4V20.5H5zM15 3.5v4h4M8.5 12h7M8.5 15.5h5"/></symbol>
+</defs></svg>
+<div class="sheet">
+  <header class="head">
+    <div class="badge" aria-hidden="true">PR</div>
+    <div>
+      <p class="kicker">Mementos · Final design — views · 2026-12-28</p>
+      <h1>Projects</h1>
+      <p class="intro"><b>Scrum-friendly without the ceremony.</b> The board is the default lens: Backlog → Ready → In Progress → Review → Done, with <b>Blocked</b> as an independent hazard flag and visible WIP limits. Same data switches between Board, Backlog list, Roadmap and Ticket detail; every ticket is a promoted note that keeps its identity and history.</p>
+    </div>
+  </header>
+  <ul class="moves"><li>Board lens: 5 statuses + independent Blocked</li><li>WIP counts visible per column</li><li>Ticket detail = promoted note</li><li>Mobile: Menu focused (Projects lives in hub plates)</li></ul>
+
+  <section class="desk" aria-label="Desktop Projects mockup">
+    <div class="rings" aria-hidden="true"></div>
+    <aside class="rail" aria-label="Sidebar">
+      <p class="wm"><svg aria-hidden="true"><use href="#brand-mark"/></svg>Mementos</p>
+      <nav aria-label="Primary"><ul>
+        <li><a href="#today">Today <span class="n">3</span></a></li>
+        <li><a href="#inbox">Inbox <span class="n">3</span></a></li>
+        <li><a href="#notes">Notes</a></li>
+        <li><a href="#projects" aria-current="page">Projects</a></li>
+        <li><a href="#study">Study <span class="n">12</span></a></li>
+        <li><a href="#calendar">Calendar</a></li>
+        <li><a href="#profile">Profile</a></li>
+      </ul></nav>
+    </aside>
+    <div class="strip" aria-hidden="true"><span>12/28 Monday</span><span>|</span><span>pi-review · Board</span><span>|</span><span>WIP 1 / 3</span><span class="lv">LV 12 · Seeker</span></div>
+
+    <section class="panel p-board" aria-label="Project board">
+      <p class="k">Projects · Development</p>
+      <h2>pi-review · Sprint board</h2>
+      <p class="sub">Lenses: Board (active) · Backlog · Roadmap · Ticket · Activity · Settings</p>
+      <div class="lens" aria-hidden="true"><span class="on">Board</span><span>Backlog</span><span>Roadmap</span><span>Ticket</span><span>Activity</span></div>
+      <div class="cols">
+        <div class="col">
+          <h3>Backlog <span>3</span></h3>
+          <div class="tcard"><span class="id">PF-147 · M</span><b>Draft ingest quota notes</b><div class="row"><span class="chip">docs</span><span class="chip">p2</span></div></div>
+          <div class="tcard"><span class="id">PF-146 · S</span><b>Clean stale temp uploads</b><div class="row"><span class="chip">chore</span><span class="chip">p3</span></div></div>
+        </div>
+        <div class="col">
+          <h3>Ready <span>2</span></h3>
+          <div class="tcard"><span class="id">PF-143 · M</span><b>Backfill 200-token overlap</b><div class="row"><span class="chip">indexing</span><span class="chip">p1</span><span class="chip">Dec 30</span></div></div>
+          <div class="tcard"><span class="id">PF-141 · S</span><b>Add search section anchors</b><div class="row"><span class="chip">search</span><span class="chip">p2</span></div></div>
+        </div>
+        <div class="col">
+          <h3>In progress <span>1/3</span></h3>
+          <div class="tcard"><span class="id">PF-142 · M</span><b>Fix stale FTS after restore</b><div class="row"><span class="chip">search</span><span class="chip">p1</span><span class="chip gold">Deadline Dec 30</span></div></div>
+        </div>
+        <div class="col">
+          <h3>Review <span>2/3</span></h3>
+          <div class="tcard"><span class="id">PF-139 · S</span><b>Publish ADR-7</b><div class="row"><span class="chip haz">Blocked</span><span class="chip">adr</span><span class="chip ink">GitHub #42</span></div></div>
+          <div class="tcard"><span class="id">PF-138 · M</span><b>Restore checklist in docs</b><div class="row"><span class="chip">docs</span><span class="chip">p2</span></div></div>
+        </div>
+        <div class="col">
+          <h3>Done <span>2</span></h3>
+          <div class="tcard"><span class="id">PF-137 · S</span><b>Capture offline queue</b><div class="row"><span class="chip ink">Craft +30</span></div></div>
+          <div class="tcard"><span class="id">PF-136 · M</span><b>Board keyboard moves</b><div class="row"><span class="chip">a11y</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel ink p-lens" aria-label="Scrum lens options">
+      <p class="k">Scrum lens options</p>
+      <h3>Pick the ceremony you need</h3>
+      <div class="opt"><b>Board</b><span>5 statuses, WIP limits, Blocked flag</span></div>
+      <div class="opt"><b>Backlog list</b><span>Priority, labels, deadlines, relations</span></div>
+      <div class="opt"><b>Roadmap</b><span>Milestones / cycles (optional later)</span></div>
+    </section>
+
+    <section class="panel p-ticket" aria-label="Ticket detail">
+      <p class="k">Ticket detail · promoted note</p>
+      <h3>PF-142 · Fix stale FTS after restore</h3>
+      <div class="row"><span><b>Status</b> In progress</span><span><b>Priority</b> A · High</span><span><b>Effort</b> M · Craft +30</span><span><b>Deadline</b> 2026-12-30</span></div>
+      <div class="row"><span><b>Promoted from</b> Incremental indexing · rev 14</span><span><b>GitHub</b> linked ✓ published</span><span><b>Blocked</b> no</span></div>
+      <p style="margin-top:6px">Publishing keeps the private note body separate from the public issue preview; warnings flag secrets and private paths before anything leaves the workspace.</p>
+    </section>
+  </section>
+
+  <div class="lower">
+    <div class="phone" role="group" aria-label="Mobile Projects mockup with the designed Mementos pill navbar, Menu focused">
+      <div class="rings" aria-hidden="true"></div>
+      <div class="ph-strip"><span class="brand"><svg aria-hidden="true"><use href="#brand-mark"/></svg>Mementos<i>.</i></span><span>12/28 MON</span><button class="cap-btn" type="button" aria-label="Capture a quick note">+</button><span class="lv">LV 12</span></div>
+      <div class="ph-body">
+        <h2>Projects<em>.</em></h2>
+        <p class="sub">pi-review · WIP 1 / 3 · board lens</p>
+        <div class="card"><p class="meta">In progress · PF-142 · A · High</p><h3>Fix stale FTS after restore</h3><p>Deadline 2026-12-30 · promoted from note rev 14 · GitHub #42 linked</p></div>
+        <div class="card ink"><p class="meta">Review · PF-139 · S</p><h3>Publish ADR-7</h3><p>Blocked flag on · hazard chip · WIP 2/3</p></div>
+        <div class="card" style="box-shadow:3px 3px 0 var(--gold);transform:rotate(.6deg)"><p class="meta">Done · PF-137</p><h3>Capture offline queue</h3><p>First Done transition → Craft +30 XP banked</p></div>
+      </div>
+      <nav class="m-nav" aria-label="Primary">
+        <ul>
+          <li><a class="m-item" href="#today"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="lbl">Today</span></a></li>
+          <li><a class="m-item" href="#inbox"><svg aria-hidden="true"><use href="#i-inbox"/></svg><span class="lbl">Inbox</span></a></li>
+          <li><button class="m-item is-focus" type="button" aria-label="Close sections menu" aria-expanded="true"><svg aria-hidden="true"><use href="#i-grid"/></svg><span class="lbl">Menu</span></button></li>
+          <li><a class="m-item" href="#study"><svg aria-hidden="true"><use href="#i-book"/></svg><span class="lbl">Study</span></a></li>
+          <li><a class="m-item" href="#notes"><svg aria-hidden="true"><use href="#i-note"/></svg><span class="lbl">Notes</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <aside class="notes">
+      <h2>Scrum options in this view</h2>
+      <ul>
+        <li><b>Board lens:</b> Backlog → Ready → In Progress → Review → Done, configurable; WIP limit warning as text, not just color.</li>
+        <li><b>Blocked:</b> independent hazard chip on the card; moving status never clears it automatically.</li>
+        <li><b>Backlog lens:</b> sortable list by priority, labels, deadlines, relations. <b>Roadmap lens:</b> optional milestones/cycles later.</li>
+        <li><b>Ticket lens:</b> promoted note with structured fields, GitHub link/publish preview and activity trail.</li>
+      </ul>
+      <h2>Accessibility</h2>
+      <p>Cards keep title, ID and labels in ink on paper; status is text + shape, never color alone. Drag-and-drop has keyboard move menus (dnd-kit); mobile targets ≥44px; focus ring cyan with ink halo.</p>
+    </aside>
+  </div>
+  <footer class="foot"><span>Mementos · Final design — Projects</span><span>Desktop 1360×700 · Mobile 390×640 · 2026-12-28 Monday</span></footer>
+</div>
+</body>
+</html>

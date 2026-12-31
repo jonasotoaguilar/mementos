@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="68" viewBox="0 0 248 68" role="img" aria-label="WORKSPACE">
+
+  <path d="M34 12H242L248 39L242 66H12L6 39Z" fill="#0a0a0a"/>
+  <path d="M30 7H238L244 34L238 61H8L2 34Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M214 7L238 7L244 34L222 38Z" fill="#35ddf0" opacity=".95"/><path d="M30 56L188 12" stroke="#35ddf0" stroke-width="3" opacity=".75"/>
+  <g transform="translate(120 34) skewX(-8) translate(-120 -34)">
+    <text x="120" y="45.519999999999996" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="32" font-weight="900" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="2" stroke-linejoin="miter" paint-order="stroke fill" letter-spacing="0.5">WORKSPACE</text>
+  </g>
+</svg>

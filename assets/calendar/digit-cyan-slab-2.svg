@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="92" viewBox="0 0 72 92" aria-label="2">
+
+  <path d="M20 16 L72 10 L62 88 L8 94 Z" fill="#0a0a0a" opacity=".6"/>
+  <path d="M12 8 L66 2 L56 80 L0 86 Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M12 8 L66 2 L64 16 L10 22 Z" fill="#35ddf0"/>
+  
+  <text x="35" y="67" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="58" font-weight="900" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="9" stroke-linejoin="miter">2</text>
+  <text x="33" y="64" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="58" font-weight="900" fill="#35ddf0" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="miter" paint-order="stroke fill">2</text>
+</svg>

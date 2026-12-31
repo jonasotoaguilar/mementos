@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Mementos app icon">
+
+  <defs>
+    <clipPath id="tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Mementos favicon">
+
+  <path d="M56 56H12L4 48V4H48L56 12Z" fill="#0a0a0a"/>
+  <path d="M4 4H48L56 12V56H12L4 48Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <g clip-path="none">
+    <path d="M-2 48L40 16L60 20V30L26 60Z" fill="#0a0a0a"/>
+  </g>
+  <g transform="translate(12 5) scale(0.104) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="20" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M33 38L35 43L40 45L35 47L33 52L31 47L26 45L31 43Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="2"/>
+</svg>

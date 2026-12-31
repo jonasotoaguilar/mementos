@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="Music FAB — ink plate with red shadow and note">
+
+    <path d="M38 8L62 18L68 44L56 66L28 70L8 54L8 24Z" fill="#e60012" transform="translate(3 4)"/>
+    <path d="M34 4L58 14L64 40L52 62L24 66L4 50L4 20Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="4" stroke-linejoin="miter"/>
+    <path d="M44 20V44A8 8 0 1140 37V26L52 23V36A8 8 0 1148 30" fill="none" stroke="#f5f1e8" stroke-width="4" stroke-linejoin="miter"/>
+</svg>

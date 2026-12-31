@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="230" viewBox="0 0 360 230" role="img" aria-label="Cut-corner ink panel">
+
+  <defs>
+    <clipPath id="pc"><path d="M20 44L48 16H328L348 36V194H40L20 174Z"/></clipPath>
+    <pattern id="htp" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.6" fill="#e60012"/></pattern>
+  </defs>
+  <path d="M20 44L48 16H328L348 36V194H40L20 174Z" fill="#0a0a0a"/>
+  <g clip-path="url(#pc)"><rect x="300" y="0" width="60" height="230" fill="url(#htp)" opacity=".5"/><path d="M20 190L160 130L200 230H20Z" fill="#e60012" opacity=".85"/></g>
+  <path d="M20 44L48 16H328L348 36V194H40L20 174Z" fill="none" stroke="#e60012" stroke-width="6" stroke-linejoin="miter"/>
+</svg>

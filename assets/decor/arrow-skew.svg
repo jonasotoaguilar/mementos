@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="84" viewBox="0 0 200 84" role="img" aria-label="Skewed arrow">
+
+  <path d="M16 30H128L106 6L192 42L106 78L128 54H16Z" fill="#0a0a0a" transform="translate(5 5)"/>
+  <path d="M12 26H124L102 2L188 38L102 74L124 50H12Z" fill="#e60012" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="miter"/>
+</svg>

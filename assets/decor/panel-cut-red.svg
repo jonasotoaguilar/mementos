@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="230" viewBox="0 0 360 230" role="img" aria-label="Cut-corner red panel">
+
+  <path d="M24 48L52 20H332L352 40V198H44L24 178Z" fill="#0a0a0a"/>
+  <path d="M20 44L48 16H328L348 36V194H40L20 174Z" fill="#e60012" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="miter"/>
+  <path d="M36 60H332V74H36Z" fill="#f5f1e8" opacity=".2"/>
+</svg>

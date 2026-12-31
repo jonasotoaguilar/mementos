@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="44" viewBox="0 0 320 44" role="img" aria-label="Slash bar">
+
+  <path d="M16 6H300L284 38H0Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M20 12H280" stroke="#f5f1e8" stroke-width="2" opacity=".5"/>
+</svg>

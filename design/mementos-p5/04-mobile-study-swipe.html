@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mementos — Study session</title>
+<style>
+:root{
+  --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF;
+  --red:#E60012; --red-deep:#B00010;
+  --cyan:#35DDF0; --gold:#FFD23F;
+  --meta-paper:#5A5752; --meta-ink:#B8B4AB;
+  --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.2,.9,.25,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#1c1a17;color:var(--ink);font-family:var(--body);
+  display:flex;justify-content:center;min-height:100dvh;
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--paper);color:var(--ink);
+  border:2px solid var(--ink);padding:10px 14px;font-weight:700;font-size:14px;text-decoration:none;
+  min-height:44px;display:inline-flex;align-items:center}
+.skip:focus-visible{top:12px}
+[hidden]{display:none !important}
+
+/* ---------- app frame : 390 x 844 ---------- */
+.app{
+  width:min(390px,100vw);height:min(844px,100dvh);
+  display:flex;flex-direction:column;background:var(--ink);
+  overflow:hidden;position:relative;
+}
+@media (min-width:391px){ .app{border-left:3px solid var(--ink);border-right:3px solid var(--ink)} }
+
+/* ---------- top bar (ink) ---------- */
+.topbar{
+  flex:0 0 auto;background:var(--ink);color:var(--paper);
+  padding:8px 12px 10px;border-bottom:3px solid var(--red);
+  position:relative;overflow:hidden;
+}
+.topbar .halftone{position:absolute;right:0;top:0;width:96px;height:100%;color:rgba(245,241,232,.25);
+  background-image:radial-gradient(circle,currentColor 1.3px,transparent 1.5px);background-size:7px 7px;
+  pointer-events:none}
+.toprow{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.btn-exit{
+  flex:0 0 auto;width:44px;height:44px;min-width:44px;min-height:44px;cursor:pointer;
+  background:var(--paper);color:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);
+  font-size:19px;font-weight:700;line-height:1;display:grid;place-items:center;
+}
+.toptitle{min-width:0;flex:1}
+.toptitle .kicker{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--cyan);display:block}
+h1{
+  font-family:var(--display);font-size:26px;line-height:1;margin:2px 0 0;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.progress-plate{flex:0 0 auto;text-align:right}
+.progress-plate .num{font-family:var(--display);font-size:26px;line-height:1;color:var(--white);letter-spacing:.03em}
+.progress-plate .num .of{color:var(--meta-ink);font-size:19px}
+.progressbar{margin-top:5px;width:92px;height:8px;background:rgba(245,241,232,.25);border:1px solid var(--paper)}
+.progressbar .fill{display:block;height:100%;width:35%;background:var(--red)}
+.syncnote{position:relative;z-index:1;margin:6px 0 0;font-family:var(--mono);font-size:11px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--meta-ink);display:flex;align-items:center;gap:6px}
+.syncnote .dot{width:8px;height:8px;background:var(--cyan);flex:0 0 auto}
+.syncnote .ctx{margin-left:auto;color:var(--paper)}
+
+/* ---------- main paper sheet ---------- */
+main{
+  flex:1 1 auto;min-height:0;background:var(--paper);color:var(--ink);
+  /* bottom strip reserves room for the floating music toggle above the notch bar */
+  padding:12px 16px 68px;position:relative;display:flex;flex-direction:column;
+}
+.kindline{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.kindline .kind{
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);padding:4px 8px 5px;transform:rotate(-1deg);
+}
+.kindline .date{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-paper)}
+
+/* ---------- swipe deck ---------- */
+.deck{position:relative;flex:1 1 auto;min-height:270px;perspective:900px}
+.card{
+  position:absolute;inset:6px 2px 2px 2px;
+  border:2px solid var(--ink);color:var(--ink);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);
+  padding:18px 20px;display:flex;flex-direction:column;
+}
+.card.peek-1{background:var(--white);transform:rotate(1.6deg) translateY(10px) scale(.96);box-shadow:4px 4px 0 var(--ink)}
+.card.peek-2{background:#E9E3D3;color:var(--ink);transform:rotate(-1.8deg) translateY(20px) scale(.92);box-shadow:4px 4px 0 var(--ink)}
+.card .peek-label{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--meta-paper)}
+.card .peek-q{margin:10px 0 0;font-size:17px;font-weight:600;line-height:1.4;color:var(--ink)}
+.card.top{
+  background:var(--ink);color:var(--paper);box-shadow:6px 6px 0 var(--red-deep);
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;z-index:3;
+}
+.card.top:active{cursor:grabbing}
+.card.top.revealed{background:var(--white);color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.card .cardmeta{display:flex;align-items:center;gap:8px}
+.card .flabel{
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  padding:4px 8px 5px;display:inline-block;
+}
+.card.top .flabel{background:var(--red);color:var(--white)}
+.card.top.revealed .flabel{background:var(--gold);color:var(--ink);border:1.5px solid var(--ink)}
+.card .cid{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--meta-ink)}
+.card.top.revealed .cid{color:var(--meta-paper)}
+.card .question{margin:16px 0 0;font-size:24px;line-height:1.35;font-weight:600;color:var(--paper)}
+.card.top.revealed .question{color:var(--ink)}
+.card .answer{margin:14px 0 0;font-size:19px;line-height:1.55;color:var(--ink)}
+.card .source{margin-top:auto;padding-top:12px;border-top:2px solid var(--ink);
+  font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.04em;color:var(--meta-paper)}
+.card .source strong{color:var(--red-deep);text-transform:uppercase}
+.card .draghint{margin-top:auto;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--meta-ink)}
+.card.top.revealed .draghint{display:none}
+.face-front,.face-back{display:flex;flex-direction:column;flex:1;min-height:0}
+.face-back{display:none}
+.card.top.revealed .face-front{display:none}
+.card.top.revealed .face-back{display:flex}
+
+/* swipe exit states (JS adds .fly-* / .dragging) */
+.card.top.dragging{transition:none}
+.card.top.fly-left{transform:translateX(-420px) rotate(-14deg);opacity:0;transition:transform .22s var(--ease),opacity .22s var(--ease)}
+.card.top.fly-right{transform:translateX(420px) rotate(14deg);opacity:0;transition:transform .22s var(--ease),opacity .22s var(--ease)}
+.card.top.fly-up{transform:translateY(-420px) rotate(-4deg);opacity:0;transition:transform .22s var(--ease),opacity .22s var(--ease)}
+.card.top.fly-down{transform:translateY(420px) rotate(4deg);opacity:0;transition:transform .22s var(--ease),opacity .22s var(--ease)}
+.deck.next-pop .card.peek-1{transform:rotate(0deg) translateY(10px) scale(.94)}
+@media (prefers-reduced-motion:no-preference){
+  .card.top{transition:transform .22s var(--ease),opacity .22s var(--ease)}
+  .card.peek-1,.card.peek-2{transition:transform .22s var(--ease)}
+  .deck.pop-in .card.top{animation:popIn .24s var(--spring)}
+  @keyframes popIn{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+  .btn-rate.pop{animation:springPop .24s var(--spring)}
+  @keyframes springPop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+  .music-toggle.pop{animation:springPop .24s var(--spring)}
+}
+
+/* ---------- reveal + rating ---------- */
+.reveal-row{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:48px}
+.btn-show{
+  min-width:158px;min-height:48px;cursor:pointer;background:var(--red);color:var(--white);
+  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+  font-family:var(--display);font-size:19px;letter-spacing:.08em;text-transform:uppercase;
+  transform:skewX(-4deg);padding:9px 18px;flex:0 0 auto;
+}
+.btn-show span{display:inline-block;transform:skewX(4deg)}
+.btn-show:disabled{background:var(--meta-paper);color:var(--white);cursor:not-allowed;box-shadow:none}
+.rating-hint{margin:0;font-size:13px;line-height:1.4;color:var(--meta-paper)}
+.rating-hint strong{color:var(--ink)}
+.ratingbar{display:flex;gap:8px;margin-top:10px}
+.btn-rate{
+  flex:1;min-height:56px;min-width:44px;cursor:pointer;
+  border:2px solid var(--ink);color:var(--ink);background:var(--white);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.btn-rate .rlabel{font-family:var(--display);font-size:19px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.btn-rate .rint{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em}
+.btn-rate.r-again{background:var(--red-deep);color:var(--white)}
+.btn-rate.r-hard{background:transparent;color:var(--ink);background:var(--paper)}
+.btn-rate.r-good{background:var(--red);color:var(--white)}
+.btn-rate.r-easy{background:var(--gold);color:var(--ink)}
+.btn-rate:disabled{cursor:not-allowed;box-shadow:none;border-style:dashed}
+.kbd-hint{margin:8px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);text-align:center}
+
+/* ---------- session complete ---------- */
+.complete{
+  flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:var(--white);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);padding:24px 20px;margin:4px 0 6px;
+}
+.complete .burst{color:var(--gold);flex:0 0 auto}
+.complete h2{font-family:var(--display);font-size:36px;line-height:1;margin:12px 0 0;letter-spacing:.04em;text-transform:uppercase}
+.complete h2 .cut{color:var(--red-deep)}
+.complete .summary{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--ink);max-width:280px}
+.complete .counts{margin:12px 0 0;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-paper)}
+.btn-back{
+  margin-top:18px;min-height:52px;min-width:196px;cursor:pointer;background:var(--red);color:var(--white);
+  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+  font-family:var(--display);font-size:21px;letter-spacing:.09em;text-transform:uppercase;padding:12px 22px;
+}
+.btn-again{
+  margin-top:10px;min-height:48px;cursor:pointer;background:var(--paper);color:var(--ink);
+  border:2px solid var(--ink);font-size:14px;font-weight:700;padding:10px 18px;
+}
+
+/* ---------- music toggle ---------- */
+.music-wrap{position:absolute;left:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:10px}
+.music-toast{
+  margin:0 0 6px;max-width:190px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);
+  box-shadow:3px 3px 0 var(--red);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:7px 10px 8px;line-height:1.45;
+}
+.music-toggle{
+  width:48px;height:48px;min-width:48px;min-height:48px;cursor:pointer;position:relative;
+  background:var(--ink);color:var(--paper);border:2px solid var(--paper);box-shadow:4px 4px 0 var(--red);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+  display:grid;place-items:center;
+}
+.music-toggle .keycap{
+  position:absolute;right:3px;bottom:3px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);
+  font-family:var(--mono);font-size:9px;font-weight:700;line-height:1;padding:2px 4px;
+}
+.music-toggle[aria-pressed="true"]{background:var(--red);color:var(--white)}
+
+/* ---------- capture bottom sheet ---------- */
+.sheet-backdrop{
+  position:absolute;inset:0;background:rgba(10,10,10,.62);z-index:40;
+}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:41;
+  background:var(--paper);color:var(--ink);border-top:3px solid var(--ink);
+  box-shadow:0 -6px 0 rgba(10,10,10,.35);
+  clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%,0 18px);
+  padding:10px 18px calc(16px + env(safe-area-inset-bottom,0px));
+}
+.sheet .grab{width:52px;height:6px;background:var(--ink);margin:0 auto 12px}
+@media (prefers-reduced-motion:no-preference){
+  .sheet{animation:sheetIn .32s cubic-bezier(.16,1,.3,1)}
+  @keyframes sheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
+}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sheet-title{
+  font-family:var(--display);font-size:21px;letter-spacing:.06em;text-transform:uppercase;margin:0;
+  background:var(--red);color:var(--white);border:2px solid var(--ink);padding:5px 11px 6px;
+  transform:rotate(-1.5deg);box-shadow:3px 3px 0 var(--ink);
+}
+.sheet-head .meta{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-paper)}
+.btn-close{
+  flex:0 0 auto;width:44px;height:44px;min-width:44px;min-height:44px;cursor:pointer;
+  background:var(--white);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
+  font-size:19px;font-weight:700;line-height:1;color:var(--ink);display:grid;place-items:center;
+}
+.sheet label{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;color:var(--ink)}
+.sheet textarea{
+  width:100%;min-height:64px;resize:none;border:2px solid var(--ink);border-radius:3px;
+  background:var(--white);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;padding:9px 10px;
+}
+.sheet textarea::placeholder{color:var(--meta-paper)}
+.sheet .hintline{margin:6px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--meta-paper)}
+.sheet-actions{display:flex;gap:10px;margin-top:12px;align-items:stretch}
+.btn-capture{
+  flex:1;min-height:52px;cursor:pointer;background:var(--red);color:var(--white);
+  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+  font-family:var(--display);font-size:21px;letter-spacing:.1em;text-transform:uppercase;
+  transform:skewX(-3deg);padding:10px 16px;
+}
+.btn-capture span{display:inline-block;transform:skewX(3deg)}
+.btn-later{
+  min-height:52px;min-width:92px;cursor:pointer;background:var(--paper);color:var(--ink);
+  border:2px solid var(--ink);font-size:14px;font-weight:700;padding:8px 12px;
+}
+
+/* ---------- bottom notch bar ---------- */
+.bottomnav{
+  flex:0 0 auto;background:var(--ink);border-top:3px solid var(--paper);
+  padding:22px 6px calc(6px + env(safe-area-inset-bottom,0px));position:relative;z-index:20;
+}
+.bottomnav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;align-items:flex-end}
+.bottomnav li{flex:1;position:relative;display:flex;justify-content:center}
+.navitem{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:52px;min-width:44px;width:100%;padding:7px 2px 6px;color:var(--paper);text-decoration:none;
+  font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;position:relative;background:transparent;
+}
+.navitem svg{width:21px;height:21px;flex:0 0 auto}
+.navitem .badge{
+  position:absolute;top:2px;right:calc(50% - 25px);background:var(--gold);color:var(--ink);
+  border:1.5px solid var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;padding:0 5px;line-height:1.5;
+}
+.navitem.active{color:var(--white);z-index:2}
+.navitem.active .blob{
+  position:absolute;inset:-4px -3px;background:var(--red);z-index:-1;
+  border-radius:45% 55% 52% 48% / 52% 46% 54% 48%;
+  animation:blobMorph 1.8s var(--ease) 2;
+}
+@keyframes blobMorph{0%,100%{border-radius:45% 55% 52% 48% / 52% 46% 54% 48%}50%{border-radius:55% 45% 46% 54% / 46% 55% 45% 52%}}
+.center-slot{flex:0 0 78px}
+.center-slot .notch{
+  position:absolute;left:50%;top:-30px;transform:translateX(-50%);
+  width:84px;height:44px;background:var(--ink);
+  clip-path:polygon(0 100%,12% 0,88% 0,100% 100%);
+  pointer-events:none;
+}
+.btn-capture-center{
+  width:58px;height:58px;min-width:58px;min-height:58px;cursor:pointer;position:relative;z-index:2;
+  margin-top:-34px;background:var(--red);color:var(--white);border:2px solid var(--paper);
+  box-shadow:4px 4px 0 var(--paper);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  font-size:30px;font-weight:700;line-height:1;display:grid;place-items:center;padding:0;
+}
+.center-slot .slot-label{position:absolute;left:0;right:0;top:30px;text-align:center;
+  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-ink);pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .card.top.fly-left,.card.top.fly-right,.card.top.fly-up,.card.top.fly-down{transform:none;opacity:1}
+  .navitem.active .blob{border-radius:6px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to study card</a>
+
+<!-- inline icon set (decorative) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.7 6.9 7.4.4-5.7 4.7 1.8 7.2L12 16.7l-6.2 4 1.8-7.2L1.9 8.8l7.4-.4z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 11.5L12 4l8 7.5V20H4zM10 20v-5h4v5"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 5h18v11h-6l-1.5-2.5h-3L9 16H3zM3 16v3h18v-3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 3.5h7V21H4zM13 3.5h7V21h-7zM11 3.5v17.5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path fill="currentColor" d="M5 10h4v4H5zM10 10h4v4H5zM15 10h4v4H5z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" d="M5 5l14 14M19 5L5 19"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path fill="currentColor" d="M9 18V5l10-2v13.5"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="16.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-burst" viewBox="0 0 24 24"><path fill="currentColor" stroke="#0A0A0A" stroke-width="1" d="M12 1l1.8 5.5L19 3.5l-2 5.4 5.6.7-4.4 3.6 3.8 4.1-5.7-.4.5 5.6L12 19.4l-4.8 3.1.5-5.6-5.7.4 3.8-4.1L1.4 9.6 7 8.9 5 3.5l5.2 3z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="halftone" aria-hidden="true"></div>
+    <div class="toprow">
+      <button class="btn-exit" id="exitBtn" type="button" aria-label="Exit session, back to Study">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <div class="toptitle">
+        <span class="kicker">Study &middot; Review session</span>
+        <h1>Study session</h1>
+      </div>
+      <div class="progress-plate" aria-label="Session progress 7 of 20 cards">
+        <span class="num"><span id="progNum">7</span> <span class="of">/ 20</span></span>
+        <span class="progressbar" aria-hidden="true"><span class="fill" id="progFill"></span></span>
+      </div>
+    </div>
+    <p class="syncnote">
+      <span class="dot" aria-hidden="true"></span><span id="syncText">Offline &middot; reviews save on this device</span>
+      <span class="ctx">pi-review</span>
+    </p>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <p class="kindline">
+      <span class="kind">Mixed review &middot; FSRS scheduler ch. 3</span>
+      <time class="date" datetime="2026-12-28">Mon 2026-12-28</time>
+    </p>
+
+    <section aria-labelledby="deckHeading">
+      <h2 id="deckHeading" class="sr-only">Flashcards. Drag the top card, or reveal the answer and rate it.</h2>
+
+      <!-- swipe deck (rendered by JS; static fallback below) -->
+      <div class="deck" id="deck">
+        <div class="card peek-2" aria-hidden="true">
+          <span class="peek-label">Next &middot; Search ranking notes</span>
+          <p class="peek-q">Why does BM25 saturate term frequency?</p>
+        </div>
+        <div class="card peek-1" aria-hidden="true">
+          <span class="peek-label">Next &middot; FSRS scheduler ch. 3</span>
+          <p class="peek-q">What does desired retention control in FSRS?</p>
+        </div>
+        <article class="card top" id="topCard" aria-label="Flashcard FSRS-0142. Question. Activate to reveal the answer.">
+          <div class="face-front">
+            <div class="cardmeta"><span class="flabel">Question</span><span class="cid">FSRS-0142</span></div>
+            <p class="question">What does retrievability estimate, and how does it decay over time?</p>
+            <p class="draghint">Drag &middot; or tap to reveal &middot; Space</p>
+          </div>
+          <div class="face-back" aria-hidden="true">
+            <div class="cardmeta"><span class="flabel">Answer</span><span class="cid">FSRS-0142</span></div>
+            <p class="answer">Retrievability is the probability of recalling a card at time <em>t</em>. It decays roughly exponentially as the interval grows, so FSRS schedules the next review before recall odds drop below the target retention.</p>
+            <p class="source"><strong>Source</strong> &middot; Search ranking notes &middot; &sect;2 &middot; p. 142<br>FSRS scheduler &middot; ch. 3</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- session complete plate -->
+      <div class="complete" id="completePlate" hidden>
+        <svg class="burst" width="54" height="54" aria-hidden="true"><use href="#i-burst"/></svg>
+        <h2>Session <span class="cut">batch done!</span></h2>
+        <p class="summary" id="completeSummary">3 cards reviewed. Your reviews are saved on this device and will sync when you are back online.</p>
+        <p class="counts" id="completeCounts">Again 0 &middot; Hard 0 &middot; Good 0 &middot; Easy 0</p>
+        <button class="btn-back" id="backBtn" type="button">Back to Study</button>
+        <button class="btn-again" id="againBtn" type="button">Review 3 more cards</button>
+      </div>
+    </section>
+
+    <div class="reveal-row" id="revealRow">
+      <button class="btn-show" id="showBtn" type="button" aria-expanded="false" aria-controls="topCard"><span>Show answer</span></button>
+      <p class="rating-hint" id="ratingHint">Reveal the answer first — <strong>then rate how you recalled it</strong>. Dragging the card works too.</p>
+    </div>
+
+    <div class="ratingbar" role="group" aria-label="Rate this card" id="ratingBar">
+      <button class="btn-rate r-again" type="button" data-rate="again" data-dir="left" disabled>
+        <span class="rlabel">Again</span><span class="rint">&lt;1m</span>
+      </button>
+      <button class="btn-rate r-hard" type="button" data-rate="hard" data-dir="down" disabled>
+        <span class="rlabel">Hard</span><span class="rint">8m</span>
+      </button>
+      <button class="btn-rate r-good" type="button" data-rate="good" data-dir="right" disabled>
+        <span class="rlabel">Good</span><span class="rint">3d</span>
+      </button>
+      <button class="btn-rate r-easy" type="button" data-rate="easy" data-dir="up" disabled>
+        <span class="rlabel">Easy</span><span class="rint">14d</span>
+      </button>
+    </div>
+    <p class="kbd-hint" aria-hidden="true">Swipe / arrows &middot; &#8592; Again &middot; &#8595; Hard &middot; &#8594; Good &middot; &#8593; Easy &middot; Space reveal &middot; M music</p>
+  </main>
+
+  <!-- floating music toggle (visual only, no audio in this artboard) -->
+  <div class="music-wrap">
+    <p class="music-toast" id="musicToast" role="status" hidden>Background music off</p>
+    <button class="music-toggle" id="musicBtn" type="button" aria-pressed="false" aria-label="Background music off. Press M to toggle.">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-note"/></svg>
+      <span class="keycap" aria-hidden="true">M</span>
+    </button>
+  </div>
+
+  <!-- quick-capture bottom sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <section class="sheet" id="captureSheet" aria-labelledby="captureTitle" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="captureTitle">Quick capture</h2>
+      <span class="meta">Inbox &middot; offline-safe</span>
+      <button class="btn-close" id="closeSheet" type="button" aria-label="Close quick capture">
+        <svg width="17" height="17" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <label for="captureText">Capture a thought</label>
+    <textarea id="captureText" rows="2" placeholder="Capture a thought&hellip;"></textarea>
+    <p class="hintline">pi-review &middot; saved on this device until sync</p>
+    <div class="sheet-actions">
+      <button class="btn-capture" id="captureSubmit" type="button"><span>Capture</span></button>
+      <button class="btn-later" id="laterBtn" type="button">Later</button>
+    </div>
+  </section>
+
+  <nav class="bottomnav" aria-label="Primary">
+    <ul>
+      <li><a class="navitem" href="#today">
+        <svg aria-hidden="true"><use href="#i-home"/></svg>Today</a></li>
+      <li><a class="navitem" href="#inbox" aria-label="Inbox, 3 captures">
+        <svg aria-hidden="true"><use href="#i-inbox"/></svg>Inbox
+        <span class="badge" aria-hidden="true">3</span></a></li>
+      <li class="center-slot">
+        <span class="notch" aria-hidden="true"></span>
+        <button class="btn-capture-center" id="captureCenter" type="button"
+                aria-expanded="false" aria-controls="captureSheet" aria-label="Quick capture">+</button>
+        <span class="slot-label" aria-hidden="true">Capture</span>
+      </li>
+      <li><a class="navitem active" href="#study" aria-current="page">
+        <span class="blob" aria-hidden="true"></span>
+        <svg aria-hidden="true"><use href="#i-book"/></svg>Study</a></li>
+      <li><a class="navitem" href="#more">
+        <svg aria-hidden="true"><use href="#i-more"/></svg>More</a></li>
+    </ul>
+  </nav>
+
+</div>
+
+<span class="sr-only" id="live" role="status" aria-live="polite"></span>
+
+<script>
+(function(){
+  "use strict";
+  var live = document.getElementById("live");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function announce(msg){ live.textContent = ""; window.setTimeout(function(){ live.textContent = msg; }, 30); }
+
+  /* ---------------- flashcards data ---------------- */
+  var CARDS = [
+    {
+      id:"FSRS-0142", label:"Question",
+      q:"What does retrievability estimate, and how does it decay over time?",
+      a:"Retrievability is the probability of recalling a card at time t. It decays roughly exponentially as the interval grows, so FSRS schedules the next review before recall odds drop below the target retention.",
+      source:"Search ranking notes · §2 · p. 142",
+      source2:"FSRS scheduler · ch. 3"
+    },
+    {
+      id:"FSRS-0143", label:"Question",
+      q:"What does desired retention control in FSRS?",
+      a:"Desired retention is the target probability of recall at each review. Raising it shortens intervals and increases workload; lowering it lengthens intervals and raises the risk of forgetting.",
+      source:"FSRS scheduler · ch. 3 · p. 88",
+      source2:"pi-review · study notes"
+    },
+    {
+      id:"SR-0207", label:"Question",
+      q:"Why does BM25 saturate term frequency instead of counting linearly?",
+      a:"BM25 uses a diminishing-returns curve: the first few occurrences of a term in a document matter most. Extra repetitions add little evidence, which stops keyword-stuffed documents from dominating the ranking.",
+      source:"Search ranking notes · §2 · p. 142",
+      source2:"Search ranking notes · §4"
+    }
+  ];
+  var RATES = {
+    again:{dir:"left",  fly:"fly-left",  interval:"<1m", announce:"Again. Next review in less than 1 minute."},
+    hard: {dir:"down",  fly:"fly-down",  interval:"8m",  announce:"Hard. Next review in 8 minutes."},
+    good: {dir:"right", fly:"fly-right", interval:"3d",  announce:"Good. Next review in 3 days."},
+    easy: {dir:"up",    fly:"fly-up",    interval:"14d", announce:"Easy. Next review in 14 days."}
+  };
+
+  var deck = document.getElementById("deck");
+  var showBtn = document.getElementById("showBtn");
+  var ratingHint = document.getElementById("ratingHint");
+  var rateBtns = Array.prototype.slice.call(document.querySelectorAll(".btn-rate"));
+  var progNum = document.getElementById("progNum");
+  var progFill = document.getElementById("progFill");
+  var completePlate = document.getElementById("completePlate");
+  var revealRow = document.getElementById("revealRow");
+  var ratingBar = document.getElementById("ratingBar");
+  var kbdHint = document.querySelector(".kbd-hint");
+
+  var progress = 7, total = 20, index = 0, revealed = false, busy = false, doneCount = 0;
+  var counts = {again:0, hard:0, good:0, easy:0};
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+
+  function renderDeck(popIn){
+    deck.innerHTML = "";
+    deck.classList.remove("next-pop");
+    if(index >= CARDS.length){ showComplete(); return; }
+    completePlate.hidden = true;
+    deck.hidden = false;
+
+    var peek2data = CARDS[(index+2) % CARDS.length];
+    var peek1data = CARDS[(index+1) % CARDS.length];
+    // peek 2 (bottom)
+    var p2 = el("div","card peek-2"); p2.setAttribute("aria-hidden","true");
+    p2.appendChild(el("span","peek-label","Next · " + peek2data.source.split(" · ")[0]));
+    p2.appendChild(el("p","peek-q", peek2data.q));
+    deck.appendChild(p2);
+    // peek 1
+    var p1 = el("div","card peek-1"); p1.setAttribute("aria-hidden","true");
+    p1.appendChild(el("span","peek-label","Next · " + peek1data.source.split(" · ")[0]));
+    p1.appendChild(el("p","peek-q", peek1data.q));
+    deck.appendChild(p1);
+
+    // top card
+    var card = CARDS[index];
+    var top = el("article","card top");
+    top.id = "topCard";
+    top.setAttribute("tabindex","0");
+    top.setAttribute("role","button");
+    top.setAttribute("aria-label","Flashcard " + card.id + ". " + card.q + " Activate to reveal the answer.");
+    top.setAttribute("aria-describedby","topCardHint");
+
+    var front = el("div","face-front");
+    var fm = el("div","cardmeta");
+    fm.appendChild(el("span","flabel",card.label));
+    fm.appendChild(el("span","cid",card.id));
+    front.appendChild(fm);
+    front.appendChild(el("p","question",card.q));
+    var dh = el("p","draghint","Drag · or tap to reveal · Space");
+    dh.id = "topCardHint";
+    front.appendChild(dh);
+
+    var back = el("div","face-back");
+    back.setAttribute("aria-hidden","true");
+    var bm = el("div","cardmeta");
+    bm.appendChild(el("span","flabel","Answer"));
+    bm.appendChild(el("span","cid",card.id));
+    back.appendChild(bm);
+    back.appendChild(el("p","answer",card.a));
+    var src = el("p","source");
+    var strong = el("strong",null,"Source"); src.appendChild(strong);
+    src.appendChild(document.createTextNode(" · " + card.source));
+    src.appendChild(el("br"));
+    src.appendChild(document.createTextNode(card.source2));
+    back.appendChild(src);
+
+    top.appendChild(front);
+    top.appendChild(back);
+    deck.appendChild(top);
+
+    if(popIn && !reduced){ deck.classList.add("pop-in"); }
+
+    revealed = false; busy = false;
+    top.classList.remove("revealed");
+    top.setAttribute("aria-label","Flashcard " + card.id + ". " + card.q + " Activate to reveal the answer.");
+    showBtn.disabled = false;
+    showBtn.setAttribute("aria-expanded","false");
+    showBtn.querySelector("span").textContent = "Show answer";
+    rateBtns.forEach(function(b){ b.disabled = true; });
+    ratingHint.innerHTML = "Reveal the answer first — <strong>then rate how you recalled it</strong>. Dragging the card works too.";
+    attachDrag(top);
+    attachCardKeys(top);
+  }
+
+  function getTop(){ return deck.querySelector(".card.top"); }
+
+  function setRevealed(fromCard){
+    if(revealed || busy || index >= CARDS.length) return;
+    var top = getTop(); if(!top) return;
+    revealed = true;
+    top.classList.add("revealed");
+    var back = top.querySelector(".face-back");
+    if(back) back.removeAttribute("aria-hidden");
+    var card = CARDS[index];
+    top.setAttribute("aria-label","Flashcard " + card.id + ". Answer revealed. " + card.a + " Source: " + card.source + ".");
+    showBtn.disabled = true;
+    showBtn.setAttribute("aria-expanded","true");
+    rateBtns.forEach(function(b){ b.disabled = false; });
+    ratingHint.innerHTML = "<strong>Answer shown.</strong> Rate your recall, swipe the card, or use arrow keys.";
+    announce("Answer revealed. " + card.a);
+    if(fromCard){ /* focus stays on card */ }
+  }
+
+  function dirToRate(dir){
+    for(var k in RATES){ if(RATES[k].dir === dir) return k; }
+    return null;
+  }
+
+  function rate(name){
+    if(busy || index >= CARDS.length) return;
+    var info = RATES[name]; if(!info) return;
+    if(!revealed){
+      announce("Show the answer first, then rate this card.");
+      ratingHint.innerHTML = "<strong>Show the answer first</strong> — then rate how you recalled it.";
+      return;
+    }
+    busy = true;
+    counts[name]++; doneCount++;
+    var top = getTop();
+    var btn = null;
+    rateBtns.forEach(function(b){ if(b.getAttribute("data-rate") === name){ btn = b; } });
+    if(btn && !reduced){
+      btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+    }
+
+    function advance(){
+      progress = Math.min(total, progress + 1);
+      progNum.textContent = progress;
+      progFill.style.width = Math.round(progress/total*100) + "%";
+      document.querySelector(".progress-plate").setAttribute("aria-label","Session progress " + progress + " of " + total + " cards");
+      index++;
+      announce(info.announce + " Card " + Math.min(progress,total) + " of " + total + ".");
+      if(index >= CARDS.length){ showComplete(); }
+      else { renderDeck(true); var nt = getTop(); if(nt) nt.focus({preventScroll:true}); }
+    }
+
+    if(top && !reduced){
+      top.classList.add(info.fly);
+      window.setTimeout(advance, 220);
+    } else {
+      advance();
+    }
+  }
+
+  function showComplete(){
+    deck.hidden = true;
+    revealRow.hidden = true;
+    ratingBar.hidden = true;
+    if(kbdHint) kbdHint.hidden = true;
+    document.getElementById("completeSummary").textContent =
+      doneCount + " cards reviewed in this batch — session " + progress + " / " + total +
+      ". Reviews are saved on this device and will sync when you are back online.";
+    document.getElementById("completeCounts").textContent =
+      "Again " + counts.again + " · Hard " + counts.hard + " · Good " + counts.good + " · Easy " + counts.easy;
+    completePlate.hidden = false;
+    announce("Batch complete. " + doneCount + " cards reviewed. Session " + progress + " of " + total + ".");
+    document.getElementById("backBtn").focus({preventScroll:true});
+  }
+
+  function resetSession(){
+    index = 0; doneCount = 0;
+    counts = {again:0, hard:0, good:0, easy:0};
+    revealRow.hidden = false;
+    ratingBar.hidden = false;
+    if(kbdHint) kbdHint.hidden = false;
+    renderDeck(true);
+    announce("New review batch. Card 1 of 3. Progress " + progress + " of " + total + ".");
+    var nt = getTop(); if(nt) nt.focus({preventScroll:true});
+  }
+
+  /* ---------------- drag (Pointer Events) ---------------- */
+  function attachDrag(cardEl){
+    var startX=0, startY=0, lastX=0, lastT=0, vel=0, dragging=false, moved=0, pid=null;
+    cardEl.addEventListener("pointerdown", function(e){
+      if(busy || e.target.closest("button") || e.target.closest("a")) return;
+      pid = e.pointerId;
+      try{ cardEl.setPointerCapture(pid); }catch(err){}
+      startX = lastX = e.clientX; startY = e.clientY; lastT = performance.now(); vel = 0; moved = 0;
+      dragging = true;
+      cardEl.classList.add("dragging");
+    });
+    cardEl.addEventListener("pointermove", function(e){
+      if(!dragging || e.pointerId !== pid) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      moved = Math.max(moved, Math.abs(dx), Math.abs(dy));
+      var now = performance.now(), dt = now - lastT;
+      if(dt > 0){ vel = (e.clientX - lastX) / dt; lastT = now; lastX = e.clientX; }
+      if(reduced) return;
+      var rot = Math.max(-6, Math.min(6, dx * 0.04));
+      cardEl.style.transform = "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg)";
+    });
+    function endDrag(e, cancelled){
+      if(!dragging || (e && e.pointerId !== pid)) return;
+      dragging = false;
+      cardEl.classList.remove("dragging");
+      var dx = e ? e.clientX - startX : 0;
+      var dy = e ? e.clientY - startY : 0;
+      cardEl.style.transform = "";
+      if(cancelled){ return; }
+      // tap (not a drag): reveal
+      if(moved < 8){ setRevealed(true); return; }
+      var adx = Math.abs(dx), ady = Math.abs(dy);
+      var dist = Math.max(adx, ady);
+      var fast = Math.abs(vel) > 0.5 && dist > 32;
+      if(dist >= 96 || fast){
+        if(!revealed){
+          // swipe before reveal counts as revealed rating only if long enough; reveal first for clarity
+          // spec: ratings are enabled after reveal — reveal then rate on fast/long swipes past threshold
+          setRevealed(false);
+        }
+        var dir;
+        if(adx >= ady) dir = dx < 0 ? "left" : "right";
+        else dir = dy < 0 ? "up" : "down";
+        var name = dirToRate(dir);
+        if(name) rate(name);
+      }
+    }
+    cardEl.addEventListener("pointerup", function(e){ endDrag(e,false); });
+    cardEl.addEventListener("pointercancel", function(e){ endDrag(e,true); });
+  }
+
+  function attachCardKeys(cardEl){
+    cardEl.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); setRevealed(true); }
+      // Space handled globally below (avoid double-toggle when focused on card)
+    });
+  }
+
+  showBtn.addEventListener("click", function(){ setRevealed(false); });
+  rateBtns.forEach(function(b){
+    b.addEventListener("click", function(){ rate(b.getAttribute("data-rate")); });
+  });
+
+  document.getElementById("backBtn").addEventListener("click", function(){
+    announce("Back to Study. Session progress " + progress + " of " + total + ".");
+  });
+  document.getElementById("againBtn").addEventListener("click", resetSession);
+  document.getElementById("exitBtn").addEventListener("click", function(){
+    announce("Exit session? Progress " + progress + " of " + total + " is saved on this device. Back to Study.");
+    ratingHint.innerHTML = "<strong>Exit session?</strong> Progress " + progress + " / " + total + " is saved on this device — back to Study.";
+  });
+
+  /* ---------------- capture bottom sheet ---------------- */
+  var sheet = document.getElementById("captureSheet");
+  var backdrop = document.getElementById("sheetBackdrop");
+  var centerBtn = document.getElementById("captureCenter");
+  var textarea = document.getElementById("captureText");
+  var sheetOpen = false;
+  function openSheet(){
+    sheetOpen = true;
+    backdrop.hidden = false; sheet.hidden = false;
+    centerBtn.setAttribute("aria-expanded","true");
+    textarea.focus();
+  }
+  function closeSheet(returnFocus){
+    sheetOpen = false;
+    backdrop.hidden = true; sheet.hidden = true;
+    centerBtn.setAttribute("aria-expanded","false");
+    if(returnFocus) centerBtn.focus();
+  }
+  centerBtn.addEventListener("click", function(){
+    if(sheetOpen) closeSheet(false); else openSheet();
+  });
+  backdrop.addEventListener("click", function(){ closeSheet(true); });
+  document.getElementById("closeSheet").addEventListener("click", function(){ closeSheet(true); });
+  document.getElementById("laterBtn").addEventListener("click", function(){ closeSheet(true); });
+  document.getElementById("captureSubmit").addEventListener("click", function(){
+    var text = textarea.value.trim();
+    announce(text ? "Captured to Inbox: " + text : "Captured to Inbox.");
+    textarea.value = "";
+    closeSheet(true);
+  });
+
+  /* ---------------- floating music toggle (visual only) ---------------- */
+  var musicBtn = document.getElementById("musicBtn");
+  var musicToast = document.getElementById("musicToast");
+  var toastTimer = null;
+  function setMusic(on){
+    musicBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    musicBtn.setAttribute("aria-label", on ? "Background music on. Press M to mute." : "Background music off. Press M to toggle.");
+    musicToast.textContent = on ? "Background music on · M to mute" : "Background music off · M to play";
+    musicToast.hidden = false;
+    announce(on ? "Background music on." : "Background music off.");
+    if(musicBtn && !reduced){ musicBtn.classList.remove("pop"); void musicBtn.offsetWidth; musicBtn.classList.add("pop"); }
+    if(toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function(){ musicToast.hidden = true; }, 2600);
+  }
+  function toggleMusic(){
+    setMusic(musicBtn.getAttribute("aria-pressed") !== "true");
+  }
+  musicBtn.addEventListener("click", toggleMusic);
+
+  /* ---------------- global keyboard ---------------- */
+  document.addEventListener("keydown", function(e){
+    var t = e.target;
+    var typing = t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "SELECT" || t.isContentEditable);
+    if(e.key === "Escape" && sheetOpen){ closeSheet(true); return; }
+    if(typing || e.metaKey || e.ctrlKey || e.altKey) return;
+
+    // M = music toggle
+    if((e.key === "m" || e.key === "M") && !e.shiftKey){ toggleMusic(); return; }
+    if(e.key === "m" || e.key === "M"){ toggleMusic(); return; }
+
+    if(sheetOpen) return;
+
+    // Space reveals (not when a button/link has focus — native activation wins there)
+    if(e.code === "Space" && !(t && (t.tagName === "BUTTON" || t.tagName === "A"))){
+      e.preventDefault();
+      setRevealed(false);
+      return;
+    }
+    var arrowMap = {ArrowLeft:"again", ArrowDown:"hard", ArrowRight:"good", ArrowUp:"easy"};
+    if(arrowMap[e.key]){
+      e.preventDefault();
+      rate(arrowMap[e.key]);
+    }
+  });
+
+  renderDeck(false);
+})();
+</script>
+</body>
+</html>

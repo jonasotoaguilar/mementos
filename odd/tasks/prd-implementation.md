@@ -1,0 +1,39 @@
+# Mementos PRD end-to-end implementation
+
+Objective: implement `PRD.md` (v0.2) end to end (P1–P5) as a TypeScript modular monolith, with roadmap/plan, docs, tests, and merged PRs (one open PR at a time).
+Branch: `feat/p1-foundation-mvp` → PR → merge, then P2, P3, P4, P5 branches each as a single PR.
+Runner: `pnpm test` (Vitest), `pnpm typecheck`, `pnpm test:e2e` (Playwright).
+
+## Specs
+
+- **S1 — Finish design and start full implementation autonomously.** User: "tras eso ya estaraimos listos con el diseno. procede a establecer el roadmap/plan e implementalo todo la prd.md de principio a fin. No te detengas ni me pregustes nada, trabaja en auto. A medida que avances realiza pr y merge del trabajo, usa single-pr nomas."
+  Check: roadmap/plan documented; every PRD phase P1–P5 implemented with runnable proof from PRD §11 exit gates; PRs opened and merged sequentially, never stacked (single open PR at a time).
+- **S2 — Architecture docs with the architecture-docs skill.** User: "para docs usa skill de archichetire docs"
+  Check: `docs/` follows the architecture-docs structure (README map, glossary, architecture/, adr/, security/, operations/, api/, features/), front matter present, Mermaid only, `docs-check.mjs` passes.
+- **S3 — Global assets folder.** User: "y los assets usados van en assets global no dentro de design, los finales, ahi ves si copias o mueves"
+  Check: final assets live in repo-root `assets/`; no asset references inside `design/`; artboards reference `../../assets/`.
+- **S4 — Research docs untracked and unreferenced.** User: "research no se menciona esta gitignorada porcia, para que no se mencione en otras docs"
+  Check: `docs/research/` and `art/` are gitignored; no tracked doc mentions `docs/research`.
+- **S5 — Design fixes.** User: "corrige eso de las navbar y revisa si hay otro mal des design" and "igual ese icono o asset esta mal, tapa las cards/texto, sacalo o tiraculo de fondo y revisa que no pase en otras"
+  Check: nav current-item hover keeps the focus circle in place; no decorative asset overlaps card text in any artboard.
+- **S6 — PRD conformance.** PRD requirements NOTE-01..06, EDIT-01..05, templates §6.3, PROJ-01..05, GH-01..05, KNOW-01..02, STUDY-01..07, PLAN-01..04, CAL-01..03, CELL-01..05, PROG-01..09, SEARCH-01..05, API/CLI/MCP §8, UX-NAV-01..05, UX-VIEW-01..06, §10 deployment/security/offline, §11 gates, §12 tests/formal.
+  Check: each requirement family has code + tests or an ADR-documented deferral (P5 candidates allowed by PRD §9.8).
+
+## Tasks
+
+- T1 · S5,S3,S4,S2 · parent · done · design fixes, asset move, research untracked, docs skill loaded
+- T2 · S1,S6 · parent · in_progress · roadmap/plan (`odd/tasks/prd-implementation.md`, `docs/`), workspace bootstrap & foundation
+- T3 · S6 · worker · pending · `packages/markdown` + `packages/templates`
+- T4 · S6 · worker · pending · `packages/study` + `packages/progression`
+- T5 · S6 · parent · pending · `packages/contracts` + `packages/client` + `packages/domain` + `apps/server`
+- T6 · S6 · worker · pending · `apps/cli` + `apps/mcp`
+- T7 · S6 · worker · pending · `packages/ui` + `apps/web` (all views, PWA offline)
+- T8 · S6 · parent · pending · integrations (GitHub, Google Calendar), backup/restore, deploy
+- T9 · S2,S6 · parent · pending · architecture docs (architecture-docs skill), ADRs, formal specs, E2E
+- T10 · S1,S6 · parent · pending · PRs + merges per phase
+
+## Log
+
+- L1 — User (2026-12-31): "tras eso ya estaraimos listos con el diseno. procede a establecer el roadmap/plan e implementalo todo la prd.md de principio a fin. No te detengas ni me pregunto nada, trabaja en auto. A medida que avances realiza pr y merge del trabajo, usa single-pr nomas."
+- L2 — User (2026-12-31): "para docs usa skill de archichetire docs"; "y los assets usados van en assets global no dentro de design, los finales, ahi ves si copias o mueves"; "research no se menciona esta gitignorada porcia, para que no se mencione en otras docs".
+- L3 — Evidence (2026-12-31): T1 done — nav hover clobber fixed in 24–30; `.zap` (28), `.desk-star` (09), `.sp sp-a` (28) decorations removed; `design/mementos-p5/assets` → repo-root `assets/` with refs updated to `../../assets/`; `docs/research/` and `art/` gitignored and references removed.

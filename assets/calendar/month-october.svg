@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="464" height="100" viewBox="0 0 464 100" role="img" aria-label="October ransom month plate">
+
+  <g transform="rotate(-5 38 48)">
+    <rect x="14" y="18" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="10" y="14" width="54" height="62" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="37" y="62" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#0a0a0a">o</text>
+  </g>
+  <g transform="rotate(4 102 56)">
+    <rect x="78" y="26" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="74" y="22" width="54" height="62" fill="#e60012" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="101" y="70" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="46" font-weight="900" font-style="italic" fill="#ffffff">c</text>
+  </g>
+  <g transform="rotate(-3 166 48)">
+    <rect x="142" y="18" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="138" y="14" width="54" height="62" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="165" y="62" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#f5f1e8">t</text>
+  </g>
+  <g transform="rotate(3 230 56)">
+    <rect x="206" y="26" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="202" y="22" width="54" height="62" fill="#ffd23f" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="229" y="70" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#0a0a0a">o</text>
+  </g>
+  <g transform="rotate(-4 294 48)">
+    <rect x="270" y="18" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="266" y="14" width="54" height="62" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="293" y="62" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="46" font-weight="900" font-style="italic" fill="#0a0a0a">b</text>
+  </g>
+  <g transform="rotate(5 358 56)">
+    <rect x="334" y="26" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="330" y="22" width="54" height="62" fill="#e60012" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="357" y="70" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#ffffff">e</text>
+  </g>
+  <g transform="rotate(-2 422 48)">
+    <rect x="398" y="18" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="394" y="14" width="54" height="62" fill="#35ddf0" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="421" y="62" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#0a0a0a">r</text>
+  </g>
+</svg>

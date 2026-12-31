@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="78" viewBox="0 0 286 78" role="img" aria-label="LEVEL UP!">
+
+  <path d="M34 12H280L286 44L280 76H12L6 44Z" fill="#0a0a0a"/>
+  <path d="M30 7H276L282 39L276 71H8L2 39Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M252 7L276 7L282 39L260 43Z" fill="#e60012" opacity=".95"/><path d="M30 66L226 12" stroke="#e60012" stroke-width="3" opacity=".75"/>
+  <g transform="translate(139 39) skewX(-8) translate(-139 -39)">
+    <text x="139" y="53.4" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="40" font-weight="900" fill="#ffd23f" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="miter" paint-order="stroke fill" letter-spacing="0.5">LEVEL UP!</text>
+  </g>
+</svg>

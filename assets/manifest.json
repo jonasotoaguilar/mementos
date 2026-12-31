@@ -1,0 +1,2414 @@
+{
+  "version": 1,
+  "generated": "2026-12-31",
+  "description": "Mementos P5-inspired asset library — icon, numbers, calendar digits, buttons, FABs, sticker text, icons, speech bubbles, decor, patterns, backgrounds.",
+  "palette": {
+    "ink": "#0a0a0a",
+    "paper": "#f5f1e8",
+    "white": "#ffffff",
+    "red": "#e60012",
+    "redDeep": "#b00010",
+    "cyan": "#35ddf0",
+    "gold": "#ffd23f",
+    "metaPaper": "#5a5752",
+    "metaInk": "#b8b4ab"
+  },
+  "fonts": {
+    "display": "Impact,'Arial Narrow Bold','Arial Black',sans-serif",
+    "serif": "Georgia,'Times New Roman',serif",
+    "mono": "'Courier New',monospace",
+    "sans": "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"
+  },
+  "categories": {
+    "icon": [
+      {
+        "file": "assets/icon/mementos-icon-v2.svg",
+        "title": "Primary — M-Burst Mk II (red cut-corner tile, paper M, gold spark)",
+        "format": "svg",
+        "viewBox": "512x512"
+      },
+      {
+        "file": "assets/icon/mementos-icon-v2-ink.svg",
+        "title": "Ink — dark-surface tile with red arcs and red shadow",
+        "format": "svg",
+        "viewBox": "512x512"
+      },
+      {
+        "file": "assets/icon/mementos-icon-v2-paper.svg",
+        "title": "Paper — editorial tile with ink M and red spark",
+        "format": "svg",
+        "viewBox": "512x512"
+      },
+      {
+        "file": "assets/icon/mementos-icon-v2-mono.svg",
+        "title": "Mono ink — one-colour mark for stamps and print",
+        "format": "svg",
+        "viewBox": "512x512"
+      },
+      {
+        "file": "assets/icon/mementos-icon-v2-favicon.svg",
+        "title": "Favicon — simplified geometry for 16–32px",
+        "format": "svg",
+        "viewBox": "64x64"
+      },
+      {
+        "file": "assets/icon/mementos-icon-v2-maskable.svg",
+        "title": "Maskable PWA icon — full-bleed ink with safe-zone mark",
+        "format": "svg",
+        "viewBox": "512x512"
+      }
+    ],
+    "numbers": [
+      {
+        "file": "assets/numbers/ransom-0.svg",
+        "title": "Ransom digit 0",
+        "family": "ransom",
+        "digit": 0,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-1.svg",
+        "title": "Ransom digit 1",
+        "family": "ransom",
+        "digit": 1,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-2.svg",
+        "title": "Ransom digit 2",
+        "family": "ransom",
+        "digit": 2,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-3.svg",
+        "title": "Ransom digit 3",
+        "family": "ransom",
+        "digit": 3,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-4.svg",
+        "title": "Ransom digit 4",
+        "family": "ransom",
+        "digit": 4,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-5.svg",
+        "title": "Ransom digit 5",
+        "family": "ransom",
+        "digit": 5,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-6.svg",
+        "title": "Ransom digit 6",
+        "family": "ransom",
+        "digit": 6,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-7.svg",
+        "title": "Ransom digit 7",
+        "family": "ransom",
+        "digit": 7,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-8.svg",
+        "title": "Ransom digit 8",
+        "family": "ransom",
+        "digit": 8,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ransom-9.svg",
+        "title": "Ransom digit 9",
+        "family": "ransom",
+        "digit": 9,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-0.svg",
+        "title": "Outline digit 0",
+        "family": "ink",
+        "digit": 0,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-1.svg",
+        "title": "Outline digit 1",
+        "family": "ink",
+        "digit": 1,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-2.svg",
+        "title": "Outline digit 2",
+        "family": "ink",
+        "digit": 2,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-3.svg",
+        "title": "Outline digit 3",
+        "family": "ink",
+        "digit": 3,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-4.svg",
+        "title": "Outline digit 4",
+        "family": "ink",
+        "digit": 4,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-5.svg",
+        "title": "Outline digit 5",
+        "family": "ink",
+        "digit": 5,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-6.svg",
+        "title": "Outline digit 6",
+        "family": "ink",
+        "digit": 6,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-7.svg",
+        "title": "Outline digit 7",
+        "family": "ink",
+        "digit": 7,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-8.svg",
+        "title": "Outline digit 8",
+        "family": "ink",
+        "digit": 8,
+        "format": "svg"
+      },
+      {
+        "file": "assets/numbers/ink-9.svg",
+        "title": "Outline digit 9",
+        "family": "ink",
+        "digit": 9,
+        "format": "svg"
+      }
+    ],
+    "calendar": [
+      {
+        "file": "assets/calendar/digit-white-0.svg",
+        "title": "Calendar digit 0 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 0,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-0.svg",
+        "title": "Calendar digit 0 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 0,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-0.svg",
+        "title": "Calendar digit 0 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 0,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-0.svg",
+        "title": "Calendar digit 0 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 0,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-1.svg",
+        "title": "Calendar digit 1 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 1,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-1.svg",
+        "title": "Calendar digit 1 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 1,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-1.svg",
+        "title": "Calendar digit 1 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 1,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-1.svg",
+        "title": "Calendar digit 1 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 1,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-2.svg",
+        "title": "Calendar digit 2 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 2,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-2.svg",
+        "title": "Calendar digit 2 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 2,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-2.svg",
+        "title": "Calendar digit 2 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 2,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-2.svg",
+        "title": "Calendar digit 2 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 2,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-3.svg",
+        "title": "Calendar digit 3 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 3,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-3.svg",
+        "title": "Calendar digit 3 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 3,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-3.svg",
+        "title": "Calendar digit 3 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 3,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-3.svg",
+        "title": "Calendar digit 3 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 3,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-4.svg",
+        "title": "Calendar digit 4 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 4,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-4.svg",
+        "title": "Calendar digit 4 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 4,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-4.svg",
+        "title": "Calendar digit 4 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 4,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-4.svg",
+        "title": "Calendar digit 4 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 4,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-5.svg",
+        "title": "Calendar digit 5 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 5,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-5.svg",
+        "title": "Calendar digit 5 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 5,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-5.svg",
+        "title": "Calendar digit 5 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 5,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-5.svg",
+        "title": "Calendar digit 5 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 5,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-6.svg",
+        "title": "Calendar digit 6 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 6,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-6.svg",
+        "title": "Calendar digit 6 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 6,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-6.svg",
+        "title": "Calendar digit 6 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 6,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-6.svg",
+        "title": "Calendar digit 6 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 6,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-7.svg",
+        "title": "Calendar digit 7 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 7,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-7.svg",
+        "title": "Calendar digit 7 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 7,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-7.svg",
+        "title": "Calendar digit 7 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 7,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-7.svg",
+        "title": "Calendar digit 7 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 7,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-8.svg",
+        "title": "Calendar digit 8 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 8,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-8.svg",
+        "title": "Calendar digit 8 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 8,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-8.svg",
+        "title": "Calendar digit 8 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 8,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-8.svg",
+        "title": "Calendar digit 8 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 8,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-white-9.svg",
+        "title": "Calendar digit 9 (white) · outline",
+        "format": "svg",
+        "color": "white",
+        "digit": 9,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-white-tile-9.svg",
+        "title": "Calendar digit 9 (white) · tile",
+        "format": "svg",
+        "color": "white",
+        "digit": 9,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-white-badge-9.svg",
+        "title": "Calendar digit 9 (white) · badge",
+        "format": "svg",
+        "color": "white",
+        "digit": 9,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-white-slab-9.svg",
+        "title": "Calendar digit 9 (white) · slab",
+        "format": "svg",
+        "color": "white",
+        "digit": 9,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-0.svg",
+        "title": "Calendar digit 0 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 0,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-0.svg",
+        "title": "Calendar digit 0 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 0,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-0.svg",
+        "title": "Calendar digit 0 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 0,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-0.svg",
+        "title": "Calendar digit 0 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 0,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-1.svg",
+        "title": "Calendar digit 1 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 1,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-1.svg",
+        "title": "Calendar digit 1 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 1,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-1.svg",
+        "title": "Calendar digit 1 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 1,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-1.svg",
+        "title": "Calendar digit 1 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 1,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-2.svg",
+        "title": "Calendar digit 2 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 2,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-2.svg",
+        "title": "Calendar digit 2 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 2,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-2.svg",
+        "title": "Calendar digit 2 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 2,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-2.svg",
+        "title": "Calendar digit 2 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 2,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-3.svg",
+        "title": "Calendar digit 3 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 3,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-3.svg",
+        "title": "Calendar digit 3 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 3,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-3.svg",
+        "title": "Calendar digit 3 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 3,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-3.svg",
+        "title": "Calendar digit 3 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 3,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-4.svg",
+        "title": "Calendar digit 4 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 4,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-4.svg",
+        "title": "Calendar digit 4 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 4,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-4.svg",
+        "title": "Calendar digit 4 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 4,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-4.svg",
+        "title": "Calendar digit 4 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 4,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-5.svg",
+        "title": "Calendar digit 5 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 5,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-5.svg",
+        "title": "Calendar digit 5 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 5,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-5.svg",
+        "title": "Calendar digit 5 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 5,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-5.svg",
+        "title": "Calendar digit 5 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 5,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-6.svg",
+        "title": "Calendar digit 6 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 6,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-6.svg",
+        "title": "Calendar digit 6 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 6,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-6.svg",
+        "title": "Calendar digit 6 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 6,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-6.svg",
+        "title": "Calendar digit 6 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 6,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-7.svg",
+        "title": "Calendar digit 7 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 7,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-7.svg",
+        "title": "Calendar digit 7 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 7,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-7.svg",
+        "title": "Calendar digit 7 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 7,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-7.svg",
+        "title": "Calendar digit 7 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 7,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-8.svg",
+        "title": "Calendar digit 8 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 8,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-8.svg",
+        "title": "Calendar digit 8 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 8,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-8.svg",
+        "title": "Calendar digit 8 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 8,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-8.svg",
+        "title": "Calendar digit 8 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 8,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-9.svg",
+        "title": "Calendar digit 9 (cyan) · outline",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 9,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-tile-9.svg",
+        "title": "Calendar digit 9 (cyan) · tile",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 9,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-badge-9.svg",
+        "title": "Calendar digit 9 (cyan) · badge",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 9,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-cyan-slab-9.svg",
+        "title": "Calendar digit 9 (cyan) · slab",
+        "format": "svg",
+        "color": "cyan",
+        "digit": 9,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-0.svg",
+        "title": "Calendar digit 0 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 0,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-0.svg",
+        "title": "Calendar digit 0 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 0,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-0.svg",
+        "title": "Calendar digit 0 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 0,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-0.svg",
+        "title": "Calendar digit 0 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 0,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-1.svg",
+        "title": "Calendar digit 1 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 1,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-1.svg",
+        "title": "Calendar digit 1 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 1,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-1.svg",
+        "title": "Calendar digit 1 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 1,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-1.svg",
+        "title": "Calendar digit 1 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 1,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-2.svg",
+        "title": "Calendar digit 2 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 2,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-2.svg",
+        "title": "Calendar digit 2 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 2,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-2.svg",
+        "title": "Calendar digit 2 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 2,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-2.svg",
+        "title": "Calendar digit 2 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 2,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-3.svg",
+        "title": "Calendar digit 3 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 3,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-3.svg",
+        "title": "Calendar digit 3 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 3,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-3.svg",
+        "title": "Calendar digit 3 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 3,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-3.svg",
+        "title": "Calendar digit 3 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 3,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-4.svg",
+        "title": "Calendar digit 4 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 4,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-4.svg",
+        "title": "Calendar digit 4 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 4,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-4.svg",
+        "title": "Calendar digit 4 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 4,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-4.svg",
+        "title": "Calendar digit 4 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 4,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-5.svg",
+        "title": "Calendar digit 5 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 5,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-5.svg",
+        "title": "Calendar digit 5 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 5,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-5.svg",
+        "title": "Calendar digit 5 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 5,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-5.svg",
+        "title": "Calendar digit 5 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 5,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-6.svg",
+        "title": "Calendar digit 6 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 6,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-6.svg",
+        "title": "Calendar digit 6 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 6,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-6.svg",
+        "title": "Calendar digit 6 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 6,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-6.svg",
+        "title": "Calendar digit 6 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 6,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-7.svg",
+        "title": "Calendar digit 7 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 7,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-7.svg",
+        "title": "Calendar digit 7 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 7,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-7.svg",
+        "title": "Calendar digit 7 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 7,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-7.svg",
+        "title": "Calendar digit 7 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 7,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-8.svg",
+        "title": "Calendar digit 8 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 8,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-8.svg",
+        "title": "Calendar digit 8 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 8,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-8.svg",
+        "title": "Calendar digit 8 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 8,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-8.svg",
+        "title": "Calendar digit 8 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 8,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/digit-red-9.svg",
+        "title": "Calendar digit 9 (red) · outline",
+        "format": "svg",
+        "color": "red",
+        "digit": 9,
+        "style": "outline"
+      },
+      {
+        "file": "assets/calendar/digit-red-tile-9.svg",
+        "title": "Calendar digit 9 (red) · tile",
+        "format": "svg",
+        "color": "red",
+        "digit": 9,
+        "style": "tile"
+      },
+      {
+        "file": "assets/calendar/digit-red-badge-9.svg",
+        "title": "Calendar digit 9 (red) · badge",
+        "format": "svg",
+        "color": "red",
+        "digit": 9,
+        "style": "badge"
+      },
+      {
+        "file": "assets/calendar/digit-red-slab-9.svg",
+        "title": "Calendar digit 9 (red) · slab",
+        "format": "svg",
+        "color": "red",
+        "digit": 9,
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/weekday-mon.svg",
+        "title": "Calendar weekday MONDAY · serif",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "serif"
+      },
+      {
+        "file": "assets/calendar/weekday-mon-display.svg",
+        "title": "Calendar weekday MONDAY · display",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "display"
+      },
+      {
+        "file": "assets/calendar/weekday-mon-sans.svg",
+        "title": "Calendar weekday MONDAY · sans",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "sans"
+      },
+      {
+        "file": "assets/calendar/weekday-mon-slab.svg",
+        "title": "Calendar weekday MONDAY · slab",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/weekday-tue.svg",
+        "title": "Calendar weekday TUESDAY · serif",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "serif"
+      },
+      {
+        "file": "assets/calendar/weekday-tue-display.svg",
+        "title": "Calendar weekday TUESDAY · display",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "display"
+      },
+      {
+        "file": "assets/calendar/weekday-tue-sans.svg",
+        "title": "Calendar weekday TUESDAY · sans",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "sans"
+      },
+      {
+        "file": "assets/calendar/weekday-tue-slab.svg",
+        "title": "Calendar weekday TUESDAY · slab",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/weekday-wed.svg",
+        "title": "Calendar weekday WEDNESDAY · serif",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "serif"
+      },
+      {
+        "file": "assets/calendar/weekday-wed-display.svg",
+        "title": "Calendar weekday WEDNESDAY · display",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "display"
+      },
+      {
+        "file": "assets/calendar/weekday-wed-sans.svg",
+        "title": "Calendar weekday WEDNESDAY · sans",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "sans"
+      },
+      {
+        "file": "assets/calendar/weekday-wed-slab.svg",
+        "title": "Calendar weekday WEDNESDAY · slab",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/weekday-thu.svg",
+        "title": "Calendar weekday THURSDAY · serif",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "serif"
+      },
+      {
+        "file": "assets/calendar/weekday-thu-display.svg",
+        "title": "Calendar weekday THURSDAY · display",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "display"
+      },
+      {
+        "file": "assets/calendar/weekday-thu-sans.svg",
+        "title": "Calendar weekday THURSDAY · sans",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "sans"
+      },
+      {
+        "file": "assets/calendar/weekday-thu-slab.svg",
+        "title": "Calendar weekday THURSDAY · slab",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/weekday-fri.svg",
+        "title": "Calendar weekday FRIDAY · serif",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "serif"
+      },
+      {
+        "file": "assets/calendar/weekday-fri-display.svg",
+        "title": "Calendar weekday FRIDAY · display",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "display"
+      },
+      {
+        "file": "assets/calendar/weekday-fri-sans.svg",
+        "title": "Calendar weekday FRIDAY · sans",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "sans"
+      },
+      {
+        "file": "assets/calendar/weekday-fri-slab.svg",
+        "title": "Calendar weekday FRIDAY · slab",
+        "format": "svg",
+        "color": "#ffffff",
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/weekday-sat.svg",
+        "title": "Calendar weekday SATURDAY · serif",
+        "format": "svg",
+        "color": "#35ddf0",
+        "style": "serif"
+      },
+      {
+        "file": "assets/calendar/weekday-sat-display.svg",
+        "title": "Calendar weekday SATURDAY · display",
+        "format": "svg",
+        "color": "#35ddf0",
+        "style": "display"
+      },
+      {
+        "file": "assets/calendar/weekday-sat-sans.svg",
+        "title": "Calendar weekday SATURDAY · sans",
+        "format": "svg",
+        "color": "#35ddf0",
+        "style": "sans"
+      },
+      {
+        "file": "assets/calendar/weekday-sat-slab.svg",
+        "title": "Calendar weekday SATURDAY · slab",
+        "format": "svg",
+        "color": "#35ddf0",
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/weekday-sun.svg",
+        "title": "Calendar weekday SUNDAY · serif",
+        "format": "svg",
+        "color": "#e60012",
+        "style": "serif"
+      },
+      {
+        "file": "assets/calendar/weekday-sun-display.svg",
+        "title": "Calendar weekday SUNDAY · display",
+        "format": "svg",
+        "color": "#e60012",
+        "style": "display"
+      },
+      {
+        "file": "assets/calendar/weekday-sun-sans.svg",
+        "title": "Calendar weekday SUNDAY · sans",
+        "format": "svg",
+        "color": "#e60012",
+        "style": "sans"
+      },
+      {
+        "file": "assets/calendar/weekday-sun-slab.svg",
+        "title": "Calendar weekday SUNDAY · slab",
+        "format": "svg",
+        "color": "#e60012",
+        "style": "slab"
+      },
+      {
+        "file": "assets/calendar/month-january.svg",
+        "title": "Month plate — January (ransom tiles)",
+        "format": "svg",
+        "month": "january"
+      },
+      {
+        "file": "assets/calendar/month-february.svg",
+        "title": "Month plate — February (ransom tiles)",
+        "format": "svg",
+        "month": "february"
+      },
+      {
+        "file": "assets/calendar/month-march.svg",
+        "title": "Month plate — March (ransom tiles)",
+        "format": "svg",
+        "month": "march"
+      },
+      {
+        "file": "assets/calendar/month-april.svg",
+        "title": "Month plate — April (ransom tiles)",
+        "format": "svg",
+        "month": "april"
+      },
+      {
+        "file": "assets/calendar/month-may.svg",
+        "title": "Month plate — May (ransom tiles)",
+        "format": "svg",
+        "month": "may"
+      },
+      {
+        "file": "assets/calendar/month-june.svg",
+        "title": "Month plate — June (ransom tiles)",
+        "format": "svg",
+        "month": "june"
+      },
+      {
+        "file": "assets/calendar/month-july.svg",
+        "title": "Month plate — July (ransom tiles)",
+        "format": "svg",
+        "month": "july"
+      },
+      {
+        "file": "assets/calendar/month-august.svg",
+        "title": "Month plate — August (ransom tiles)",
+        "format": "svg",
+        "month": "august"
+      },
+      {
+        "file": "assets/calendar/month-september.svg",
+        "title": "Month plate — September (ransom tiles)",
+        "format": "svg",
+        "month": "september"
+      },
+      {
+        "file": "assets/calendar/month-october.svg",
+        "title": "Month plate — October (ransom tiles)",
+        "format": "svg",
+        "month": "october"
+      },
+      {
+        "file": "assets/calendar/month-november.svg",
+        "title": "Month plate — November (ransom tiles)",
+        "format": "svg",
+        "month": "november"
+      },
+      {
+        "file": "assets/calendar/month-december.svg",
+        "title": "Month plate — December (ransom tiles)",
+        "format": "svg",
+        "month": "december"
+      },
+      {
+        "file": "assets/calendar/month-frame.svg",
+        "title": "Month plate blank frame (overlay text)",
+        "format": "svg",
+        "nineSlice": {
+          "left": 28,
+          "right": 28,
+          "top": 24,
+          "bottom": 24
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "file": "assets/buttons/btn-primary.svg",
+        "title": "Primary skew plate — red, white text",
+        "format": "svg",
+        "viewBox": "240x64"
+      },
+      {
+        "file": "assets/buttons/btn-secondary.svg",
+        "title": "Secondary skew plate — paper, ink text",
+        "format": "svg",
+        "viewBox": "240x64"
+      },
+      {
+        "file": "assets/buttons/btn-ink.svg",
+        "title": "Ink skew plate — paper text",
+        "format": "svg",
+        "viewBox": "240x64"
+      },
+      {
+        "file": "assets/buttons/btn-gold.svg",
+        "title": "Gold tag plate — ink text",
+        "format": "svg",
+        "viewBox": "200x52"
+      },
+      {
+        "file": "assets/buttons/btn-paper-cut.svg",
+        "title": "Paper cut-corner plate — ink text",
+        "format": "svg",
+        "viewBox": "236x64"
+      },
+      {
+        "file": "assets/buttons/btn-red-cut.svg",
+        "title": "Red cut-corner plate — white text",
+        "format": "svg",
+        "viewBox": "236x64"
+      },
+      {
+        "file": "assets/buttons/btn-ghost-underline.svg",
+        "title": "Ghost slash underline — red skewed bar",
+        "format": "svg",
+        "viewBox": "220x36"
+      },
+      {
+        "file": "assets/buttons/btn-arrow-next.svg",
+        "title": "Next arrow plate — ink with red arrow + label space",
+        "format": "svg",
+        "viewBox": "236x64"
+      },
+      {
+        "file": "assets/buttons/btn-icon-square.svg",
+        "title": "Icon button frame — cut-corner paper",
+        "format": "svg",
+        "viewBox": "56x56"
+      },
+      {
+        "file": "assets/buttons/fab-new-note.svg",
+        "title": "New note FAB — clean cut-corner red plate, paper rim, white plus",
+        "format": "svg",
+        "viewBox": "72x72"
+      },
+      {
+        "file": "assets/buttons/fab-new-note-open.svg",
+        "title": "New note FAB — open state, ink plate with paper rim, white X",
+        "format": "svg",
+        "viewBox": "72x72"
+      },
+      {
+        "file": "assets/buttons/fab-capture.svg",
+        "title": "Capture FAB — jagged red plate, white plus, gold spark",
+        "format": "svg",
+        "viewBox": "88x88"
+      },
+      {
+        "file": "assets/buttons/fab-music.svg",
+        "title": "Music FAB — ink plate with red shadow and note",
+        "format": "svg",
+        "viewBox": "72x72"
+      },
+      {
+        "file": "assets/buttons/fab-study.svg",
+        "title": "Study FAB — gold plate with ink bolt",
+        "format": "svg",
+        "viewBox": "72x72"
+      },
+      {
+        "file": "assets/buttons/fab-round.svg",
+        "title": "Round FAB frame — red circle, ink border, hard shadow",
+        "format": "svg",
+        "viewBox": "72x72"
+      },
+      {
+        "file": "assets/buttons/nav-label-plate.svg",
+        "title": "Active nav label plate — red skew tag",
+        "format": "svg",
+        "viewBox": "140x34"
+      }
+    ],
+    "text": [
+      {
+        "file": "assets/text/sticker-today.svg",
+        "title": "Sticker text — TODAY",
+        "text": "TODAY",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-inbox.svg",
+        "title": "Sticker text — INBOX",
+        "text": "INBOX",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-notes.svg",
+        "title": "Sticker text — NOTES",
+        "text": "NOTES",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-projects.svg",
+        "title": "Sticker text — PROJECTS",
+        "text": "PROJECTS",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-study.svg",
+        "title": "Sticker text — STUDY",
+        "text": "STUDY",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-calendar.svg",
+        "title": "Sticker text — CALENDAR",
+        "text": "CALENDAR",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-profile.svg",
+        "title": "Sticker text — PROFILE",
+        "text": "PROFILE",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-workspace.svg",
+        "title": "Sticker text — WORKSPACE",
+        "text": "WORKSPACE",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-capture.svg",
+        "title": "Sticker text — CAPTURE",
+        "text": "CAPTURE",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-level-up.svg",
+        "title": "Sticker text — LEVEL UP!",
+        "text": "LEVEL UP!",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-saved.svg",
+        "title": "Sticker text — SAVED!",
+        "text": "SAVED!",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-new.svg",
+        "title": "Sticker text — NEW!",
+        "text": "NEW!",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-xp.svg",
+        "title": "Sticker text — XP +12",
+        "text": "XP +12",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/rating-again.svg",
+        "title": "Sticker text — AGAIN",
+        "text": "AGAIN",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/rating-hard.svg",
+        "title": "Sticker text — HARD",
+        "text": "HARD",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/rating-good.svg",
+        "title": "Sticker text — GOOD",
+        "text": "GOOD",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/rating-easy.svg",
+        "title": "Sticker text — EASY",
+        "text": "EASY",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/tag-scrum.svg",
+        "title": "Sticker text — SCRUM",
+        "text": "SCRUM",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/tag-fsrs.svg",
+        "title": "Sticker text — FSRS",
+        "text": "FSRS",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/tag-agent.svg",
+        "title": "Sticker text — AGENT",
+        "text": "AGENT",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/tag-draft.svg",
+        "title": "Sticker text — DRAFT",
+        "text": "DRAFT",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/sticker-take-your-time.svg",
+        "title": "Sticker text — TAKE YOUR TIME stacked prompt",
+        "text": "TAKE YOUR TIME",
+        "format": "svg"
+      },
+      {
+        "file": "assets/text/wordmark-mementos-ransom.svg",
+        "title": "Ransom wordmark — MEMENTOS tiles",
+        "format": "svg"
+      }
+    ],
+    "icons": [
+      {
+        "file": "assets/icons/today.svg",
+        "title": "Icon — today",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/inbox.svg",
+        "title": "Icon — inbox",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/notes.svg",
+        "title": "Icon — notes",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/projects.svg",
+        "title": "Icon — projects",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/study.svg",
+        "title": "Icon — study",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/calendar.svg",
+        "title": "Icon — calendar",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/profile.svg",
+        "title": "Icon — profile",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/workspace.svg",
+        "title": "Icon — workspace",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/capture.svg",
+        "title": "Icon — capture",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/search.svg",
+        "title": "Icon — search",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/filter.svg",
+        "title": "Icon — filter",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/tag.svg",
+        "title": "Icon — tag",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/star.svg",
+        "title": "Icon — star",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/spark.svg",
+        "title": "Icon — spark",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/bolt.svg",
+        "title": "Icon — bolt",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/check.svg",
+        "title": "Icon — check",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/plus.svg",
+        "title": "Icon — plus",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/close.svg",
+        "title": "Icon — close",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/bell.svg",
+        "title": "Icon — bell",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/clock.svg",
+        "title": "Icon — clock",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/bookmark.svg",
+        "title": "Icon — bookmark",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/trash.svg",
+        "title": "Icon — trash",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/edit.svg",
+        "title": "Icon — edit",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/settings.svg",
+        "title": "Icon — settings",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/music.svg",
+        "title": "Icon — music",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/menu.svg",
+        "title": "Icon — menu",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/grid.svg",
+        "title": "Icon — grid",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/list.svg",
+        "title": "Icon — list",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/link.svg",
+        "title": "Icon — link",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/arrow-right.svg",
+        "title": "Icon — arrow-right",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/arrow-left.svg",
+        "title": "Icon — arrow-left",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/chevron-down.svg",
+        "title": "Icon — chevron-down",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/more.svg",
+        "title": "Icon — more",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/pin.svg",
+        "title": "Icon — pin",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/flag.svg",
+        "title": "Icon — flag",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/archive.svg",
+        "title": "Icon — archive",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/external.svg",
+        "title": "Icon — external",
+        "format": "svg",
+        "size": "24x24"
+      },
+      {
+        "file": "assets/icons/sprite.svg",
+        "title": "Mementos icon sprite — 36 angular icons",
+        "format": "svg",
+        "symbols": 37
+      }
+    ],
+    "decor": [
+      {
+        "file": "assets/decor/bubble-bang.svg",
+        "title": "Speech-bubble icon — bang",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-question.svg",
+        "title": "Speech-bubble icon — question",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-note.svg",
+        "title": "Speech-bubble icon — note",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-heart.svg",
+        "title": "Speech-bubble icon — heart",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-star.svg",
+        "title": "Speech-bubble icon — star",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-drop.svg",
+        "title": "Speech-bubble icon — drop",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-dots.svg",
+        "title": "Speech-bubble icon — dots",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-zzz.svg",
+        "title": "Speech-bubble icon — zzz",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-sparkle.svg",
+        "title": "Speech-bubble icon — sparkle",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-check.svg",
+        "title": "Speech-bubble icon — check",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-lock.svg",
+        "title": "Speech-bubble icon — lock",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-frame-blank.svg",
+        "title": "Blank speech-bubble frame ink",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-frame-blank-red.svg",
+        "title": "Blank speech-bubble frame-red",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-frame-blank-paper.svg",
+        "title": "Blank speech-bubble frame-paper",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/bubble-frame-blank-gold.svg",
+        "title": "Blank speech-bubble frame-gold",
+        "format": "svg",
+        "motif": "bubble"
+      },
+      {
+        "file": "assets/decor/zap-bolt.svg",
+        "title": "Lightning zap — zap-bolt.svg",
+        "format": "svg",
+        "motif": "zap"
+      },
+      {
+        "file": "assets/decor/zap-burst.svg",
+        "title": "Lightning zap — zap-burst.svg",
+        "format": "svg",
+        "motif": "zap"
+      },
+      {
+        "file": "assets/decor/zap-shard.svg",
+        "title": "Lightning zap — zap-shard.svg",
+        "format": "svg",
+        "motif": "zap"
+      },
+      {
+        "file": "assets/decor/zap-small.svg",
+        "title": "Lightning zap — zap-small.svg",
+        "format": "svg",
+        "motif": "zap"
+      },
+      {
+        "file": "assets/decor/spark-gold.svg",
+        "title": "4-point spark — spark-gold",
+        "format": "svg",
+        "motif": "spark"
+      },
+      {
+        "file": "assets/decor/spark-red.svg",
+        "title": "4-point spark — spark-red",
+        "format": "svg",
+        "motif": "spark"
+      },
+      {
+        "file": "assets/decor/spark-paper.svg",
+        "title": "4-point spark — spark-paper",
+        "format": "svg",
+        "motif": "spark"
+      },
+      {
+        "file": "assets/decor/spark-ink.svg",
+        "title": "4-point spark — spark-ink",
+        "format": "svg",
+        "motif": "spark"
+      },
+      {
+        "file": "assets/decor/burst-red.svg",
+        "title": "Starburst badge — red with ink core",
+        "format": "svg",
+        "motif": "burst"
+      },
+      {
+        "file": "assets/decor/spark-gold-ink-outline.svg",
+        "title": "Gold 4-point spark (ink outline)",
+        "format": "svg",
+        "motif": "spark"
+      },
+      {
+        "file": "assets/decor/torn-strip-paper.svg",
+        "title": "Torn paper strip — torn-strip-paper",
+        "format": "svg",
+        "motif": "torn"
+      },
+      {
+        "file": "assets/decor/torn-strip-ink.svg",
+        "title": "Torn paper strip — torn-strip-ink",
+        "format": "svg",
+        "motif": "torn"
+      },
+      {
+        "file": "assets/decor/torn-strip-red.svg",
+        "title": "Torn paper strip — torn-strip-red",
+        "format": "svg",
+        "motif": "torn"
+      },
+      {
+        "file": "assets/decor/torn-slit-frame.svg",
+        "title": "Torn paper slit frame (overlay)",
+        "format": "svg",
+        "motif": "torn"
+      },
+      {
+        "file": "assets/decor/panel-cut-ink.svg",
+        "title": "Cut-corner ink panel with red border and star side",
+        "format": "svg",
+        "nineSlice": {
+          "left": 24,
+          "right": 24,
+          "top": 44,
+          "bottom": 40
+        }
+      },
+      {
+        "file": "assets/decor/panel-cut-red.svg",
+        "title": "Cut-corner red panel with ink border",
+        "format": "svg",
+        "nineSlice": {
+          "left": 24,
+          "right": 24,
+          "top": 44,
+          "bottom": 40
+        }
+      },
+      {
+        "file": "assets/decor/panel-cut-paper.svg",
+        "title": "Cut-corner paper panel with red shadow",
+        "format": "svg",
+        "nineSlice": {
+          "left": 24,
+          "right": 24,
+          "top": 44,
+          "bottom": 40
+        }
+      },
+      {
+        "file": "assets/decor/panel-cut-ink-plain.svg",
+        "title": "Cut-corner ink panel plain",
+        "format": "svg",
+        "nineSlice": {
+          "left": 24,
+          "right": 24,
+          "top": 44,
+          "bottom": 40
+        }
+      },
+      {
+        "file": "assets/decor/ticket-stub.svg",
+        "title": "Ticket stub frame",
+        "format": "svg",
+        "nineSlice": {
+          "left": 92,
+          "right": 20,
+          "top": 22,
+          "bottom": 22
+        }
+      },
+      {
+        "file": "assets/decor/stamp-frame.svg",
+        "title": "Date stamp frame (red day band, ink weekday band)",
+        "format": "svg"
+      },
+      {
+        "file": "assets/decor/ribbon-status.svg",
+        "title": "Status ribbon banner",
+        "format": "svg",
+        "nineSlice": {
+          "left": 36,
+          "right": 36,
+          "top": 16,
+          "bottom": 16
+        }
+      },
+      {
+        "file": "assets/decor/arrow-skew.svg",
+        "title": "Skewed red arrow",
+        "format": "svg"
+      },
+      {
+        "file": "assets/decor/cross-mark.svg",
+        "title": "Red cross mark",
+        "format": "svg"
+      },
+      {
+        "file": "assets/decor/slash-bar.svg",
+        "title": "Red slash bar divider",
+        "format": "svg"
+      },
+      {
+        "file": "assets/decor/key-chip.svg",
+        "title": "Key chip frame (keyboard hint)",
+        "format": "svg"
+      },
+      {
+        "file": "assets/decor/divider-slash.svg",
+        "title": "Slash divider line",
+        "format": "svg"
+      }
+    ],
+    "patterns": [
+      {
+        "file": "assets/patterns/pattern-halftone-ink.svg",
+        "title": "Halftone tile — pattern-halftone-ink",
+        "format": "svg",
+        "tile": true
+      },
+      {
+        "file": "assets/patterns/pattern-halftone-red.svg",
+        "title": "Halftone tile — pattern-halftone-red",
+        "format": "svg",
+        "tile": true
+      },
+      {
+        "file": "assets/patterns/pattern-halftone-paper.svg",
+        "title": "Halftone tile — pattern-halftone-paper",
+        "format": "svg",
+        "tile": true
+      },
+      {
+        "file": "assets/patterns/pattern-star-maze.svg",
+        "title": "Star-maze pattern tile (red on ink)",
+        "format": "svg",
+        "tile": true
+      },
+      {
+        "file": "assets/patterns/pattern-chevron.svg",
+        "title": "Chevron stripe tile",
+        "format": "svg",
+        "tile": true
+      },
+      {
+        "file": "assets/patterns/pattern-hazard.svg",
+        "title": "Hazard stripes tile (red/ink)",
+        "format": "svg",
+        "tile": true
+      },
+      {
+        "file": "assets/patterns/pattern-rings.svg",
+        "title": "Concentric ring arcs corner tile",
+        "format": "svg",
+        "tile": true
+      },
+      {
+        "file": "assets/patterns/pattern-notebook.svg",
+        "title": "Notebook ruled-paper tile",
+        "format": "svg",
+        "tile": true
+      },
+      {
+        "file": "assets/patterns/pattern-blueprint.svg",
+        "title": "Blueprint grid tile",
+        "format": "svg",
+        "tile": true
+      }
+    ],
+    "backgrounds": [
+      {
+        "page": "today",
+        "title": "Today",
+        "portrait": "assets/backgrounds/bg-today-subway.png",
+        "wide": "assets/backgrounds/bg-today-subway-wide.png",
+        "motif": "Empty subway platform, one-point perspective, red safety line, ceiling lights, halftone shadows.",
+        "calmZones": "Calm dark upper third on mobile; left half on desktop. Scrim: linear ink 45%→92% on mobile, left-to-right ink 88%→30% on desktop."
+      },
+      {
+        "page": "inbox",
+        "title": "Inbox",
+        "portrait": "assets/backgrounds/bg-inbox-letters.png",
+        "wide": "assets/backgrounds/bg-inbox-letters-wide.png",
+        "motif": "Torn paper strips, cream envelopes, crimson seal burst, halftone shading.",
+        "calmZones": "Envelopes occupy the top (mobile) / right edge (desktop). Content sits over the calm ink area with a soft bottom scrim."
+      },
+      {
+        "page": "notes",
+        "title": "Notes",
+        "portrait": "assets/backgrounds/bg-notes-notebook.png",
+        "wide": "assets/backgrounds/bg-notes-notebook-wide.png",
+        "motif": "Dark desk, open cream notebook with ruled pages, red pencil, gold clip glint.",
+        "calmZones": "Notebook sits lower centre (mobile) / right (desktop); editor panels overlay the calm ink zone (left/upper)."
+      },
+      {
+        "page": "projects",
+        "title": "Projects",
+        "portrait": "assets/backgrounds/bg-projects-blueprint.png",
+        "wide": "assets/backgrounds/bg-projects-blueprint-wide.png",
+        "motif": "Hazard stripes, blueprint grid, steel beams and scaffolding, star-maze tile corner.",
+        "calmZones": "Motif on right (desktop) / top (mobile); keep kanban columns on ink with 70–80% scrim."
+      },
+      {
+        "page": "study",
+        "title": "Study",
+        "portrait": "assets/backgrounds/bg-study-classroom.png",
+        "wide": "assets/backgrounds/bg-study-classroom-wide.png",
+        "motif": "Night classroom, desk silhouettes, crimson windows, ceiling light strips, halftone.",
+        "calmZones": "Windows on right (desktop) / bottom (mobile); flashcard deck sits on centre ink with focus scrim."
+      },
+      {
+        "page": "calendar",
+        "title": "Calendar",
+        "portrait": "assets/backgrounds/bg-calendar-skyline.png",
+        "wide": "assets/backgrounds/bg-calendar-skyline-wide.png",
+        "motif": "Night city skyline with red window dots and crimson sky, halftone texture.",
+        "calmZones": "Skyline lower third (landscape) / lower two-thirds (portrait); date numerals overlay skyline directly, month banner on calm sky."
+      },
+      {
+        "page": "profile",
+        "title": "Profile",
+        "portrait": "assets/backgrounds/bg-profile-burst.png",
+        "wide": "assets/backgrounds/bg-profile-burst-wide.png",
+        "motif": "Crimson starburst, concentric ring arcs, cream torn ribbon, gold sparkle.",
+        "calmZones": "Burst right (desktop) / centre-top (mobile); white data plates carry profile stats over the calm ink."
+      },
+      {
+        "page": "workspace",
+        "title": "Workspace",
+        "portrait": "assets/backgrounds/bg-workspace-train.png",
+        "wide": "assets/backgrounds/bg-workspace-train-wide.png",
+        "motif": "Empty subway train interior, benches, handrails, red stripe, ad-card frames.",
+        "calmZones": "Vanishing point right (desktop) / centre (mobile); panels overlay dark ceiling and left wall."
+      },
+      {
+        "page": "capture",
+        "title": "Capture / hub",
+        "portrait": "assets/backgrounds/bg-capture-zap.png",
+        "wide": "assets/backgrounds/bg-capture-zap-wide.png",
+        "motif": "Red lightning shards over ink halftone, torn white paper edges, gold sparkle.",
+        "calmZones": "Explosion right (desktop) / centre (mobile); capture sheet cards overlay calm ink with strong scrim."
+      },
+      {
+        "page": "title",
+        "title": "Title / onboarding",
+        "portrait": "assets/backgrounds/bg-title-slabs.png",
+        "wide": "assets/backgrounds/bg-title-slabs-wide.png",
+        "motif": "Diagonal red/ink/cream cut-paper slabs, halftone ground, gold sparkle.",
+        "calmZones": "Slabs right/edges; headline lockup and CTA sit on the calm dark left field."
+      }
+    ]
+  },
+  "pages": {
+    "today": {
+      "title": "Today",
+      "background": {
+        "mobile": "assets/backgrounds/bg-today-subway.png",
+        "web": "assets/backgrounds/bg-today-subway-wide.png"
+      },
+      "motif": "Empty subway platform, one-point perspective, red safety line, ceiling lights, halftone shadows.",
+      "scrim": "Calm dark upper third on mobile; left half on desktop. Scrim: linear ink 45%→92% on mobile, left-to-right ink 88%→30% on desktop."
+    },
+    "inbox": {
+      "title": "Inbox",
+      "background": {
+        "mobile": "assets/backgrounds/bg-inbox-letters.png",
+        "web": "assets/backgrounds/bg-inbox-letters-wide.png"
+      },
+      "motif": "Torn paper strips, cream envelopes, crimson seal burst, halftone shading.",
+      "scrim": "Envelopes occupy the top (mobile) / right edge (desktop). Content sits over the calm ink area with a soft bottom scrim."
+    },
+    "notes": {
+      "title": "Notes",
+      "background": {
+        "mobile": "assets/backgrounds/bg-notes-notebook.png",
+        "web": "assets/backgrounds/bg-notes-notebook-wide.png"
+      },
+      "motif": "Dark desk, open cream notebook with ruled pages, red pencil, gold clip glint.",
+      "scrim": "Notebook sits lower centre (mobile) / right (desktop); editor panels overlay the calm ink zone (left/upper)."
+    },
+    "projects": {
+      "title": "Projects",
+      "background": {
+        "mobile": "assets/backgrounds/bg-projects-blueprint.png",
+        "web": "assets/backgrounds/bg-projects-blueprint-wide.png"
+      },
+      "motif": "Hazard stripes, blueprint grid, steel beams and scaffolding, star-maze tile corner.",
+      "scrim": "Motif on right (desktop) / top (mobile); keep kanban columns on ink with 70–80% scrim."
+    },
+    "study": {
+      "title": "Study",
+      "background": {
+        "mobile": "assets/backgrounds/bg-study-classroom.png",
+        "web": "assets/backgrounds/bg-study-classroom-wide.png"
+      },
+      "motif": "Night classroom, desk silhouettes, crimson windows, ceiling light strips, halftone.",
+      "scrim": "Windows on right (desktop) / bottom (mobile); flashcard deck sits on centre ink with focus scrim."
+    },
+    "calendar": {
+      "title": "Calendar",
+      "background": {
+        "mobile": "assets/backgrounds/bg-calendar-skyline.png",
+        "web": "assets/backgrounds/bg-calendar-skyline-wide.png"
+      },
+      "motif": "Night city skyline with red window dots and crimson sky, halftone texture.",
+      "scrim": "Skyline lower third (landscape) / lower two-thirds (portrait); date numerals overlay skyline directly, month banner on calm sky."
+    },
+    "profile": {
+      "title": "Profile",
+      "background": {
+        "mobile": "assets/backgrounds/bg-profile-burst.png",
+        "web": "assets/backgrounds/bg-profile-burst-wide.png"
+      },
+      "motif": "Crimson starburst, concentric ring arcs, cream torn ribbon, gold sparkle.",
+      "scrim": "Burst right (desktop) / centre-top (mobile); white data plates carry profile stats over the calm ink."
+    },
+    "workspace": {
+      "title": "Workspace",
+      "background": {
+        "mobile": "assets/backgrounds/bg-workspace-train.png",
+        "web": "assets/backgrounds/bg-workspace-train-wide.png"
+      },
+      "motif": "Empty subway train interior, benches, handrails, red stripe, ad-card frames.",
+      "scrim": "Vanishing point right (desktop) / centre (mobile); panels overlay dark ceiling and left wall."
+    },
+    "capture": {
+      "title": "Capture / hub",
+      "background": {
+        "mobile": "assets/backgrounds/bg-capture-zap.png",
+        "web": "assets/backgrounds/bg-capture-zap-wide.png"
+      },
+      "motif": "Red lightning shards over ink halftone, torn white paper edges, gold sparkle.",
+      "scrim": "Explosion right (desktop) / centre (mobile); capture sheet cards overlay calm ink with strong scrim."
+    },
+    "title": {
+      "title": "Title / onboarding",
+      "background": {
+        "mobile": "assets/backgrounds/bg-title-slabs.png",
+        "web": "assets/backgrounds/bg-title-slabs-wide.png"
+      },
+      "motif": "Diagonal red/ink/cream cut-paper slabs, halftone ground, gold sparkle.",
+      "scrim": "Slabs right/edges; headline lockup and CTA sit on the calm dark left field."
+    }
+  }
+}

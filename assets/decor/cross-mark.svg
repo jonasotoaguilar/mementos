@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Cross mark">
+
+  <path d="M22 6L48 30L74 6L90 22L64 48L90 74L74 90L48 64L22 90L6 74L32 48L6 22Z" fill="#0a0a0a" transform="translate(4 4)"/>
+  <path d="M22 6L48 30L74 6L90 22L64 48L90 74L74 90L48 64L22 90L6 74L32 48L6 22Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+</svg>

@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Calendar v2 (skyline + ransom digits)</title>
+<style>
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#0a0a0a;--paper:#f5f1e8;--white:#fff;--red:#e60012;--red-deep:#b00010;--cyan:#35ddf0;--gold:#ffd23f;--meta-paper:#5a5752;--meta-ink:#b8b4ab;--display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;--serif:Georgia,"Times New Roman",serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+code{font-family:var(--mono);font-size:12px;color:var(--red-deep)}
+.intro code,.mz-note code,.p.ink code,.capture-inner code{color:var(--gold)}
+.wrap{width:1440px;margin:0 auto;padding:24px 40px 40px;position:relative}
+.head{display:flex;gap:20px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:16px}
+.letter{flex:0 0 auto;width:78px;height:78px;display:grid;place-items:center;background:var(--red);color:var(--white);border:3px solid var(--paper);box-shadow:5px 5px 0 var(--paper);font-family:var(--display);font-size:50px;line-height:1;transform:rotate(-4deg) skewX(-6deg)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 7px}
+.final-tag{display:inline-block;background:var(--red);color:var(--white);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--paper);font-family:var(--display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;transform:rotate(-1.5deg);margin:0 0 8px}
+.h1{font-family:var(--display);font-size:58px;line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white)}
+.h1 em{font-family:var(--serif);font-style:italic;color:var(--gold);text-transform:none;font-size:.86em}
+.intro{max-width:820px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+.intro b{color:var(--white)}
+.note{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(1.2deg)}
+.note b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+.note p{margin:0;font-size:13px;line-height:1.45}
+.moves{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0}
+.moves li{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:6px 11px;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.moves li:nth-child(2n){transform:rotate(-1.2deg)}
+.moves li:nth-child(2n+1){transform:rotate(1deg)}
+.foot{margin-top:18px;border-top:2px solid var(--red);padding-top:10px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+
+/* Mementos asset styles — P5-inspired system for web + mobile.
+   Tokens fall back to Mementos design tokens; link tokens.css first when present. */
+:root {
+  --m-ink: var(--mementos-ink, #0a0a0a);
+  --m-paper: var(--mementos-paper, #f5f1e8);
+  --m-white: var(--mementos-white, #ffffff);
+  --m-red: var(--mementos-red, #e60012);
+  --m-red-deep: var(--mementos-red-deep, #b00010);
+  --m-cyan: var(--mementos-cyan, #35ddf0);
+  --m-gold: var(--mementos-gold, #ffd23f);
+  --m-meta-paper: var(--mementos-meta-on-paper, #5a5752);
+  --m-meta-ink: var(--mementos-meta-on-ink, #b8b4ab);
+  --m-display: var(--mementos-font-display, Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif);
+  --m-body: var(--mementos-font-body, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --m-mono: var(--mementos-font-mono, "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --m-bg-scrim: linear-gradient(180deg, rgba(10,10,10,.45) 0%, rgba(10,10,10,.78) 58%, rgba(10,10,10,.94) 100%);
+  --m-bg-blur: 10px;
+  --m-tap-min: 44px;
+}
+
+/* Attention scrims: dim + desaturate a busy background so content and focus win */
+.m-bg { position: relative; isolation: isolate; background-color: var(--m-ink); background-size: cover; background-position: center; }
+.m-bg > .m-bg__scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--m-bg-scrim); }
+.m-bg > .m-bg__scrim--soft { background: linear-gradient(180deg, rgba(10,10,10,.35) 0%, rgba(10,10,10,.70) 100%); }
+.m-bg > .m-bg__scrim--focus { background: radial-gradient(120% 80% at 50% 35%, rgba(10,10,10,.25) 0%, rgba(10,10,10,.86) 100%); }
+.m-bg > .m-bg__scrim--blur { background: rgba(10,10,10,.55); backdrop-filter: blur(var(--m-bg-blur)) saturate(.6); -webkit-backdrop-filter: blur(var(--m-bg-blur)) saturate(.6); }
+.m-bg > :not(.m-bg__scrim) { position: relative; z-index: 1; }
+.m-bg__dim { filter: saturate(.45) brightness(.55); }
+
+/* Cut-corner plates */
+.m-plate { position: relative; background: var(--m-paper); color: var(--m-ink); border: 2px solid var(--m-ink); box-shadow: 5px 5px 0 var(--m-red); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.m-plate--ink { background: var(--m-ink); color: var(--m-paper); border-color: var(--m-paper); box-shadow: 5px 5px 0 var(--m-red-deep); }
+.m-plate--red { background: var(--m-red); color: var(--m-white); border-color: var(--m-ink); box-shadow: 5px 5px 0 var(--m-ink); }
+.m-plate--gold { background: var(--m-gold); color: var(--m-ink); border-color: var(--m-ink); box-shadow: 5px 5px 0 var(--m-ink); }
+.m-plate--flat { box-shadow: none; }
+
+/* Sticker text (deformed display) — keep short, never for paragraphs */
+.m-sticker { display: inline-block; font-family: var(--m-display); font-weight: 900; font-size: clamp(18px, 4vw, 28px); line-height: 1; letter-spacing: .03em; text-transform: uppercase; color: var(--m-paper); background: var(--m-ink); border: 2px solid var(--m-ink); padding: 6px 14px 5px; transform: skewX(-8deg) rotate(-1.5deg); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--red { background: var(--m-red); color: var(--m-white); box-shadow: 4px 4px 0 var(--m-ink); }
+.m-sticker--paper { background: var(--m-paper); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--gold { background: var(--m-gold); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--cyan { background: var(--m-cyan); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); }
+.m-sticker--outline { background: transparent; color: var(--m-paper); box-shadow: none; border: 0; text-shadow: 2px 2px 0 var(--m-ink), -2px 2px 0 var(--m-ink), 2px -2px 0 var(--m-ink), -2px -2px 0 var(--m-ink); }
+
+/* Buttons: skew plates with states; focus never hidden behind decoration */
+.m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--m-tap-min); padding: 10px 20px; font-family: var(--m-display); font-size: 16px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--m-white); background: var(--m-red); border: 2px solid var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); transform: skewX(-6deg); cursor: pointer; text-decoration: none; transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
+.m-btn > * { transform: skewX(6deg); }
+.m-btn:hover { transform: skewX(-6deg) translate(-1px, -1px); box-shadow: 6px 6px 0 var(--m-ink); background: #f01426; }
+.m-btn:active { transform: skewX(-6deg) translate(2px, 2px); box-shadow: 1px 1px 0 var(--m-ink); }
+.m-btn:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-btn[disabled], .m-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; filter: grayscale(.3); }
+.m-btn--secondary { background: var(--m-paper); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-btn--secondary:hover { background: var(--m-white); box-shadow: 6px 6px 0 var(--m-red); }
+.m-btn--ink { background: var(--m-ink); color: var(--m-paper); border-color: var(--m-paper); box-shadow: 4px 4px 0 var(--m-red); }
+.m-btn--gold { background: var(--m-gold); color: var(--m-ink); }
+
+/* Floating action buttons (FAB) */
+.m-fab { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; min-width: var(--m-tap-min); min-height: var(--m-tap-min); color: var(--m-paper); background: var(--m-red); border: 3px solid var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); transform: rotate(-4deg); cursor: pointer; clip-path: polygon(50% 0, 78% 10%, 100% 34%, 96% 68%, 74% 96%, 40% 100%, 10% 84%, 0 54%, 6% 20%); transition: transform 160ms ease, box-shadow 160ms ease; }
+.m-fab:hover { transform: rotate(-2deg) scale(1.05); box-shadow: 6px 7px 0 var(--m-ink); }
+.m-fab:active { transform: rotate(0) scale(.97); box-shadow: 2px 2px 0 var(--m-ink); }
+.m-fab:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-fab--ink { background: var(--m-ink); border-color: var(--m-paper); color: var(--m-paper); box-shadow: 4px 4px 0 var(--m-red); }
+.m-fab--gold { background: var(--m-gold); color: var(--m-ink); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-fab--round { clip-path: none; border-radius: 50%; }
+.m-fab--note { clip-path: polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%); background: var(--m-red); color: var(--m-white); border: 0; box-shadow: 4px 4px 0 var(--m-ink); transform: none; border-radius: 0; }
+.m-fab--note:hover { transform: translateY(-2px); box-shadow: 6px 6px 0 var(--m-ink); }
+.m-fab--sm { width: 44px; height: 44px; }
+.m-fab__spark { position: absolute; top: -6px; right: -8px; width: 20px; height: 20px; color: var(--m-gold); }
+.m-fab svg { width: 24px; height: 24px; }
+
+/* Mobile bottom navigation — locked Mementos spec (matches 19-view-profile.html): straight full-width 80px paper bar, centred items, single floating red focus circle (56px, top -28px) with 68px ink cut-out disk behind it, label always visible */
+.m-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: stretch; justify-content: space-around; height: 80px; padding: 0 6px calc(0px + env(safe-area-inset-bottom, 0px)); background: var(--m-paper); border-radius: 20px 20px 0 0; }
+.m-nav__item { position: relative; z-index: 2; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; min-width: var(--m-tap-min); padding: 0 2px; color: var(--m-ink); text-decoration: none; background: transparent; border: 0; cursor: pointer; font-family: var(--m-display); font-size: 11px; font-weight: 400; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
+.m-nav__item svg { width: 24px; height: 24px; position: relative; z-index: 4; color: var(--m-ink); flex: 0 0 auto; }
+.m-nav__item .m-nav__label { position: relative; z-index: 4; background: var(--m-paper); white-space: nowrap; }
+.m-nav__item:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 2px; box-shadow: 0 0 0 2px var(--m-ink); border-radius: 6px; }
+.m-nav__item:focus-visible .m-nav__label { background: transparent; }
+.m-nav__item[aria-current="page"]::before { content: ""; position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 68px; height: 68px; border-radius: 50%; background: var(--m-ink); z-index: 1; pointer-events: none; }
+.m-nav__item[aria-current="page"] svg { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; padding: 16px; box-sizing: border-box; border-radius: 50%; background: var(--m-red); color: var(--m-white); border: 0; box-shadow: none; z-index: 5; }
+.m-nav__item[aria-current="page"] .m-nav__label { color: var(--m-red-deep); background: var(--m-paper); padding: 2px 4px; transform: translateY(14px); }
+.m-nav__badge { position: absolute; top: 10px; right: calc(50% - 30px); z-index: 5; background: var(--m-gold); color: var(--m-ink); border: 1.5px solid var(--m-ink); font-family: var(--m-mono); font-size: 11px; font-weight: 700; padding: 0 5px; line-height: 1.5; }
+.m-nav__meta { position: absolute; top: -22px; right: 10px; z-index: 3; font-family: var(--m-mono); font-size: 9px; letter-spacing: .12em; color: var(--m-paper); background: var(--m-ink); padding: 2px 6px; transform: rotate(-3deg); }
+
+/* Desktop sticky command rail variants (web) */
+.m-rail { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.m-rail__link { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; color: var(--m-paper); text-decoration: none; font-family: var(--m-display); font-size: 17px; letter-spacing: .05em; text-transform: uppercase; border: 2px solid transparent; transform: skewX(-4deg); }
+.m-rail__link svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.m-rail__link:hover { color: var(--m-ink); background: var(--m-paper); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-rail__link[aria-current="page"] { color: var(--m-white); background: var(--m-red); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-paper); }
+.m-rail__link:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-rail__meta { margin-left: auto; font-family: var(--m-mono); font-size: 11px; letter-spacing: .06em; color: inherit; opacity: .8; }
+
+/* Calendar day numerals — white default, cyan Saturday, red Sunday/holiday */
+.m-cal-day { display: inline-flex; align-items: center; justify-content: center; font-family: var(--m-display); font-weight: 900; font-stretch: condensed; font-size: clamp(28px, 5vw, 46px); line-height: .9; color: #fff; text-shadow: 0 0 0 transparent; -webkit-text-stroke: 0; paint-order: stroke fill; }
+.m-cal-day--white { color: #fff; -webkit-text-stroke: 2px var(--m-ink); text-shadow: 3px 3px 0 var(--m-ink); }
+.m-cal-day--cyan { color: var(--m-cyan); -webkit-text-stroke: 2px var(--m-paper); text-shadow: 2px 2px 0 var(--m-ink); }
+.m-cal-day--red { color: var(--m-red); -webkit-text-stroke: 2px var(--m-paper); text-shadow: 2px 2px 0 var(--m-ink); }
+
+/* Utility texture backgrounds (no image files needed) */
+.m-halftone { background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.8px); background-size: 9px 9px; }
+.m-hazard { background-image: repeating-linear-gradient(-45deg, var(--m-red) 0 14px, var(--m-ink) 14px 28px); }
+.m-chevron { background-image: repeating-linear-gradient(135deg, var(--m-red) 0 8px, transparent 8px 18px); }
+
+@media (prefers-reduced-motion: reduce) { .m-btn, .m-fab { transition: none !important; } }
+
+.proposal-tag{display:inline-block;background:var(--gold);color:var(--ink);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;margin-left:10px;vertical-align:middle}
+.cal-stage{position:relative;width:1360px;height:800px;margin:16px auto 0;border:2px solid var(--paper);overflow:hidden;box-shadow:8px 8px 0 var(--red);background:#0a0a0a}
+.cal-bg{position:absolute;inset:0;background:url('../../assets/backgrounds/bg-calendar-skyline-wide.png') center/cover no-repeat}
+.cal-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,.62) 0%,rgba(10,10,10,.30) 42%,rgba(10,10,10,.56) 100%)}
+.cal-inner{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:1fr 320px;gap:22px;padding:18px 24px 16px}
+.cal-main{display:flex;flex-direction:column;min-width:0}
+.cal-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.cal-month svg{height:62px;width:auto;display:block}
+.cal-year{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--paper);background:var(--ink);border:2px solid var(--paper);padding:4px 9px;transform:rotate(-2deg)}
+.cal-head .spacer{flex:1}
+.cal-chip{font-family:var(--display);font-size:15px;letter-spacing:.06em;padding:6px 12px 4px;border:2px solid var(--ink);color:var(--white);background:var(--ink);transform:skewX(-6deg)}
+.cal-chip.on{background:var(--red);border-color:var(--ink);box-shadow:3px 3px 0 var(--paper)}
+.cal-arrow{display:grid;place-items:center;min-width:44px;min-height:44px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);cursor:pointer;font-family:var(--display);font-size:20px;line-height:1}
+.cal-arrow:hover{background:var(--white)}
+.cal-arrow:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.cal-main .weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 14px;margin:6px 0 4px;align-items:center}
+.cal-main .weekdays svg{height:26px;width:auto;display:block;margin:0 auto}
+.cal-main .weekdays svg:nth-child(1){transform:rotate(-3deg)}
+.cal-main .weekdays svg:nth-child(2){transform:rotate(2deg) translateY(1px)}
+.cal-main .weekdays svg:nth-child(3){transform:rotate(-2deg)}
+.cal-main .weekdays svg:nth-child(4){transform:rotate(2deg) translateY(-1px)}
+.cal-main .weekdays svg:nth-child(5){transform:rotate(-2deg)}
+.cal-main .weekdays svg:nth-child(6){transform:rotate(3deg)}
+.cal-main .weekdays svg:nth-child(7){transform:rotate(-2deg)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 14px;flex:1;align-content:space-between;padding-bottom:2px}
+.cal-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px;min-width:44px;background:transparent;border:2px solid transparent;cursor:pointer;padding:2px 0 0}
+.cal-cell:hover{border-color:var(--paper);background:rgba(10,10,10,.5)}
+.cal-cell:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;background:rgba(10,10,10,.6)}
+.cal-num{display:flex;align-items:center;justify-content:center;line-height:0;gap:0}
+.cal-dig{display:block;height:66px;line-height:0;transform:rotate(var(--r,0deg)) translateY(var(--y,0px)) scale(var(--s,1));transform-origin:50% 55%}
+.cal-dig svg,.cal-dig img{height:100%;width:auto;display:block}
+.cal-dig + .cal-dig{margin-left:-5px}
+.cal-cell.today .cal-num{transform:scale(1.04)}
+.cal-cell.today{background:rgba(10,10,10,.55);border-color:var(--gold)}
+.cal-spark{position:absolute;top:-8px;right:2px;width:34px;height:34px;pointer-events:none;filter:drop-shadow(2px 2px 0 var(--ink))}
+.cal-event{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%) rotate(-2deg);font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:0 4px;white-space:nowrap;line-height:1.45}
+.cal-event.now{background:var(--gold);color:var(--ink)}
+.cal-event.hol{background:var(--red);color:var(--white)}
+.cal-cell.empty{cursor:default;pointer-events:none;opacity:1}
+.cal-num.ghost,.cal-ghost{font-family:var(--display);font-size:44px;line-height:1;color:#8f8b84;-webkit-text-stroke:2px var(--ink)}
+.cal-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.side-paper{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:14px 14px 12px;transform:rotate(.6deg)}
+.side-head{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
+.side-head .stamp{width:68px;flex:0 0 auto;text-align:center;border:2px solid var(--ink);overflow:hidden;transform:rotate(-2deg)}
+.stamp .m{background:var(--red);color:var(--white);font-family:var(--display);font-size:10.5px;letter-spacing:.1em;padding:2px 3px}
+.stamp .d{font-family:var(--display);font-size:25px;line-height:1;padding:2px 3px 3px;letter-spacing:-.01em}
+.side-head h3{margin:0;font-family:var(--display);font-size:22px;letter-spacing:.05em;text-transform:uppercase;line-height:1;color:var(--red-deep)}
+.side-head span.sub{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--meta-paper);display:block;margin-top:3px}
+.side-sched{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.side-sched li{display:flex;align-items:baseline;gap:10px;border-bottom:1px dashed rgba(90,87,82,.35);padding-bottom:7px;font-size:13.5px}
+.side-sched b{font-family:var(--mono);font-size:11.5px;min-width:44px}
+.side-sched span{flex:1;font-weight:600}
+.side-sched i{font-family:var(--mono);font-size:10.5px;font-style:normal;color:var(--meta-paper);white-space:nowrap}
+.side-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.mini-tag{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;background:var(--ink);color:var(--paper);padding:3px 7px}
+.mini-tag.gold{background:var(--gold);color:var(--ink)}
+.mini-tag.red{background:var(--red);color:var(--white)}
+.mini-tag.paper{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.side-ink{background:rgba(10,10,10,.9);color:var(--paper);border:2px solid var(--paper);box-shadow:5px 5px 0 var(--gold);padding:12px 14px}
+.side-ink h4{margin:0 0 6px;font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
+.side-ink ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--meta-ink)}
+.side-ink li{display:flex;gap:8px;align-items:baseline}
+.side-ink li b{color:var(--paper);font-family:var(--mono);font-size:11px;min-width:34px}
+
+.mobile-zone{display:grid;grid-template-columns:390px 1fr;gap:34px;align-items:start;margin-top:24px}
+.cal-phone{position:relative;width:390px;height:844px;border:2px solid var(--paper);border-radius:26px;overflow:hidden;background:#0a0a0a;box-shadow:8px 8px 0 var(--red)}
+.cal-phone .p-bg{position:absolute;inset:0;background:url('../../assets/backgrounds/bg-calendar-skyline.png') center/cover no-repeat;z-index:0}
+.cal-phone .p-veil{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,10,10,.56),rgba(10,10,10,.28) 40%,rgba(10,10,10,.82))}
+.pm-content{position:relative;z-index:2;height:100%;padding:14px 12px 96px;display:flex;flex-direction:column;gap:8px}
+.pm-head{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.pm-head .cal-month svg,.pm-head .cal-month img{height:34px;width:auto;display:block}
+.pm-year{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--paper);background:var(--ink);border:1.5px solid var(--paper);padding:2px 5px}
+.pm-head .spacer{flex:1}
+.pm-nav{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;padding:0;cursor:pointer}
+.pm-nav span{display:grid;place-items:center;width:30px;height:30px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink);font-family:var(--display);font-size:17px;line-height:1;transition:transform 140ms ease,background-color 140ms ease,box-shadow 140ms ease}
+.pm-nav:hover span{background:var(--gold);transform:translateY(-2px) scale(1.06);box-shadow:3px 4px 0 var(--ink)}
+.pm-nav:active span{transform:scale(.94)}
+.pm-nav:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:50%}
+.cal-phone .weekdays.mob{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-items:center;margin-top:0;flex:0 0 auto}
+.cal-phone .weekdays.mob .wd{display:block;font-size:10px;letter-spacing:.01em;color:#fff;text-align:center;text-shadow:1px 1px 0 var(--ink);line-height:1.2}
+.cal-phone .weekdays.mob .wd-0{font-family:var(--display);transform:rotate(-4deg);letter-spacing:.03em;font-size:10.5px}
+.cal-phone .weekdays.mob .wd-1{font-family:var(--serif);font-style:italic;font-weight:700;transform:rotate(2deg)}
+.cal-phone .weekdays.mob .wd-2{font-family:var(--body);font-weight:800;letter-spacing:.07em}
+.cal-phone .weekdays.mob .wd-3{font-family:var(--display);transform:rotate(3deg)}
+.cal-phone .weekdays.mob .wd-4{font-family:var(--serif);font-style:italic;font-weight:700;transform:rotate(-2deg)}
+.cal-phone .weekdays.mob .wd.sat{color:var(--cyan);font-family:var(--display);transform:rotate(4deg);letter-spacing:.05em}
+.cal-phone .weekdays.mob .wd.sun{color:#ff6b70;font-family:var(--serif);font-style:italic;font-weight:700;transform:rotate(-3deg);text-shadow:1px 1px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+.cal-phone .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:58px;gap:4px 3px;flex:0 0 auto;min-height:0;padding:2px 0 0}
+.cal-phone .cal-cell{min-height:0;min-width:0;border-width:1.5px;padding:0}
+.cal-phone .cal-num{height:30px}
+.cal-phone .cal-num svg,.cal-phone .cal-num img{height:100%;width:auto}
+.cal-phone .cal-dig{height:30px;transform:rotate(calc(var(--r,0deg)*.55)) translateY(calc(var(--y,0px)*.4)) scale(var(--s,1))}
+.cal-phone .cal-dig + .cal-dig{margin-left:0}
+.cal-phone .cal-cell.today .cal-num{transform:translateY(-4px) scale(1.01)}
+.cal-phone .cal-ev{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%) rotate(-2deg);font-family:var(--mono);font-size:7px;letter-spacing:.02em;text-transform:uppercase;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:0 3px;white-space:nowrap;line-height:1.4}
+.cal-phone .cal-ev.now{background:var(--gold);color:var(--ink)}
+.cal-phone .cal-ev.hol{background:var(--red);color:var(--white)}
+.cal-cell.selected{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan),4px 4px 0 var(--gold);background:rgba(10,10,10,.65);z-index:2}
+.cal-empty-card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--red);padding:11px 12px;transform:rotate(-.4deg)}
+.cal-empty-card b{display:block;font-family:var(--display);font-size:17px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;color:var(--red-deep)}
+.cal-empty-card span{display:block;margin-top:5px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;line-height:1.45;text-transform:uppercase;color:var(--meta-paper)}
+.cal-phone .cal-spark{width:15px;height:15px;top:-6px;right:-4px}
+.cal-phone .cal-event{font-size:7px;bottom:1px;padding:0 3px;letter-spacing:0}
+.cal-phone .cal-num.ghost,.cal-phone .cal-ghost{font-size:26px}
+.pm-notes{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.pm-notes-head{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.pm-notes-head h3{margin:0;font-family:var(--display);font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--white);line-height:1;text-shadow:2px 2px 0 var(--ink)}
+.cal-month-toggle{display:inline-flex;align-items:center;font:inherit;color:inherit;text-shadow:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;letter-spacing:inherit;line-height:inherit;text-transform:inherit;min-height:28px}
+.cal-month-toggle:hover{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+.cal-month-toggle:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.pm-notes-head .mini-tag{margin-left:auto}
+.pm-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:9px;padding:2px 4px 8px 2px;scrollbar-width:thin;scrollbar-color:var(--gold) rgba(10,10,10,.5)}
+.pm-scroll::-webkit-scrollbar{width:6px}
+.pm-scroll::-webkit-scrollbar-track{background:rgba(10,10,10,.5)}
+.pm-scroll::-webkit-scrollbar-thumb{background:var(--gold);border:1px solid var(--ink)}
+.pm-scroll:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.pm-note{flex:0 0 auto;border:2px solid var(--ink);padding:9px 11px;background:var(--paper);color:var(--ink);box-shadow:4px 4px 0 var(--red-deep);transform:rotate(-.4deg)}
+.pm-note:nth-child(2n){transform:rotate(.4deg);box-shadow:4px 4px 0 var(--ink)}
+.pm-note.red{background:var(--red-deep);color:var(--white);border-color:var(--ink);box-shadow:4px 4px 0 var(--gold)}
+.pm-note.is-today{border-color:var(--ink);box-shadow:4px 4px 0 var(--gold)}
+.note-flag{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:7.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);padding:1px 5px;margin-bottom:5px;transform:rotate(-1.5deg)}
+.pm-note.red .note-flag{background:var(--ink);color:var(--gold);border-color:var(--paper)}
+
+.m-btn,.side-toggle,.rail-link,.cal-cell,.cal-arrow,.pm-nav,.cal-month-toggle,.hub-plate,.fab-action,.fab-note,.sv-mode,.pj-lens,.pj-card,.pf-tab,.pf-m-tab,.pv-tab,.ticket,.rate,.rt,.m-nav__item,.m-nav__item svg,.fab-action-lbl,.fab-action-ic,.fab-note .fab-ic,.cs-x,.cs-sync{transition:transform 150ms cubic-bezier(.2,.9,.25,1),box-shadow 150ms ease,background-color 150ms ease,color 150ms ease,border-color 150ms ease}
+.hub-plate:hover{transform:translateY(-3px) rotate(-1deg) scale(1.04);box-shadow:6px 7px 0 var(--ink)}
+.hub-plate:active{transform:translateY(0) scale(.96)}
+.hub-menu .hub-plate:nth-child(3n+2):hover{transform:translateY(-3px) rotate(1deg) scale(1.04)}
+.fab-action:hover{transform:translateY(-2px) rotate(var(--tilt,0deg))}
+.fab-action:hover .fab-action-ic{transform:scale(1.14) rotate(8deg);background:var(--gold);box-shadow:3px 4px 0 var(--red)}
+.fab-action:hover .fab-action-lbl{transform:translateX(-3px) rotate(-2deg);box-shadow:3px 3px 0 var(--gold)}
+.fab-action:active .fab-action-ic{transform:scale(.92)}
+.fab-note:hover .fab-ic-closed{transform:translateY(-3px) rotate(-5deg) scale(1.04)}
+.fab-note[aria-expanded="true"]:hover .fab-ic-open{transform:rotate(-4deg) scale(1)}
+.fab-note:active{transform:translateY(1px) scale(.96)}
+.cs-x:hover{background:var(--gold);transform:rotate(8deg) scale(1.08)}
+.cs-sync:hover{transform:translateY(-2px);box-shadow:4px 5px 0 var(--gold)}
+.cal-cell:hover{transform:translateY(-3px) scale(1.07);border-color:var(--gold);background:rgba(10,10,10,.55);box-shadow:0 4px 0 var(--gold);z-index:4}
+.cal-cell:active{transform:scale(.93)}
+.cal-cell.selected:hover{box-shadow:0 0 0 3px var(--cyan),5px 5px 0 var(--gold)}
+.cal-arrow:hover,.pm-nav:hover span{transform:translateY(-2px) scale(1.08);background:var(--gold)}
+.cal-month-toggle:hover{color:var(--gold)}
+.sv-mode:hover{transform:rotate(0deg) skewX(-5deg) translateX(5px) scale(1.02);background:var(--white)}
+.pj-lens:hover{transform:skewX(-6deg) translateY(-2px);background:var(--paper);color:var(--ink)}
+.pj-card:hover{transform:translateY(-3px) rotate(-.8deg);box-shadow:6px 6px 0 var(--red);z-index:3}
+.pf-tab:hover{transform:rotate(0deg) skewX(-5deg) translateX(5px) scale(1.02)}
+.pf-m-tab:hover{background:var(--gold);transform:rotate(0deg) translateY(-2px)}
+.pv-tab:hover{transform:rotate(0) skewX(-5deg) translateX(5px) scale(1.02)}
+.ticket:hover{transform:translateY(-2px) rotate(0deg) scale(1.02);box-shadow:5px 6px 0 var(--gold)}
+.rate:hover{transform:skewX(-6deg) translateY(-2px) scale(1.04)}
+.pv-medals div:hover{transform:translateY(-2px) rotate(-1deg)}
+.hub-plate:focus-visible,.fab-action:focus-visible,.cal-cell:focus-visible,.m-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+.pm-note b{display:block;font-size:13.5px;line-height:1.25}
+.pm-note span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;margin-top:4px;opacity:.85}
+.pm-note.red span{color:var(--paper);opacity:1}
+/* Locked Mementos nav (assets/mementos-assets.css, same as 19-view-profile.html) */
+.cal-phone .m-nav{position:absolute;left:0;right:0;bottom:0;z-index:6}
+
+.cal-phone .hub-layer{position:absolute;inset:0;z-index:8}
+.cal-phone .hub-scrim{position:absolute;inset:0;z-index:1;background:rgba(8,8,8,.8);backdrop-filter:blur(2px) saturate(.55);-webkit-backdrop-filter:blur(2px) saturate(.55);cursor:pointer}
+.cal-phone .hub-menu{position:absolute;left:12px;right:12px;bottom:120px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:9px 8px}
+.cal-phone .hub-plate[hidden]{display:none!important}
+.cal-phone .hub-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 4px 7px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));box-shadow:4px 4px 0 var(--ink);font-family:var(--display);font-size:14px;letter-spacing:.04em;line-height:1;text-transform:uppercase;cursor:pointer;text-decoration:none;text-align:center;transform:rotate(-.7deg)}
+.cal-phone .hub-plate:nth-child(3n+2){transform:rotate(.7deg)}
+.cal-phone .hub-plate svg{width:22px;height:22px;flex:0 0 auto}
+.cal-phone .hub-plate.red{background:var(--red);color:var(--white);box-shadow:4px 4px 0 var(--gold)}
+.cal-phone .hub-plate.ink{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:4px 4px 0 var(--red)}
+.cal-phone .hub-plate.ink svg{color:var(--gold)}
+.cal-phone .hub-plate:hover{transform:translateY(-2px) rotate(0deg)}
+.cal-phone .hub-plate:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;box-shadow:0 0 0 5px var(--ink)}
+.cal-phone .m-nav{z-index:12}
+
+
+.mz-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rules-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rule{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:13px 15px}
+.rule:nth-child(2){box-shadow:5px 5px 0 var(--cyan)}
+.rule:nth-child(3){box-shadow:5px 5px 0 var(--gold)}
+.rule:nth-child(4){box-shadow:5px 5px 0 var(--red-deep)}
+.rule h3{margin:0 0 6px;font-family:var(--display);font-size:17px;letter-spacing:.05em;text-transform:uppercase;color:var(--red-deep)}
+.rule ul{margin:0;padding-left:18px;font-size:13px}
+.rule li{margin-bottom:4px}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0}
+.legend-item{display:flex;align-items:center;gap:8px;background:var(--ink);border:2px solid var(--paper);padding:8px 12px;color:var(--paper);font-size:13px}
+.legend-item .lgnum{display:flex;align-items:center}
+.legend-item .lgnum svg{height:38px;width:auto}
+.legend-item b{font-family:var(--display);font-size:15px;letter-spacing:.05em;text-transform:uppercase}
+.legend-item.sat{border-color:var(--cyan)}
+.legend-item.sun{border-color:var(--red)}
+.legend-item.day{border-color:var(--paper)}
+.mz-note{background:rgba(10,10,10,.92);border:2px solid var(--paper);box-shadow:5px 5px 0 var(--gold);padding:14px 16px;color:var(--meta-ink);font-size:13px;line-height:1.5}
+.mz-note h3{margin:0 0 6px;font-family:var(--display);font-size:17px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
+.mz-note ul{margin:0;padding-left:18px}
+.mz-note li{margin-bottom:4px}
+.mz-note b{color:var(--white)}
+h2.sec{font-family:var(--display);font-size:26px;letter-spacing:.05em;text-transform:uppercase;margin:28px 0 8px;display:flex;align-items:center;gap:12px}
+h2.sec::after{content:"";flex:1;height:2px;background:var(--red);transform:skewX(-24deg)}
+.lede{margin:0 0 12px;color:var(--meta-ink);font-size:13.5px;max-width:1100px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div class="letter" aria-hidden="true">C</div>
+    <div>
+      <p class="kicker">Mementos · Calendar v2 · 2026-12-31 · mobile + web</p>
+      <span class="final-tag">Final v2 proposal · calendar</span>
+      <h1 class="h1">Calendar, <em>rebuilt</em></h1>
+      <p class="intro"><b>Numbers as protagonists over the night skyline.</b> Each day mixes ransom digit styles — outline, ink tile, badge and slab — with its own rotation and lift, so two-digit numbers can pair two looks. White stays for weekdays, cyan for Saturdays and red for Sundays/holidays; weekdays also shift between display, serif italic, sans and slab lettering. Month as a ransom tile plate, paper schedule panel for what matters today.</p>
+    </div>
+    <aside class="note">
+      <b>Colour rule</b>
+      <p>Default day = white digit. Saturday = cyan. Sunday or workspace holiday = red. Today gets a gold spark + gold frame — never colour alone.</p>
+    </aside>
+  </header>
+  <ul class="moves" aria-label="What this proposal changes">
+    <li>Night-skyline backdrop</li>
+    <li>Ransom day digits: white / cyan / red</li>
+    <li>Ransom December month plate</li>
+    <li>Italic serif weekday labels</li>
+    <li>Gold spark on today</li>
+    <li>Today plan paper panel</li>
+  </ul>
+
+  <h2 class="sr-only">Desktop calendar</h2>
+  <section class="cal-stage" aria-label="Desktop December 2026 calendar proposal">
+    <div class="cal-bg" aria-hidden="true"></div>
+    <div class="cal-veil" aria-hidden="true"></div>
+    <div class="cal-inner">
+      <div class="cal-main">
+        <div class="cal-head">
+          <span class="cal-month"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 100" aria-hidden="true" focusable="false">
+
+  <g transform="rotate(-5 38 48)">
+    <rect x="14" y="18" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="10" y="14" width="54" height="62" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="37" y="62" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#0a0a0a">d</text>
+  </g>
+  <g transform="rotate(4 102 56)">
+    <rect x="78" y="26" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="74" y="22" width="54" height="62" fill="#e60012" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="101" y="70" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="46" font-weight="900" font-style="italic" fill="#ffffff">e</text>
+  </g>
+  <g transform="rotate(-3 166 48)">
+    <rect x="142" y="18" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="138" y="14" width="54" height="62" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="165" y="62" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#f5f1e8">c</text>
+  </g>
+  <g transform="rotate(3 230 56)">
+    <rect x="206" y="26" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="202" y="22" width="54" height="62" fill="#ffd23f" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="229" y="70" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#0a0a0a">e</text>
+  </g>
+  <g transform="rotate(-4 294 48)">
+    <rect x="270" y="18" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="266" y="14" width="54" height="62" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="293" y="62" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="46" font-weight="900" font-style="italic" fill="#0a0a0a">m</text>
+  </g>
+  <g transform="rotate(5 358 56)">
+    <rect x="334" y="26" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="330" y="22" width="54" height="62" fill="#e60012" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="357" y="70" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#ffffff">b</text>
+  </g>
+  <g transform="rotate(-2 422 48)">
+    <rect x="398" y="18" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="394" y="14" width="54" height="62" fill="#35ddf0" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="421" y="62" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="44" font-weight="900" font-style="normal" fill="#0a0a0a">e</text>
+  </g>
+  <g transform="rotate(4 486 56)">
+    <rect x="462" y="26" width="54" height="62" fill="#0a0a0a" opacity=".85"/>
+    <rect x="458" y="22" width="54" height="62" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="4"/>
+    <text x="485" y="70" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="46" font-weight="900" font-style="italic" fill="#f5f1e8">r</text>
+  </g>
+</svg></span>
+          <span class="cal-year">2026</span>
+          <span class="spacer"></span>
+          <button class="cal-arrow" type="button" aria-label="Previous month">‹</button>
+          <span class="cal-chip on">MONTH</span><span class="cal-chip">WEEK</span><span class="cal-chip">AGENDA</span>
+          <button class="cal-arrow" type="button" aria-label="Next month">›</button>
+        </div>
+        <div class="weekdays" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 40" aria-hidden="true" focusable="false">
+
+  <g transform="rotate(-4 95 22)">
+    <text x="97" y="30" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="29" font-weight="900" letter-spacing="1" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="9" transform="translate(2 2)">MONDAY</text>
+    <text x="95" y="28" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="29" font-weight="900" letter-spacing="1" fill="#ffffff" stroke="#f5f1e8" stroke-width="7" paint-order="stroke fill">MONDAY</text>
+    <text x="95" y="28" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="29" font-weight="900" letter-spacing="1" fill="#ffffff" stroke="#0a0a0a" stroke-width="2.5" paint-order="stroke fill">MONDAY</text>
+  </g>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 40" aria-hidden="true" focusable="false">
+
+  <text x="97" y="30" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" font-style="italic" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round" transform="translate(2 2)">TUESDAY</text>
+  <text x="95" y="28" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" font-style="italic" fill="#ffffff" stroke="#f5f1e8" stroke-width="7" stroke-linejoin="round" paint-order="stroke fill">TUESDAY</text>
+  <text x="95" y="28" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" font-style="italic" fill="#ffffff" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke fill">TUESDAY</text>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 40" aria-hidden="true" focusable="false">
+
+  <g transform="skewX(-8) translate(12 0)">
+    <text x="95" y="29" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="21" font-weight="800" letter-spacing="2.4" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="7" transform="translate(2 2)">WEDNESDAY</text>
+    <text x="95" y="27" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="21" font-weight="800" letter-spacing="2.4" fill="#ffffff" stroke="#f5f1e8" stroke-width="6" paint-order="stroke fill">WEDNESDAY</text>
+    <text x="95" y="27" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="21" font-weight="800" letter-spacing="2.4" fill="#ffffff" stroke="#0a0a0a" stroke-width="2.2" paint-order="stroke fill">WEDNESDAY</text>
+  </g>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 40" aria-hidden="true" focusable="false">
+
+  <g transform="rotate(-2 95 22)">
+    <path d="M12 11 H180 L186 21 L180 35 H8 L2 24 Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="3" stroke-linejoin="miter"/>
+    <text x="94" y="29" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="20" font-weight="900" letter-spacing="1.6" fill="#ffffff">THURSDAY</text>
+  </g>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 40" aria-hidden="true" focusable="false">
+
+  <g transform="rotate(-4 95 22)">
+    <text x="97" y="30" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="29" font-weight="900" letter-spacing="1" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="9" transform="translate(2 2)">FRIDAY</text>
+    <text x="95" y="28" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="29" font-weight="900" letter-spacing="1" fill="#ffffff" stroke="#f5f1e8" stroke-width="7" paint-order="stroke fill">FRIDAY</text>
+    <text x="95" y="28" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="29" font-weight="900" letter-spacing="1" fill="#ffffff" stroke="#0a0a0a" stroke-width="2.5" paint-order="stroke fill">FRIDAY</text>
+  </g>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 40" aria-hidden="true" focusable="false">
+
+  <g transform="rotate(-2 95 22)">
+    <path d="M12 11 H180 L186 21 L180 35 H8 L2 24 Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="3" stroke-linejoin="miter"/>
+    <text x="94" y="29" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="20" font-weight="900" letter-spacing="1.6" fill="#35ddf0">SATURDAY</text>
+  </g>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 40" aria-hidden="true" focusable="false">
+
+  <text x="97" y="30" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" font-style="italic" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round" transform="translate(2 2)">SUNDAY</text>
+  <text x="95" y="28" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" font-style="italic" fill="#e60012" stroke="#f5f1e8" stroke-width="7" stroke-linejoin="round" paint-order="stroke fill">SUNDAY</text>
+  <text x="95" y="28" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" font-style="italic" fill="#e60012" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke fill">SUNDAY</text>
+</svg></div>
+        <div class="cal-grid" role="grid" aria-label="December 2026, Monday to Sunday"><span class="cal-cell empty" aria-hidden="true"><span class="cal-num ghost">30</span></span><button type="button" class="cal-cell" aria-label="Tuesday, December 1, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-5deg;--y:3px;--s:0.97"><img src="../../assets/calendar/digit-white-tile-1.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 2, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:6deg;--y:1px;--s:1.00"><img src="../../assets/calendar/digit-white-2.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Thursday, December 3, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-10deg;--y:-1px;--s:1.03"><img src="../../assets/calendar/digit-white-badge-3.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Friday, December 4, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:1deg;--y:-3px;--s:1.06"><img src="../../assets/calendar/digit-white-slab-4.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Saturday, December 5, 2026" data-cal-color="cyan">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:12deg;--y:4px;--s:0.94"><img src="../../assets/calendar/digit-cyan-5.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Sunday, December 6, 2026" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-4deg;--y:2px;--s:0.97"><img src="../../assets/calendar/digit-red-tile-6.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Monday, December 7, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:7deg;--y:0px;--s:1.00"><img src="../../assets/calendar/digit-white-badge-7.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Tuesday, December 8, 2026 · holiday" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-9deg;--y:-2px;--s:1.03"><img src="../../assets/calendar/digit-red-slab-8.svg" alt=""></span></span>
+    
+    <span class="cal-event hol">Holiday</span>
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 9, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:2deg;--y:-4px;--s:1.06"><img src="../../assets/calendar/digit-white-9.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Thursday, December 10, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:13deg;--y:3px;--s:0.94"><img src="../../assets/calendar/digit-white-tile-1.svg" alt=""></span><span class="cal-dig" style="--r:3deg;--y:-1px;--s:1.03"><img src="../../assets/calendar/digit-white-badge-0.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Friday, December 11, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-3deg;--y:1px;--s:0.97"><img src="../../assets/calendar/digit-white-badge-1.svg" alt=""></span><span class="cal-dig" style="--r:-13deg;--y:-3px;--s:1.06"><img src="../../assets/calendar/digit-white-1.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Saturday, December 12, 2026" data-cal-color="cyan">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:8deg;--y:-1px;--s:1.00"><img src="../../assets/calendar/digit-cyan-tile-1.svg" alt=""></span><span class="cal-dig" style="--r:-2deg;--y:4px;--s:0.94"><img src="../../assets/calendar/digit-cyan-tile-2.svg" alt=""></span></span>
+    
+    <span class="cal-event">2 events</span>
+  </button><button type="button" class="cal-cell" aria-label="Sunday, December 13, 2026" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-8deg;--y:-3px;--s:1.03"><img src="../../assets/calendar/digit-red-1.svg" alt=""></span><span class="cal-dig" style="--r:9deg;--y:2px;--s:0.97"><img src="../../assets/calendar/digit-red-badge-3.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Monday, December 14, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:3deg;--y:4px;--s:1.06"><img src="../../assets/calendar/digit-white-1.svg" alt=""></span><span class="cal-dig" style="--r:-7deg;--y:0px;--s:1.00"><img src="../../assets/calendar/digit-white-tile-4.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Tuesday, December 15, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-13deg;--y:2px;--s:0.94"><img src="../../assets/calendar/digit-white-slab-1.svg" alt=""></span><span class="cal-dig" style="--r:4deg;--y:-2px;--s:1.03"><img src="../../assets/calendar/digit-white-badge-5.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 16, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-2deg;--y:0px;--s:0.97"><img src="../../assets/calendar/digit-white-slab-1.svg" alt=""></span><span class="cal-dig" style="--r:-12deg;--y:-4px;--s:1.06"><img src="../../assets/calendar/digit-white-6.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Thursday, December 17, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:9deg;--y:-2px;--s:1.00"><img src="../../assets/calendar/digit-white-slab-1.svg" alt=""></span><span class="cal-dig" style="--r:-1deg;--y:3px;--s:0.94"><img src="../../assets/calendar/digit-white-slab-7.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Friday, December 18, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-7deg;--y:-4px;--s:1.03"><img src="../../assets/calendar/digit-white-tile-1.svg" alt=""></span><span class="cal-dig" style="--r:10deg;--y:1px;--s:0.97"><img src="../../assets/calendar/digit-white-8.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Saturday, December 19, 2026" data-cal-color="cyan">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:4deg;--y:3px;--s:1.06"><img src="../../assets/calendar/digit-cyan-1.svg" alt=""></span><span class="cal-dig" style="--r:-6deg;--y:-1px;--s:1.00"><img src="../../assets/calendar/digit-cyan-9.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Sunday, December 20, 2026" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-12deg;--y:1px;--s:0.94"><img src="../../assets/calendar/digit-red-badge-2.svg" alt=""></span><span class="cal-dig" style="--r:5deg;--y:-3px;--s:1.03"><img src="../../assets/calendar/digit-red-tile-0.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Monday, December 21, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-1deg;--y:-1px;--s:0.97"><img src="../../assets/calendar/digit-white-tile-2.svg" alt=""></span><span class="cal-dig" style="--r:-11deg;--y:4px;--s:1.06"><img src="../../assets/calendar/digit-white-badge-1.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Tuesday, December 22, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:10deg;--y:-3px;--s:1.00"><img src="../../assets/calendar/digit-white-badge-2.svg" alt=""></span><span class="cal-dig" style="--r:0deg;--y:2px;--s:0.94"><img src="../../assets/calendar/digit-white-2.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 23, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-6deg;--y:4px;--s:1.03"><img src="../../assets/calendar/digit-white-tile-2.svg" alt=""></span><span class="cal-dig" style="--r:11deg;--y:0px;--s:0.97"><img src="../../assets/calendar/digit-white-tile-3.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Thursday, December 24, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:5deg;--y:2px;--s:1.06"><img src="../../assets/calendar/digit-white-2.svg" alt=""></span><span class="cal-dig" style="--r:-5deg;--y:-2px;--s:1.00"><img src="../../assets/calendar/digit-white-badge-4.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Friday, December 25, 2026 · holiday" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-11deg;--y:0px;--s:0.94"><img src="../../assets/calendar/digit-red-2.svg" alt=""></span><span class="cal-dig" style="--r:6deg;--y:-4px;--s:1.03"><img src="../../assets/calendar/digit-red-tile-5.svg" alt=""></span></span>
+    
+    <span class="cal-event hol">Holiday</span>
+  </button><button type="button" class="cal-cell" aria-label="Saturday, December 26, 2026" data-cal-color="cyan">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:0deg;--y:-2px;--s:0.97"><img src="../../assets/calendar/digit-cyan-slab-2.svg" alt=""></span><span class="cal-dig" style="--r:-10deg;--y:3px;--s:1.06"><img src="../../assets/calendar/digit-cyan-badge-6.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Sunday, December 27, 2026" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:11deg;--y:-4px;--s:1.00"><img src="../../assets/calendar/digit-red-slab-2.svg" alt=""></span><span class="cal-dig" style="--r:1deg;--y:1px;--s:0.94"><img src="../../assets/calendar/digit-red-7.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Monday, December 28, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-5deg;--y:3px;--s:1.03"><img src="../../assets/calendar/digit-white-slab-2.svg" alt=""></span><span class="cal-dig" style="--r:12deg;--y:-1px;--s:0.97"><img src="../../assets/calendar/digit-white-slab-8.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Tuesday, December 29, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:6deg;--y:1px;--s:1.06"><img src="../../assets/calendar/digit-white-tile-2.svg" alt=""></span><span class="cal-dig" style="--r:-4deg;--y:-3px;--s:1.00"><img src="../../assets/calendar/digit-white-9.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 30, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-10deg;--y:-1px;--s:0.94"><img src="../../assets/calendar/digit-white-3.svg" alt=""></span><span class="cal-dig" style="--r:7deg;--y:4px;--s:1.03"><img src="../../assets/calendar/digit-white-0.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell today" aria-label="Thursday, December 31, 2026 · today" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:1deg;--y:-3px;--s:0.97"><img src="../../assets/calendar/digit-white-badge-3.svg" alt=""></span><span class="cal-dig" style="--r:-9deg;--y:2px;--s:1.06"><img src="../../assets/calendar/digit-white-tile-1.svg" alt=""></span></span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="cal-spark" aria-hidden="true" focusable="false">
+
+  <path d="M60 8L72 46L112 60L72 74L60 112L48 74L8 60L48 46Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+    <span class="cal-event now">Study · 12</span>
+  </button><span class="cal-cell empty" aria-hidden="true"><span class="cal-num ghost">1</span></span><span class="cal-cell empty" aria-hidden="true"><span class="cal-num ghost">2</span></span><span class="cal-cell empty" aria-hidden="true"><span class="cal-num ghost">3</span></span></div>
+      </div>
+      <aside class="cal-side">
+        <section class="side-paper">
+          <div class="side-head">
+            <span class="stamp" aria-hidden="true"><span class="m">WED</span><span class="d">31</span></span>
+            <div><h3>Today's plan</h3><span class="sub">WED 31 DEC · 3 events</span></div>
+          </div>
+          <ul class="side-sched">
+            <li><b>09:00</b><span>Study · Zettelkasten deck</span><i>12 cards</i></li>
+            <li><b>11:30</b><span>Triage inbox captures</span><i>12 new</i></li>
+            <li><b>15:00</b><span>Sprint 14 review</span><i>4 tickets</i></li>
+          </ul>
+          <div class="side-tags"><span class="mini-tag red">STUDY</span><span class="mini-tag gold">TRIAGE</span><span class="mini-tag paper">SPRINT 14</span></div>
+        </section>
+        <section class="side-ink">
+          <h4>This month</h4>
+          <ul>
+            <li><b>Dec 08</b><span>Holiday · no review scheduled</span></li>
+            <li><b>Dec 25</b><span>Holiday · light day</span></li>
+            <li><b>Sat/Sun</b><span>Weekend colouring — cyan / red</span></li>
+            <li><b>Dec 31</b><span>Today · 3 events · 12 cards due</span></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <h2 class="sec">Mobile calendar</h2>
+  <div class="mobile-zone">
+    <article class="cal-phone" data-cal-phone aria-label="Mobile December 2026 calendar proposal">
+      <div class="p-bg" aria-hidden="true"></div>
+      <span class="p-veil" aria-hidden="true"></span>
+      <div class="pm-content">
+        <div class="pm-head">
+          <span class="cal-month"><img class="month-plate-img" data-cal-month-img src="../../assets/calendar/month-december.svg" alt="December"></span>
+          <span class="pm-year" data-cal-year>2026</span>
+          <span class="spacer"></span>
+          <button class="pm-nav" type="button" data-cal-prev aria-label="Previous month"><span>‹</span></button>
+          <button class="pm-nav" type="button" data-cal-next aria-label="Next month"><span>›</span></button>
+        </div>
+        <div class="weekdays mob" aria-hidden="true"><span class="wd wd-0">MON</span><span class="wd wd-1">TUE</span><span class="wd wd-2">WED</span><span class="wd wd-3">THU</span><span class="wd wd-4">FRI</span><span class="wd wd-5 sat">SAT</span><span class="wd wd-6 sun">SUN</span></div>
+        <div class="cal-grid" role="grid" aria-label="December 2026, Monday to Sunday"><span class="cal-cell empty" aria-hidden="true"><span class="cal-num ghost">30</span></span><button type="button" class="cal-cell" aria-label="Tuesday, December 1, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-5deg;--y:3px;--s:0.97"><img src="../../assets/calendar/digit-white-tile-1.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 2, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:6deg;--y:1px;--s:1.00"><img src="../../assets/calendar/digit-white-2.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Thursday, December 3, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-10deg;--y:-1px;--s:1.03"><img src="../../assets/calendar/digit-white-badge-3.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Friday, December 4, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:1deg;--y:-3px;--s:1.06"><img src="../../assets/calendar/digit-white-slab-4.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Saturday, December 5, 2026" data-cal-color="cyan">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:12deg;--y:4px;--s:0.94"><img src="../../assets/calendar/digit-cyan-5.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Sunday, December 6, 2026" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-4deg;--y:2px;--s:0.97"><img src="../../assets/calendar/digit-red-tile-6.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Monday, December 7, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:7deg;--y:0px;--s:1.00"><img src="../../assets/calendar/digit-white-badge-7.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Tuesday, December 8, 2026 · holiday" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-9deg;--y:-2px;--s:1.03"><img src="../../assets/calendar/digit-red-slab-8.svg" alt=""></span></span>
+    
+    <span class="cal-event hol">Holiday</span>
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 9, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:2deg;--y:-4px;--s:1.06"><img src="../../assets/calendar/digit-white-9.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Thursday, December 10, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:13deg;--y:3px;--s:0.94"><img src="../../assets/calendar/digit-white-tile-1.svg" alt=""></span><span class="cal-dig" style="--r:3deg;--y:-1px;--s:1.03"><img src="../../assets/calendar/digit-white-badge-0.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Friday, December 11, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-3deg;--y:1px;--s:0.97"><img src="../../assets/calendar/digit-white-badge-1.svg" alt=""></span><span class="cal-dig" style="--r:-13deg;--y:-3px;--s:1.06"><img src="../../assets/calendar/digit-white-1.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Saturday, December 12, 2026" data-cal-color="cyan">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:8deg;--y:-1px;--s:1.00"><img src="../../assets/calendar/digit-cyan-tile-1.svg" alt=""></span><span class="cal-dig" style="--r:-2deg;--y:4px;--s:0.94"><img src="../../assets/calendar/digit-cyan-tile-2.svg" alt=""></span></span>
+    
+    <span class="cal-event">2 events</span>
+  </button><button type="button" class="cal-cell" aria-label="Sunday, December 13, 2026" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-8deg;--y:-3px;--s:1.03"><img src="../../assets/calendar/digit-red-1.svg" alt=""></span><span class="cal-dig" style="--r:9deg;--y:2px;--s:0.97"><img src="../../assets/calendar/digit-red-badge-3.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Monday, December 14, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:3deg;--y:4px;--s:1.06"><img src="../../assets/calendar/digit-white-1.svg" alt=""></span><span class="cal-dig" style="--r:-7deg;--y:0px;--s:1.00"><img src="../../assets/calendar/digit-white-tile-4.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Tuesday, December 15, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-13deg;--y:2px;--s:0.94"><img src="../../assets/calendar/digit-white-slab-1.svg" alt=""></span><span class="cal-dig" style="--r:4deg;--y:-2px;--s:1.03"><img src="../../assets/calendar/digit-white-badge-5.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 16, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-2deg;--y:0px;--s:0.97"><img src="../../assets/calendar/digit-white-slab-1.svg" alt=""></span><span class="cal-dig" style="--r:-12deg;--y:-4px;--s:1.06"><img src="../../assets/calendar/digit-white-6.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Thursday, December 17, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:9deg;--y:-2px;--s:1.00"><img src="../../assets/calendar/digit-white-slab-1.svg" alt=""></span><span class="cal-dig" style="--r:-1deg;--y:3px;--s:0.94"><img src="../../assets/calendar/digit-white-slab-7.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Friday, December 18, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-7deg;--y:-4px;--s:1.03"><img src="../../assets/calendar/digit-white-tile-1.svg" alt=""></span><span class="cal-dig" style="--r:10deg;--y:1px;--s:0.97"><img src="../../assets/calendar/digit-white-8.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Saturday, December 19, 2026" data-cal-color="cyan">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:4deg;--y:3px;--s:1.06"><img src="../../assets/calendar/digit-cyan-1.svg" alt=""></span><span class="cal-dig" style="--r:-6deg;--y:-1px;--s:1.00"><img src="../../assets/calendar/digit-cyan-9.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Sunday, December 20, 2026" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-12deg;--y:1px;--s:0.94"><img src="../../assets/calendar/digit-red-badge-2.svg" alt=""></span><span class="cal-dig" style="--r:5deg;--y:-3px;--s:1.03"><img src="../../assets/calendar/digit-red-tile-0.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Monday, December 21, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-1deg;--y:-1px;--s:0.97"><img src="../../assets/calendar/digit-white-tile-2.svg" alt=""></span><span class="cal-dig" style="--r:-11deg;--y:4px;--s:1.06"><img src="../../assets/calendar/digit-white-badge-1.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Tuesday, December 22, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:10deg;--y:-3px;--s:1.00"><img src="../../assets/calendar/digit-white-badge-2.svg" alt=""></span><span class="cal-dig" style="--r:0deg;--y:2px;--s:0.94"><img src="../../assets/calendar/digit-white-2.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 23, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-6deg;--y:4px;--s:1.03"><img src="../../assets/calendar/digit-white-tile-2.svg" alt=""></span><span class="cal-dig" style="--r:11deg;--y:0px;--s:0.97"><img src="../../assets/calendar/digit-white-tile-3.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Thursday, December 24, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:5deg;--y:2px;--s:1.06"><img src="../../assets/calendar/digit-white-2.svg" alt=""></span><span class="cal-dig" style="--r:-5deg;--y:-2px;--s:1.00"><img src="../../assets/calendar/digit-white-badge-4.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Friday, December 25, 2026 · holiday" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-11deg;--y:0px;--s:0.94"><img src="../../assets/calendar/digit-red-2.svg" alt=""></span><span class="cal-dig" style="--r:6deg;--y:-4px;--s:1.03"><img src="../../assets/calendar/digit-red-tile-5.svg" alt=""></span></span>
+    
+    <span class="cal-event hol">Holiday</span>
+  </button><button type="button" class="cal-cell" aria-label="Saturday, December 26, 2026" data-cal-color="cyan">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:0deg;--y:-2px;--s:0.97"><img src="../../assets/calendar/digit-cyan-slab-2.svg" alt=""></span><span class="cal-dig" style="--r:-10deg;--y:3px;--s:1.06"><img src="../../assets/calendar/digit-cyan-badge-6.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Sunday, December 27, 2026" data-cal-color="red">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:11deg;--y:-4px;--s:1.00"><img src="../../assets/calendar/digit-red-slab-2.svg" alt=""></span><span class="cal-dig" style="--r:1deg;--y:1px;--s:0.94"><img src="../../assets/calendar/digit-red-7.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Monday, December 28, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-5deg;--y:3px;--s:1.03"><img src="../../assets/calendar/digit-white-slab-2.svg" alt=""></span><span class="cal-dig" style="--r:12deg;--y:-1px;--s:0.97"><img src="../../assets/calendar/digit-white-slab-8.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Tuesday, December 29, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:6deg;--y:1px;--s:1.06"><img src="../../assets/calendar/digit-white-tile-2.svg" alt=""></span><span class="cal-dig" style="--r:-4deg;--y:-3px;--s:1.00"><img src="../../assets/calendar/digit-white-9.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell" aria-label="Wednesday, December 30, 2026" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:-10deg;--y:-1px;--s:0.94"><img src="../../assets/calendar/digit-white-3.svg" alt=""></span><span class="cal-dig" style="--r:7deg;--y:4px;--s:1.03"><img src="../../assets/calendar/digit-white-0.svg" alt=""></span></span>
+    
+    
+  </button><button type="button" class="cal-cell today" aria-label="Thursday, December 31, 2026 · today" data-cal-color="white">
+    <span class="cal-num" aria-hidden="true"><span class="cal-dig" style="--r:1deg;--y:-3px;--s:0.97"><img src="../../assets/calendar/digit-white-badge-3.svg" alt=""></span><span class="cal-dig" style="--r:-9deg;--y:2px;--s:1.06"><img src="../../assets/calendar/digit-white-tile-1.svg" alt=""></span></span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="cal-spark" aria-hidden="true" focusable="false">
+
+  <path d="M60 8L72 46L112 60L72 74L60 112L48 74L8 60L48 46Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+    <span class="cal-event now">Study · 12</span>
+  </button><span class="cal-cell empty" aria-hidden="true"><span class="cal-num ghost">1</span></span><span class="cal-cell empty" aria-hidden="true"><span class="cal-num ghost">2</span></span><span class="cal-cell empty" aria-hidden="true"><span class="cal-num ghost">3</span></span></div>
+        <section class="pm-notes" aria-label="Month notes">
+          <div class="pm-notes-head">
+            <h3><button type="button" class="cal-month-toggle" data-cal-month-title aria-pressed="false" title="Show the whole month">December notes</button></h3>
+            <span class="mini-tag gold" data-cal-count>FROM TODAY · 3</span>
+          </div>
+          <div class="pm-scroll" tabindex="0" role="region" aria-label="Month notes, scrollable list">
+            <article class="pm-note red is-today"><span class="note-flag">★ TODAY</span><b>Wed 31 · 09:00 Study block — FSRS scheduler</b><span>TODAY · 12 DUE · LINKED NOTE “FSRS SCHEDULER”</span></article>
+            <article class="pm-note is-today"><span class="note-flag">★ TODAY</span><b>Wed 31 · 11:30 Triage inbox captures</b><span>TODAY · 12 NEW · INBOX</span></article>
+            <article class="pm-note is-today"><span class="note-flag">★ TODAY</span><b>Wed 31 · 15:00 Sprint 14 review</b><span>TODAY · 4 TICKETS · DUE JAN 08</span></article>
+          </div>
+        </section>
+      </div>
+      <nav class="m-nav" aria-label="Mobile primary navigation example" data-initial-slot="calendar">
+        <a class="m-nav__item" href="#today"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h12l4 4v11H4z"/><path d="M12 8l1.7 3.4L17 13l-3.3 1.6L12 18l-1.7-3.4L7 13l3.3-1.6z" fill="currentColor" stroke="none"/></g>
+</svg><span class="m-nav__label">Today</span></a>
+        <a class="m-nav__item" href="#inbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg><span class="m-nav__label">Inbox</span></a>
+        <button class="m-nav__item" type="button" data-nav-id="hub" aria-haspopup="true" aria-expanded="false" aria-label="Open menu hub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18M3 12h18M3 18h18"/></g>
+</svg><span class="m-nav__label">Menu</span></button>
+        <a class="m-nav__item" href="#study"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg><span class="m-nav__label">Study</span></a>
+        <a class="m-nav__item" href="#calendar" data-nav-id="calendar" data-slot="last" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h13l3 3v11H4z"/><path d="M4 11h16M8 3v4M16 3v4"/></g>
+</svg><span class="m-nav__label">Calendar</span></a>
+      </nav>
+      <div class="hub-layer" data-hub hidden>
+    <div class="hub-scrim" data-hub-close aria-hidden="true"></div>
+    <nav class="hub-menu" aria-label="More sections">
+      <a class="hub-plate" href="#projects" data-hub-plate data-dest="projects" style="order:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z"/></g>
+</svg><span>Projects</span></a>
+      <a class="hub-plate" href="#knowledge" data-hub-plate data-dest="knowledge" style="order:2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h1M3.5 12h1M3.5 18h1"/></g>
+</svg><span>Knowledge</span></a>
+      <a class="hub-plate" href="#calendar" data-hub-plate data-dest="calendar" style="order:3" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h13l3 3v11H4z"/><path d="M4 11h16M8 3v4M16 3v4"/></g>
+</svg><span>Calendar</span></a>
+      <a class="hub-plate" href="#profile" data-hub-plate data-dest="profile" style="order:4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.2"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></g>
+</svg><span>Profile</span></a>
+      <button class="hub-plate red" type="button" data-hub-plate data-dest="capture" style="order:5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 4v16M4 12h16"/></g>
+</svg><span>Capture</span></button>
+      <a class="hub-plate" href="#workspace" data-hub-plate data-dest="workspace" style="order:6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></g>
+</svg><span>Workspace</span></a>
+      <a class="hub-plate" href="#notes" data-hub-plate data-dest="notes" style="order:3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span>Notes</span></a>
+    </nav>
+  </div>
+    </article>
+    <div class="mz-side">
+      <div class="legend">
+        <span class="legend-item day"><span class="lgnum"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 92" aria-hidden="true" focusable="false">
+
+  <path d="M20 16 L72 10 L62 88 L8 94 Z" fill="#0a0a0a" opacity=".6"/>
+  <path d="M12 8 L66 2 L56 80 L0 86 Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M12 8 L66 2 L64 16 L10 22 Z" fill="#ffffff"/>
+  
+  <text x="35" y="67" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="58" font-weight="900" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="9" stroke-linejoin="miter">3</text>
+  <text x="33" y="64" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="58" font-weight="900" fill="#ffffff" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="miter" paint-order="stroke fill">3</text>
+</svg></span><b>Weekday · white</b></span>
+        <span class="legend-item sat"><span class="lgnum"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 92" aria-hidden="true" focusable="false">
+
+  <circle cx="39" cy="49" r="33" fill="#0a0a0a" opacity=".6"/>
+  <circle cx="35" cy="45" r="32" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="4"/>
+  <path d="M11 27 A32 32 0 0 1 35 13" fill="none" stroke="#35ddf0" stroke-width="4"/>
+  
+  <text x="37" y="67" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="56" font-weight="900" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="9" stroke-linejoin="miter">5</text>
+  <text x="35" y="64" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="56" font-weight="900" fill="#35ddf0" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="miter" paint-order="stroke fill">5</text>
+</svg></span><b>Saturday · cyan</b></span>
+        <span class="legend-item sun"><span class="lgnum"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 92" aria-hidden="true" focusable="false">
+
+  <path d="M12 10 H54 L70 26 V90 H12 Z" fill="#0a0a0a" opacity=".6"/>
+  <path d="M6 4 H50 L66 20 V84 H6 Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M50 4 L66 20 H54 Z" fill="#e60012"/>
+  
+  <text x="37" y="71" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="62" font-weight="900" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="9" stroke-linejoin="miter">6</text>
+  <text x="35" y="68" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="62" font-weight="900" fill="#e60012" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="miter" paint-order="stroke fill">6</text>
+</svg></span><b>Sunday / holiday · red</b></span>
+      </div>
+      <div class="rules-2">
+        <div class="rule">
+          <h3>Assets</h3>
+          <ul>
+            <li><code>calendar/digit-{white,cyan,red}-0…9.svg</code> — outlined digits; <code>-tile-</code>, <code>-badge-</code>, <code>-slab-</code> variants add ink cards, round badges and slanted plates in the same colour.</li>
+            <li><code>calendar/weekday-mon…sun.svg</code> plus <code>-display-</code>, <code>-sans-</code>, <code>-slab-</code> variants — four lettering styles per weekday in white / cyan Sat / red Sun.</li>
+            <li><code>calendar/month-december.svg</code> — ransom month plate; <code>month-frame.svg</code> blank for dynamic text.</li>
+            <li>Backdrops: <code>bg-calendar-skyline.png</code> (9:16) + <code>-wide.png</code> (16:9).</li>
+          </ul>
+        </div>
+        <div class="rule">
+          <h3>Runtime rule</h3>
+          <ul>
+            <li><code>dow === 6</code> → cyan.</li>
+            <li><code>dow === 0 || holidays.has(isoDate)</code> → red.</li>
+            <li>otherwise white; <code>today</code> adds gold spark + gold frame.</li>
+            <li>Holidays come from workspace calendar settings (demo: Dec 8 and Dec 25).</li>
+            <li>Day buttons keep <code>aria-label</code> with full date/status; SVG digits are decorative.</li>
+          </ul>
+        </div>
+        <div class="rule">
+          <h3>Contrast &amp; touch</h3>
+          <ul>
+            <li>Digits carry ink + paper outlines and offset shadows so they stay readable over both sky and skyline.</li>
+            <li>Cell target fills its grid row (≥44px tall even at 390px width), visible cyan focus ring.</li>
+            <li>Veil over the backdrop keeps skyline atmosphere while event chips sit on solid paper/gold/red tags.</li>
+            <li>Weekend accents are decorative/status only — cyan never body text on paper.</li>
+          </ul>
+        </div>
+        <div class="rule">
+          <h3>Mobile structure</h3>
+          <ul>
+            <li><code>pm-head</code> month plate + year · 44px prev/next month buttons · weekday strip 14px · grid auto 58px rows (5 or 6 weeks).</li>
+            <li><code>pm-notes</code>: default lists only items from today onward in the month, nearest first; tap a day to filter that day (tap again → whole month); tap the month title to toggle whole month; prev/next month resets the filter. Notes marked TODAY with a gold flag; no FAB here (Notes page owns it).</li>
+            <li>Bar 80px with the single floating red focus circle and 68px ink cut-out; no FAB here — the quick-note FAB lives only on the mobile Notes page, and capture is reachable from the hub menu.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mz-note">
+        <h3>Hierarchy check</h3>
+        <ul>
+          <li><b>Primary:</b> the day numerals dominate — ransom digits mixing outline, ink tile, badge and slab at <b>32px (mobile) / 66px (web)</b> over the dark skyline with ink + paper outlines, each digit with its own angle and lift.</li>
+          <li><b>Secondary:</b> the month plate and weekday labels set the frame; <b>today</b> is singled out by the gold frame + spark (shape cue, never colour alone).</li>
+          <li><b>Tertiary:</b> schedule and events sit on opaque paper/gold tags; the red-deep/cyan/red colouring is reserved for weekend + holiday status, so it cannot compete with actions.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>design/mementos-p5/27-calendar-v2.html · reworks 18-view-calendar · assets: calendar digits, weekdays, month plate, skyline backdrops, CSS</span>
+    <span>Local assets only · no external URLs</span>
+  </footer>
+</main>
+<script>
+(function () {
+  // Interactive mobile calendar: default remaining from today; day tap filters that day; tap day again or month title shows whole month; prev/next month arrows.
+
+  (function () {
+    var CAL_EVENTS = [{"date":"2026-12-08","time":"","title":"Holiday — rest day","meta":"HOLIDAY · NO REVIEW SCHEDULED","red":false},{"date":"2026-12-12","time":"09:00","title":"Study block — FSRS scheduler","meta":"SATURDAY · 6 CARDS DUE","red":false},{"date":"2026-12-17","time":"13:00","title":"Weekly review","meta":"REFLECTION NOTE · LINKED PROJECT","red":false},{"date":"2026-12-22","time":"","title":"Ship incremental indexing","meta":"DEADLINE · PROJECT SPARK-14","red":false},{"date":"2026-12-25","time":"","title":"Holiday — light day","meta":"HOLIDAY · NO REVIEW SCHEDULED","red":false},{"date":"2026-12-29","time":"18:00","title":"Review flashcards","meta":"TASK · 12 DUE · ZETTELKASTEN","red":false},{"date":"2026-12-31","time":"09:00","title":"Study block — FSRS scheduler","meta":"TODAY · 12 DUE · LINKED NOTE “FSRS SCHEDULER”","red":true},{"date":"2026-12-31","time":"11:30","title":"Triage inbox captures","meta":"TODAY · 12 NEW · INBOX","red":false},{"date":"2026-12-31","time":"15:00","title":"Sprint 14 review","meta":"TODAY · 4 TICKETS · DUE JAN 08","red":false},{"date":"2027-01-04","time":"10:00","title":"Sprint 15 kickoff","meta":"REMINDER · SYNCED TO CALENDAR","red":false},{"date":"2027-01-08","time":"09:00","title":"Review 32 due cards","meta":"STUDY · FSRS","red":false},{"date":"2027-01-12","time":"09:30","title":"Renew domain","meta":"REMINDER · #ADMIN","red":false},{"date":"2027-01-22","time":"16:00","title":"Sprint 15 ends","meta":"MILESTONE · SPRINT 15","red":false}];
+    var CAL_TODAY = '2026-12-31';
+    var CAL_HOLIDAYS = { '2026-12-08': true, '2026-12-25': true };
+    var CAL_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+    var CAL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var CAL_PAIRS = [['outline', 'tile'], ['tile', 'outline'], ['badge', 'outline'], ['slab', 'badge'], ['outline', 'outline'], ['tile', 'tile'], ['slab', 'outline'], ['badge', 'tile'], ['outline', 'badge'], ['slab', 'slab'], ['tile', 'badge']];
+    var CAL_SINGLE = ['tile', 'outline', 'badge', 'slab', 'outline', 'tile', 'badge', 'slab', 'outline'];
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function isoOf(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+    function dayStyles(n) {
+      if (n < 10) return [CAL_SINGLE[(n - 1) % CAL_SINGLE.length], 'outline'];
+      return CAL_PAIRS[(n * 3 + 2) % CAL_PAIRS.length];
+    }
+    function dayColor(y, m, d) {
+      var iso = isoOf(y, m, d);
+      var dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+      if (CAL_HOLIDAYS[iso] || dow === 0) return 'red';
+      if (dow === 6) return 'cyan';
+      return 'white';
+    }
+    function digitsHtml(n, color) {
+      var styles = dayStyles(n);
+      return String(n).split('').map(function (ch, i) {
+        var style = styles[i % styles.length];
+        var file = style === 'outline' ? 'digit-' + color + '-' + ch + '.svg' : 'digit-' + color + '-' + style + '-' + ch + '.svg';
+        var rot = ((((n * 11 + i * 17 - 3) % 27) + 27) % 27) - 13;
+        var lift = ((((n * 7 + i * 5) % 9) + 9) % 9) - 4;
+        var sc = (0.94 + (((n + i * 3) % 5) * 0.03)).toFixed(2);
+        return '<span class="cal-dig" style="--r:' + rot + 'deg;--y:' + lift + 'px;--s:' + sc + '"><img src="../../assets/calendar/' + file + '" alt=""></span>';
+      }).join('');
+    }
+    function eventsFor(y, m) {
+      var prefix = y + '-' + pad2(m + 1);
+      return CAL_EVENTS.filter(function (ev) { return ev.date.indexOf(prefix) === 0; });
+    }
+    document.querySelectorAll('.cal-phone').forEach(function (root) {
+      var grid = root.querySelector('.cal-grid');
+      if (!grid) return;
+      var notesEl = root.querySelector('.pm-notes, .m-notes');
+      var scrollEl = root.querySelector('.pm-scroll, .m-scroll');
+      var titleBtn = root.querySelector('[data-cal-month-title]');
+      var countEl = root.querySelector('[data-cal-count]');
+      var monthImg = root.querySelector('[data-cal-month-img]');
+      var yearEl = root.querySelector('[data-cal-year]');
+      var prevBtn = root.querySelector('[data-cal-prev]');
+      var nextBtn = root.querySelector('[data-cal-next]');
+      if (!notesEl || !scrollEl) return;
+      var noteCls = notesEl.classList.contains('pm-notes') ? 'pm-note' : 'm-note';
+      var viewY = 2026, viewM = 11;
+      var mode = 'remaining';
+      var selectedDay = null;
+      function isRealMonth() { return viewY === 2026 && viewM === 11; }
+      function parseDate(iso) { var p = iso.split('-').map(Number); return { y: p[0], m: p[1] - 1, d: p[2] }; }
+      function renderGrid() {
+        var firstDow = new Date(Date.UTC(viewY, viewM, 1)).getUTCDay();
+        var lead = (firstDow + 6) % 7;
+        var daysInMonth = new Date(Date.UTC(viewY, viewM + 1, 0)).getUTCDate();
+        var prevDays = new Date(Date.UTC(viewY, viewM, 0)).getUTCDate();
+        var monthPrefix = viewY + '-' + pad2(viewM + 1);
+        var evs = eventsFor(viewY, viewM);
+        var cells = '';
+        for (var i = 0; i < lead; i++) cells += '<span class="cal-cell empty" aria-hidden="true"><span class="cal-ghost">' + (prevDays - lead + 1 + i) + '</span></span>';
+        for (var d = 1; d <= daysInMonth; d++) {
+          var iso = isoOf(viewY, viewM, d);
+          var color = dayColor(viewY, viewM, d);
+          var today = iso === CAL_TODAY;
+          var picked = selectedDay === iso;
+          var label = CAL_DAYS[new Date(Date.UTC(viewY, viewM, d)).getUTCDay()] + ' ' + d + ' ' + CAL_MONTHS[viewM].charAt(0).toUpperCase() + CAL_MONTHS[viewM].slice(1) + ' ' + viewY + (today ? ' · today' : '') + (CAL_HOLIDAYS[iso] ? ' · holiday' : '');
+          var extra = today ? '<span class="cal-ev now">STUDY · 12</span>' : CAL_HOLIDAYS[iso] ? '<span class="cal-ev hol">HOLIDAY</span>' : '';
+          var spark = today ? '<img class="cal-spark" src="../../assets/decor/spark-gold.svg" alt="">' : '';
+          cells += '<button class="cal-cell' + (today ? ' today' : '') + (picked ? ' selected' : '') + '" type="button" aria-label="' + label + '" aria-pressed="' + picked + '" data-cal-day="' + iso + '" data-cal-color="' + color + '"><span class="cal-num">' + digitsHtml(d, color) + '</span>' + spark + extra + '</button>';
+        }
+        var used = lead + daysInMonth;
+        var trail = (7 - (used % 7)) % 7;
+        for (var g = 1; g <= trail; g++) cells += '<span class="cal-cell empty" aria-hidden="true"><span class="cal-ghost">' + g + '</span></span>';
+        grid.innerHTML = cells;
+        grid.setAttribute('aria-label', CAL_MONTHS[viewM].charAt(0).toUpperCase() + CAL_MONTHS[viewM].slice(1) + ' ' + viewY);
+        grid.querySelectorAll('[data-cal-day]').forEach(function (cell) {
+          cell.addEventListener('click', function () {
+            var iso = cell.getAttribute('data-cal-day');
+            if (mode === 'day' && selectedDay === iso) { mode = 'all'; selectedDay = null; }
+            else { mode = 'day'; selectedDay = iso; }
+            render();
+          });
+        });
+      }
+      function renderList() {
+        var monthName = CAL_MONTHS[viewM].charAt(0).toUpperCase() + CAL_MONTHS[viewM].slice(1);
+        var evs = eventsFor(viewY, viewM);
+        var list;
+        if (mode === 'day' && selectedDay) {
+          list = evs.filter(function (ev) { return ev.date === selectedDay; });
+        } else if (mode === 'all' || !isRealMonth()) {
+          list = evs.slice();
+        } else {
+          list = evs.filter(function (ev) { return ev.date >= CAL_TODAY; });
+        }
+        list.sort(function (a, b) { return (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time); });
+        if (titleBtn) {
+          titleBtn.textContent = monthName + ' notes';
+          titleBtn.setAttribute('aria-pressed', String(mode === 'all'));
+        }
+        if (countEl) {
+          if (mode === 'day' && selectedDay) {
+            var pd = parseDate(selectedDay);
+            countEl.textContent = CAL_DAYS[new Date(Date.UTC(pd.y, pd.m, pd.d)).getUTCDay()].slice(0, 3).toUpperCase() + ' ' + pd.d + ' · ' + list.length;
+          } else if (mode === 'all' || !isRealMonth()) {
+            countEl.textContent = 'WHOLE MONTH · ' + list.length;
+          } else {
+            countEl.textContent = 'FROM TODAY · ' + list.length;
+          }
+        }
+        if (!list.length) {
+          var msg1, msg2;
+          if (mode === 'day' && selectedDay) {
+            var dt = parseDate(selectedDay);
+            msg1 = 'Nothing on ' + CAL_DAYS[new Date(Date.UTC(dt.y, dt.m, dt.d)).getUTCDay()] + ' ' + dt.d + ' ' + CAL_MONTHS[dt.m].slice(0, 3).replace(/^./, function (c) { return c.toUpperCase(); }) + '.';
+            msg2 = 'Tap the day again or the month title to see the whole month.';
+          } else {
+            msg1 = 'Nothing scheduled in ' + monthName + ' ' + viewY + '.';
+            msg2 = 'Use the arrows to change month, or create a task / reminder from Notes.';
+          }
+          scrollEl.innerHTML = '<div class="cal-empty-card"><b>' + msg1 + '</b><span>' + msg2 + '</span></div>';
+        } else {
+          scrollEl.innerHTML = list.map(function (ev) {
+            var isToday = ev.date === CAL_TODAY;
+            var p = parseDate(ev.date);
+            var when = CAL_DAYS[new Date(Date.UTC(p.y, p.m, p.d)).getUTCDay()].slice(0, 3) + ' ' + p.d + (ev.time ? ' · ' + ev.time : '');
+            return '<article class="' + noteCls + (ev.red ? ' red' : '') + (isToday ? ' is-today' : '') + '">' +
+              (isToday ? '<span class="note-flag">★ TODAY</span>' : '') +
+              '<b>' + when + ' ' + ev.title + '</b><span>' + ev.meta + '</span></article>';
+          }).join('');
+        }
+        scrollEl.scrollTop = 0;
+      }
+      function renderHeader() {
+        var name = CAL_MONTHS[viewM];
+        if (monthImg) { monthImg.src = '../../assets/calendar/month-' + name + '.svg'; monthImg.alt = name.charAt(0).toUpperCase() + name.slice(1); }
+        if (yearEl) yearEl.textContent = String(viewY);
+      }
+      function render() { renderHeader(); renderGrid(); renderList(); }
+      if (titleBtn) {
+        titleBtn.addEventListener('click', function () {
+          if (mode !== 'all') { mode = 'all'; selectedDay = null; }
+          else if (isRealMonth()) { mode = 'remaining'; selectedDay = null; }
+          render();
+        });
+      }
+      function shiftMonth(delta) {
+        viewM += delta;
+        if (viewM < 0) { viewM = 11; viewY -= 1; }
+        if (viewM > 11) { viewM = 0; viewY += 1; }
+        selectedDay = null;
+        mode = isRealMonth() ? 'remaining' : 'all';
+        render();
+      }
+      if (prevBtn) prevBtn.addEventListener('click', function () { shiftMonth(-1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { shiftMonth(1); });
+      render();
+    });
+  })();
+  
+
+  var HUB_ORDER = { projects: 1, knowledge: 2, calendar: 3, profile: 4, capture: 5, workspace: 6 };
+  document.querySelectorAll('.cal-phone').forEach(function (phone) {
+    var nav = phone.querySelector('.m-nav');
+    var layer = phone.querySelector('[data-hub]');
+    if (!nav || !layer) return;
+    var hubBtn = nav.querySelector('[data-nav-id="hub"]');
+    var slotEl = nav.querySelector('[data-slot="last"]');
+    if (!hubBtn || !slotEl) return;
+    var plates = Array.prototype.slice.call(layer.querySelectorAll('[data-hub-plate]'));
+    var plateByDest = {};
+    plates.forEach(function (p) { plateByDest[p.getAttribute('data-dest')] = p; });
+    var slotDest = nav.getAttribute('data-initial-slot') || 'notes';
+    phone.dataset.slotDest = slotDest;
+    phone.dataset.prevNav = slotDest;
+    var bgEls = Array.prototype.slice.call(phone.querySelectorAll('.p-content, .p-fab, .pm-content, .pf-phone .p-content, .sp-phone .p-content'));
+    function syncPlates() {
+      plates.forEach(function (p) {
+        var dest = p.getAttribute('data-dest');
+        p.hidden = dest === slotDest;
+        if (dest === 'notes') p.style.order = String(HUB_ORDER[slotDest] || 1);
+      });
+    }
+    function setCurrent(el) {
+      nav.querySelectorAll('[data-nav-id]').forEach(function (n) { n.removeAttribute('aria-current'); });
+      if (el) el.setAttribute('aria-current', 'page');
+    }
+    function setOpen(open, refocus) {
+      layer.hidden = !open;
+      phone.classList.toggle('hub-open', open);
+      hubBtn.setAttribute('aria-expanded', String(open));
+      bgEls.forEach(function (el) { el.inert = open; });
+      if (open) {
+        var cur = nav.querySelector('[aria-current="page"]');
+        if (cur && cur !== hubBtn) phone.dataset.prevNav = cur.getAttribute('data-nav-id');
+        setCurrent(hubBtn);
+        var first = plates.filter(function (p) { return !p.hidden; })[0];
+        if (first) first.focus();
+      } else {
+        if (hubBtn.getAttribute('aria-current') === 'page') {
+          var prev = phone.dataset.prevNav || slotDest;
+          var t = nav.querySelector('[data-nav-id="' + prev + '"]');
+          setCurrent(t || slotEl);
+        }
+        if (refocus) hubBtn.focus();
+      }
+    }
+    function setSlot(dest) {
+      if (!plateByDest[dest]) return false;
+      if (dest === slotDest) return true;
+      var plate = plateByDest[dest];
+      var svg = plate.querySelector('svg');
+      var label = plate.querySelector('span').textContent;
+      slotEl.innerHTML = (svg ? svg.outerHTML : '') + '<span class="m-nav__label">' + label + '</span>';
+      slotEl.setAttribute('data-nav-id', dest);
+      slotEl.setAttribute('href', '#' + dest);
+      slotDest = dest;
+      phone.dataset.slotDest = dest;
+      phone.dataset.prevNav = dest;
+      syncPlates();
+      return true;
+    }
+    syncPlates();
+    if (!layer.hidden) {
+      phone.classList.add('hub-open');
+      hubBtn.setAttribute('aria-expanded', 'true');
+      bgEls.forEach(function (el) { el.inert = true; });
+    }
+    hubBtn.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      setOpen(layer.hidden, !layer.hidden);
+    });
+    layer.querySelector('[data-hub-close]').addEventListener('click', function () { setOpen(false, true); });
+    plates.forEach(function (p) {
+      p.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var dest = p.getAttribute('data-dest');
+        if (dest === 'capture') {
+          setOpen(false, false);
+          var t = nav.querySelector('[aria-current="page"]') || slotEl;
+          if (t) t.focus();
+          return;
+        }
+        setSlot(dest);
+        setOpen(false, false);
+        setCurrent(slotEl);
+        slotEl.focus();
+      });
+    });
+    nav.addEventListener('click', function (ev) {
+      var item = ev.target.closest('[data-nav-id]');
+      if (!item || !nav.contains(item) || item === hubBtn) return;
+      if (item.tagName === 'A') ev.preventDefault();
+      setCurrent(item);
+      phone.dataset.prevNav = item.getAttribute('data-nav-id');
+      if (item === slotEl) phone.dataset.slotDest = slotEl.getAttribute('data-nav-id');
+      if (!layer.hidden) setOpen(false, false);
+    });
+    phone.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !layer.hidden) { ev.preventDefault(); setOpen(false, true); }
+    });
+  });
+  
+})();
+</script>
+</body>
+</html>

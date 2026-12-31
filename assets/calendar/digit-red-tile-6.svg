@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="92" viewBox="0 0 72 92" aria-label="6">
+
+  <path d="M12 10 H54 L70 26 V90 H12 Z" fill="#0a0a0a" opacity=".6"/>
+  <path d="M6 4 H50 L66 20 V84 H6 Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M50 4 L66 20 H54 Z" fill="#e60012"/>
+  
+  <text x="37" y="71" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="62" font-weight="900" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="9" stroke-linejoin="miter">6</text>
+  <text x="35" y="68" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="62" font-weight="900" fill="#e60012" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="miter" paint-order="stroke fill">6</text>
+</svg>

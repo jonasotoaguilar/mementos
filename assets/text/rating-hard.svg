@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="54" viewBox="0 0 148 54" role="img" aria-label="HARD">
+
+  <path d="M34 12H142L148 32L142 52H12L6 32Z" fill="#0a0a0a"/>
+  <path d="M30 7H138L144 27L138 47H8L2 27Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M114 7L138 7L144 27L122 31Z" fill="#0a0a0a" opacity=".95"/><path d="M30 42L88 12" stroke="#0a0a0a" stroke-width="3" opacity=".75"/>
+  <g transform="translate(70 27) skewX(-8) translate(-70 -27)">
+    <text x="70" y="36.36" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="26" font-weight="900" fill="#ffffff" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="miter" paint-order="stroke fill" letter-spacing="0.5">HARD</text>
+  </g>
+</svg>

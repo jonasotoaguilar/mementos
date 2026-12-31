@@ -1,0 +1,77 @@
+{
+  "title": "Mementos — Final design system, assets & final views (v2)",
+  "brief": "FINAL collection only: Mk II icon (21), game-style asset sheet (22), per-page mobile+web backgrounds (23), nav/FAB components (24), final web proposal with all 8 rail views and New creation menu (25), final mobile trio (26), calendar v2 (27), mobile all-views atlas (28), profile command-menu dossier (29), study & projects v2 (30). Earlier 01–20 exploration artboards remain on disk but are not listed in the canvas.",
+  "feature": "odd/tasks/persona5-ui-design.md",
+  "artboards": [
+    {
+      "file": "21-icon-v2.html",
+      "title": "Mementos icon Mk II — worked cut-paper M, gold spark, variants, sizes, surfaces",
+      "tradeoff": "More worked mark (halftone, ring arcs, diagonal band, hard ink shadow) with vector + generated raster hero; six variants cover ink, paper, mono, favicon and maskable PWA.",
+      "width": 1440,
+      "height": 2855
+    },
+    {
+      "file": "22-asset-sheet.html",
+      "title": "Game-style asset sheet — numbers, buttons, FABs, sticker text, icons, bubbles, decor, patterns",
+      "tradeoff": "One dense reference sheet trades browse-ability for a single-pass inventory of every usable asset; mobile and web variants share the same SVGs and CSS classes.",
+      "width": 1440,
+      "height": 5900
+    },
+    {
+      "file": "23-backgrounds-gallery.html",
+      "title": "Background system — per-page mobile (9:16) and web (16:9) backdrops with scrims",
+      "tradeoff": "Ten original page backdrops ship as portrait + wide pairs; each page gets its own room while scrims, blur and saturation rules keep text legible.",
+      "width": 1440,
+      "height": 4680
+    },
+    {
+      "file": "24-components-nav-fab.html",
+      "title": "Components proposal — mobile nav, web rail, FABs and disorderly chrome",
+      "tradeoff": "Adds P5 disorder to chrome only (skew plates, ransom labels, hard shadows) while keeping the locked straight-bar nav spec, 44px targets and visible focus.",
+      "width": 1440,
+      "height": 2700
+    },
+    {
+      "file": "25-web-final-v2.html",
+      "title": "FINAL PROPOSAL v2 (web) — Split Command with all 8 rail views, Mk II icon, per-page backdrops and new asset system",
+      "tradeoff": "Interactive desktop final: collapsible rail, per-page backdrops, sticker chrome, scrims, top-bar Capture sheet (no web FAB), P5 command-menu Profile, PRD-grounded Study and Kanban Projects; supersedes 09 visually.",
+      "width": 1440,
+      "height": 2019
+    },
+    {
+      "file": "26-mobile-final-v2.html",
+      "title": "FINAL PROPOSAL v2 (mobile) — three phones with per-page backdrops, locked floating-focus nav and Capture FAB",
+      "tradeoff": "Shows Today, Notes and Study with their own backdrops, the locked 80px straight bar with floating 56px red focus circle + 68px ink cut-out, and FAB raised to bottom:128px so it never collides; supersedes 02 visually.",
+      "width": 1440,
+      "height": 1844
+    },
+    {
+      "file": "27-calendar-v2.html",
+      "title": "Calendar v2 proposal — skyline backdrop, ransom digits white/cyan/red, fixed mobile grid + scrollable month notes",
+      "tradeoff": "Reworks the calendar after the reference: giant white day digits, cyan Saturdays, red Sundays/holidays over the night skyline, month ransom tiles; mobile keeps the calendar fixed and scrolls only month notes.",
+      "width": 1440,
+      "height": 2207
+    },
+    {
+      "file": "28-mobile-all-views.html",
+      "title": "FINAL PROPOSAL v2 (mobile atlas) — all 10 scenes: Today, Inbox, Notes, Projects, Study, Calendar, Profile, Workspace, Capture, Title",
+      "tradeoff": "Complete mobile coverage in one board; every scene has its own backdrop, hierarchy and interaction (nav tabs, reveal answer, profile command menu, scroll notes) with FAB only where it fits.",
+      "width": 1440,
+      "height": 5511
+    },
+    {
+      "file": "29-profile-v2.html",
+      "title": "Profile v2 — P5 command-menu dossier with editable identity and focus-driven detail block",
+      "tradeoff": "Replaces the flat LV card with a cut-paper portrait, ransom name and visible menu of all five sections; editable name/handle/birthday/derived age/timezone/bio update both web and mobile mockups.",
+      "width": 1440,
+      "height": 2258
+    },
+    {
+      "file": "30-study-projects-v2.html",
+      "title": "Study & Projects v2 — PRD-grounded 7 study modes + agile Kanban lenses (Board, Backlog, Roadmap, Ticket)",
+      "tradeoff": "Study follows STUDY-01..06 (FSRS, 7 modes, reveal answer, XP/interval hints); Projects follows PROJ-01..04/GH-03..05 with WIP counters, independent Blocked flag, linked-note ticket and publish guard.",
+      "width": 1440,
+      "height": 3274
+    }
+  ]
+}

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Final proposal: Split Command × Tactical HUD</title>
+<style>
+  :root{
+    --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF; --red:#E60012; --red-deep:#B00010;
+    --cyan:#35DDF0; --gold:#FFD23F; --meta-paper:#5A5752; --meta-ink:#B8B4AB;
+    --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:26px 40px 44px;position:relative;overflow:hidden}
+  /* header */
+  .dir-head{display:flex;gap:20px;align-items:flex-start;position:relative;z-index:1}
+  .letter{flex:0 0 auto;width:78px;height:78px;display:grid;place-items:center;background:var(--red);color:var(--white);
+    border:3px solid var(--paper);box-shadow:5px 5px 0 var(--paper);font-family:var(--display);font-size:50px;line-height:1;
+    transform:rotate(-4deg) skewX(-6deg)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 6px}
+  .final-tag{display:inline-block;background:var(--red);color:var(--white);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--paper);
+    font-family:var(--display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;transform:rotate(-1.5deg);margin:0 0 8px}
+  .dir-head h1{font-family:var(--display);font-size:clamp(34px,4.4vw,58px);line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white)}
+  .dir-head h1 em{font-family:var(--serif);font-style:italic;color:var(--gold);text-transform:none;font-size:.88em}
+  .concept{max-width:730px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+  .concept b{color:var(--white)}
+  .tradeoff{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);
+    box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(1.2deg)}
+  .tradeoff b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+  .tradeoff p{margin:0;font-size:13px;line-height:1.45}
+  .moves{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 18px;padding:0;position:relative;z-index:1}
+  .moves li{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);
+    padding:6px 11px;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .moves li:nth-child(2n){transform:rotate(-1.2deg)}
+  .moves li:nth-child(2n+1){transform:rotate(1deg)}
+  /* desktop mock */
+  .desktop-mock{position:relative;width:1360px;height:820px;margin:0 auto;background:var(--ink);border:2px solid var(--paper);
+    box-shadow:8px 8px 0 var(--red);overflow:hidden}
+  .rings{position:absolute;inset:0;background:var(--ink);pointer-events:none;overflow:hidden}
+  .rings::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(24deg,transparent 0 28%,rgba(230,0,18,.75) 28% 30%,transparent 30% 100%),
+    linear-gradient(-38deg,transparent 0 52%,rgba(245,241,232,.5) 52% 53.2%,transparent 53.2% 100%),
+    linear-gradient(112deg,transparent 0 62%,rgba(230,0,18,.6) 62% 63.4%,transparent 63.4% 100%)}
+  .rings::after{content:"";position:absolute;right:-10px;bottom:-14px;width:200px;height:130px;color:var(--paper);opacity:.26;background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:8px 8px}
+  .phone .rings::after{width:150px;height:100px;opacity:.22}
+  .desk-halftone{position:absolute;left:-50px;bottom:-60px;width:380px;height:240px;color:var(--paper);opacity:.14;
+    background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:9px 9px;pointer-events:none}
+  /* Split Command sidebar */
+  .desk-left{position:absolute;left:0;top:0;bottom:0;width:270px;padding:20px 14px;z-index:4;display:flex;flex-direction:column;background:var(--ink);
+    transition:width .2s cubic-bezier(.2,.9,.25,1),padding .2s cubic-bezier(.2,.9,.25,1)}
+  .desk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 22px}
+  .wordmark{display:flex;align-items:center;gap:8px;color:var(--white);font-family:var(--display);font-size:26px;letter-spacing:.05em;
+    text-transform:uppercase;transform:rotate(-2deg);margin:0}
+  .wordmark .brand-mark{width:30px;height:30px;flex:0 0 auto;transform:rotate(-3deg)}
+  .side-toggle{flex:0 0 auto;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;cursor:pointer;
+    background:var(--ink);color:var(--paper);border:2px solid var(--paper);border-radius:8px}
+  .side-toggle:hover{background:var(--paper);color:var(--ink)}
+  .side-toggle svg{width:22px;height:22px}
+  .cmd a .ico{display:none;width:24px;height:24px;flex:0 0 auto}
+  /* minimized: the sidebar never disappears — it becomes a 72px icon rail */
+  .desk-left.is-collapsed{width:72px;padding:12px 10px;border-right:2px solid var(--paper)}
+  .desk-left.is-collapsed .desk-top{flex-direction:column;gap:10px;margin-bottom:14px}
+  .desk-left.is-collapsed .wordmark{font-size:0;transform:none}
+  .desk-left.is-collapsed .wordmark .brand-mark{width:38px;height:38px}
+  .desk-left.is-collapsed .side-toggle{width:48px;height:48px;min-width:48px;min-height:48px;border-radius:10px}
+  .desk-left.is-collapsed .cmd{gap:10px;align-items:center}
+  .desk-left.is-collapsed .cmd a{width:48px;height:48px;min-height:48px;padding:0;justify-content:center;border:2px solid var(--paper);
+    background:var(--ink);transform:none;border-radius:10px;color:var(--paper)}
+  .desk-left.is-collapsed .cmd a:hover{border-color:var(--paper);background:var(--paper);color:var(--ink)}
+  .desk-left.is-collapsed .cmd a[aria-current="page"]{background:var(--red);color:var(--white);border-color:var(--ink);
+    box-shadow:3px 3px 0 var(--paper);transform:none}
+  .desk-left.is-collapsed .cmd a .ico{display:block}
+  .desk-left.is-collapsed .cmd a .txt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .desk-left.is-collapsed .cmd a .n{display:none}
+  .desk-left.is-collapsed .left-foot{flex-direction:column;align-items:center;gap:8px;padding-top:10px}
+  .desk-left.is-collapsed .left-foot b,.desk-left.is-collapsed .left-foot span{font-size:0;line-height:1}
+  .desk-left.is-collapsed .left-foot b::before{content:"●";color:var(--cyan);font-size:14px}
+  .desk-left.is-collapsed .left-foot span::before{content:"AR";font-family:var(--display);font-size:13px;color:var(--white);
+    background:var(--red);border:2px solid var(--paper);border-radius:6px;padding:4px 6px}
+  .wordmark span{color:var(--gold);font-size:22px}
+  .cmd{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .cmd a{display:flex;align-items:center;justify-content:space-between;min-height:44px;text-decoration:none;color:var(--paper);
+    font-family:var(--display);font-size:27px;letter-spacing:.04em;text-transform:uppercase;line-height:1;padding:8px 12px;
+    border:2px solid transparent;transform:rotate(-1.6deg)}
+  .cmd a:hover{border-color:var(--paper)}
+  .cmd a[aria-current="page"]{background:var(--red);color:var(--white);border-color:var(--ink);box-shadow:4px 4px 0 var(--paper);
+    transform:rotate(-3deg) translateX(6px)}
+  .cmd .n{font-family:var(--mono);font-size:12px;letter-spacing:.05em}
+  .left-foot{margin-top:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-ink);
+    border-top:2px solid var(--paper);padding-top:10px;display:flex;justify-content:space-between;gap:8px}
+  .left-foot b{color:var(--paper)}
+  /* Tactical HUD top strip */
+  .top-strip{position:absolute;left:286px;right:26px;top:18px;height:46px;z-index:5;background:var(--ink);border:2px solid var(--paper);
+    display:flex;align-items:center;gap:16px;padding:0 14px;transform:rotate(-.6deg);box-shadow:4px 4px 0 var(--red);
+    font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--paper);white-space:nowrap;overflow:hidden}
+  .top-strip .sep{width:2px;height:20px;background:var(--red);flex:0 0 auto}
+  .top-strip .push{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .top-strip .lv{background:var(--gold);color:var(--ink);padding:2px 7px;font-weight:700}
+  /* HUD panels */
+  .panel{position:absolute;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.55);
+    padding:14px 16px;z-index:3}
+  .panel.cut{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+  .panel.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+  .panel.red{background:var(--red-deep);color:var(--white);border-color:var(--ink)}
+  .panel h2,.panel h3{font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0}
+  .k{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red-deep);margin:0 0 4px}
+  .panel.ink .k,.panel.red .k{color:var(--gold)}
+  .p-today{left:286px;top:88px;width:470px;height:400px;transform:rotate(-.8deg)}
+  .p-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:9px;margin-bottom:8px}
+  .p-head h2{font-size:38px;line-height:.9}
+  .p-head h2 em{font-family:var(--serif);font-style:italic;color:var(--red-deep)}
+  .p-head .sub{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);margin:4px 0 0}
+  .stamp{flex:0 0 auto;background:var(--white);border:2px solid var(--red-deep);box-shadow:3px 3px 0 var(--ink);transform:rotate(3deg);text-align:center;padding:5px 10px 4px;line-height:1}
+  .stamp .m{display:inline-block;background:var(--red);color:var(--white);font-family:var(--display);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 5px;transform:rotate(-3deg)}
+  .stamp .d{display:block;font-family:var(--display);font-size:26px;margin-top:3px}
+  .stamp .w{display:block;margin-top:3px;background:var(--ink);color:var(--paper);font-family:var(--display);font-size:10px;letter-spacing:.14em;padding:2px 5px}
+  .trow{display:flex;align-items:center;gap:10px;border-top:2px solid var(--ink);padding:8px 0}
+  .trow:first-of-type{border-top:0}
+  .trow .box{width:22px;height:22px;flex:0 0 auto;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;background:var(--white)}
+  .trow.done .box{background:var(--ink);color:var(--gold)}
+  .trow.done .t{text-decoration:line-through;text-decoration-thickness:2px}
+  .trow .t{margin:0;font-size:14px;font-weight:600;line-height:1.3}
+  .trow .m{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--meta-paper);margin:2px 0 0}
+  .trow .tag{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px}
+  .tag.red{background:var(--red-deep);color:var(--white)} .tag.gold{background:var(--gold);color:var(--ink);border:1.5px solid var(--ink)}
+  .p-due{left:772px;top:100px;width:270px;transform:rotate(1.1deg)}
+  .p-due .big{font-family:var(--display);font-size:66px;line-height:.82;margin:0}
+  .p-due p{margin:4px 0 0;font-size:12px;line-height:1.4}
+  .p-due .mono{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 15px;cursor:pointer;text-decoration:none;
+    font-family:var(--display);font-size:15px;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);
+    background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .p-due .btn{margin-top:10px}
+  .p-projects{left:286px;top:504px;width:470px;height:290px;transform:rotate(.7deg)}
+  .p-projects h3{font-size:20px;margin-bottom:8px}
+  .stat{display:flex;justify-content:space-between;gap:10px;border-top:2px solid var(--ink);padding:8px 0}
+  .stat:first-of-type{border-top:0;padding-top:0}
+  .stat .name{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red-deep)}
+  .stat .v{font-family:var(--display);font-size:20px;line-height:1;text-transform:uppercase;margin-top:2px}
+  .stat .s{font-size:11px;color:var(--meta-paper);margin:3px 0 0}
+  .stat .num{font-family:var(--display);font-size:34px;line-height:.9;align-self:center}
+  .p-inbox{left:772px;top:326px;width:270px;height:150px;transform:rotate(-1.2deg)}
+  .p-inbox h3{font-size:20px}
+  .p-inbox .n{display:inline-block;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);padding:1px 7px;font-family:var(--mono);font-size:12px;font-weight:700;margin-left:6px}
+  .p-inbox p{margin:6px 0 0;font-size:12px;color:var(--meta-ink);line-height:1.45}
+  .p-inbox .go{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:8px 0 0}
+  .p-note{left:772px;top:492px;width:270px;height:302px;transform:rotate(.9deg)}
+  .p-note h3{font-size:18px;margin-bottom:5px}
+  .p-note .meta{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--red-deep);margin:0 0 6px}
+  .p-note p{margin:0;font-size:12.5px;line-height:1.5}
+  .p-note .call{border-left:4px solid var(--red-deep);padding-left:9px;margin-top:9px;font-size:12px;color:var(--meta-paper)}
+  .p-next{left:1058px;top:88px;width:276px;height:706px;transform:rotate(.5deg);overflow:hidden}
+  .p-next h3{font-size:20px;margin-bottom:10px}
+  .p-next .item{border-top:2px solid rgba(245,241,232,.35);padding:9px 0}
+  .p-next .item b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .p-next .item .t{font-family:var(--display);font-size:16px;line-height:1.05;text-transform:uppercase;margin:4px 0 2px}
+  .p-next .item .m{font-family:var(--mono);font-size:11px;color:var(--meta-ink);margin:0}
+  .p-next .note{margin-top:12px;background:var(--paper);color:var(--ink);padding:9px 11px;border:2px solid var(--ink)}
+  .p-next .note b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--red-deep);margin-bottom:2px}
+  .p-next .note p{margin:0;font-size:12px;line-height:1.4}
+  /* lower: two mobile states + notes */
+  .lower{display:flex;gap:26px;align-items:flex-start;margin-top:26px;position:relative;z-index:1}
+  .phone{flex:0 0 auto;width:390px;height:720px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);
+    box-shadow:6px 6px 0 var(--red);position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .ph-rings{position:absolute;inset:0;background:repeating-radial-gradient(circle at 60% 36%,transparent 0 34px,rgba(230,0,18,.5) 34px 41px,transparent 41px 78px);pointer-events:none}
+  .ph-strip{position:relative;z-index:2;margin:12px 12px 0;background:var(--ink);border:2px solid var(--paper);display:flex;align-items:center;gap:8px;
+    padding:6px 8px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper);transform:rotate(-.6deg);
+    box-shadow:3px 3px 0 var(--red)}
+  .ph-strip .brand{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:17px;letter-spacing:.05em;color:var(--white);white-space:nowrap}
+  .ph-strip .brand .brand-mark{width:22px;height:22px;flex:0 0 auto;transform:rotate(-3deg)}
+  .ph-strip .brand i{font-style:normal;color:var(--gold)}
+  .ph-capture{width:44px;height:44px;min-width:44px;min-height:44px;margin-left:auto;padding:0;display:grid;place-items:center;background:var(--red);color:var(--white);
+    border:2px solid var(--paper);box-shadow:2px 2px 0 var(--ink);cursor:pointer;font-family:var(--display);font-size:24px;line-height:1;
+    clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+  .ph-strip .lv{background:var(--gold);color:var(--ink);padding:2px 6px;font-weight:700;white-space:nowrap}
+  .ph-body{position:relative;z-index:2;flex:1;padding:14px 12px 136px;overflow:hidden}
+  .ph-body h2{font-family:var(--display);font-size:36px;line-height:.9;margin:0 0 2px;text-transform:uppercase;color:var(--white)}
+  .ph-body h2 em{font-family:var(--serif);font-style:italic;color:var(--gold)}
+  .ph-body .sub{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 10px}
+  .hud-card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:10px 11px;margin-bottom:10px;transform:rotate(-.8deg)}
+  .hud-card h3{font-family:var(--display);font-size:17px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px}
+  .hud-card .trow{padding:6px 0}
+  .hud-card .trow .t{font-size:12.5px}
+  .hud-card.ink{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:3px 3px 0 var(--gold);transform:rotate(.6deg)}
+  .hud-card.ink .t{color:var(--paper)} .hud-card.ink .m{color:var(--meta-ink)}
+  .hud-due{background:var(--red-deep);color:var(--white);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--gold);padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:10px;transform:rotate(.8deg)}
+  .hud-due .big{font-family:var(--display);font-size:36px;line-height:.85;margin:0}
+  .hud-due p{margin:0;font-size:11px;line-height:1.35}
+  .hud-due .btn{margin-left:auto;min-height:44px;padding:6px 12px;font-size:13px}
+  /* designed Mementos mobile nav: rounded bar with a concave circular notch; focus is only the red circle */
+  .m-nav{position:absolute;left:0;right:0;bottom:0;height:80px;z-index:5;color:var(--ink);--fx:43px}
+  .m-nav::before{content:"";position:absolute;inset:0;background:var(--paper);border-radius:20px 20px 0 0;z-index:0;pointer-events:none;
+    -webkit-mask:radial-gradient(circle 34px at var(--fx) 0px,transparent 33.5px,#000 34px);
+    mask:radial-gradient(circle 36px at var(--fx) 0px,transparent 35.5px,#000 36px)}
+  .m-nav ul{list-style:none;margin:0;padding:0 6px;display:grid;height:100%;grid-template-columns:1fr 1fr 74px 1fr 1fr;position:relative;z-index:2}
+  .m-nav li{display:flex;position:relative}
+  .m-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);text-decoration:none;font:11px var(--display);letter-spacing:.06em;text-transform:uppercase;background:transparent;border:0;position:relative;min-height:48px}
+  .m-item svg{width:24px;height:24px;position:relative;z-index:4;color:var(--ink)}
+  .m-item .lbl{position:relative;z-index:4;background:var(--paper)}
+  .m-item .badge{position:absolute;top:10px;right:calc(50% - 30px);z-index:5;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;font-weight:700;padding:0 5px;line-height:1.5}
+  .m-item.is-focus{background:transparent}
+  .m-item.is-focus .lbl{color:var(--red-deep);background:var(--paper);padding:2px 4px;transform:translateY(14px)}
+  .m-item.is-focus svg{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:56px;height:56px;padding:16px;border-radius:50%;background:var(--red);color:#fff;border:0;box-shadow:none;z-index:5;box-sizing:border-box}
+  .m-nav--open{--fx:193px}
+
+
+
+
+
+  .m-hub-scrim{position:absolute;left:0;right:0;top:76px;bottom:80px;background:rgba(10,10,10,.5);z-index:3}
+  .m-hub{position:absolute;left:14px;right:14px;bottom:118px;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .m-plate{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);text-decoration:none;
+    font-family:var(--display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-align:center;line-height:1;padding:6px 3px;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%);filter:drop-shadow(2px 2px 0 var(--ink))}
+  .m-plate .dot{color:var(--red-deep);font-size:9px;line-height:1}
+  .m-plate:nth-child(1){transform:rotate(-1.5deg)} .m-plate:nth-child(2){transform:rotate(1deg)} .m-plate:nth-child(3){transform:rotate(-1deg)}
+  .m-plate:nth-child(4){transform:rotate(1.2deg)} .m-plate:nth-child(5){transform:rotate(-1deg)} .m-plate:nth-child(6){transform:rotate(1.3deg)}
+  .m-plate.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)} .m-plate.ink .dot{color:var(--gold)}
+  .m-plate.capture{background:var(--red);color:#fff;border-color:var(--ink)} .m-plate.capture .dot{color:var(--white)}
+  .notes-card{flex:1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:20px 22px}
+  .notes-card h2{font-family:var(--display);font-size:23px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+  .notes-card h2 + p{margin:0 0 14px;font-size:14px;color:var(--meta-paper)}
+  .notes-card ul{margin:0 0 16px;padding-left:20px;font-size:14px}
+  .notes-card li{margin-bottom:6px}
+  .notes-card .rule{border:0;border-top:2px solid var(--ink);margin:14px 0}
+  .notes-card .small{font-size:12.5px;color:var(--meta-paper);line-height:1.55}
+  .foot{margin-top:26px;border-top:2px solid var(--red);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="d-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.7 6.9 7.4.4-5.7 4.7 1.8 7.2L12 16.7l-6.2 4 1.8-7.2L1.9 8.8l7.4-.4z"/></symbol>
+  <symbol id="d-inbox" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 5h18v11h-6l-1.5-2.5h-3L9 16H3zM3 16v3h18v-3"/></symbol>
+  <symbol id="d-note" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M5 3.5h10l4 4V20.5H5zM15 3.5v4h4M8.5 12h7M8.5 15.5h5"/></symbol>
+  <symbol id="d-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 6h7l2 2.5h9V19H3z"/></symbol>
+  <symbol id="d-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 3.5h7V21H4zM13 3.5h7V21h-7zM11 3.5v17.5"/></symbol>
+  <symbol id="d-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></symbol>
+  <symbol id="d-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></symbol>
+  <symbol id="d-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v16M16 9l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="brand-mark" viewBox="0 0 64 64">
+    <path d="M6 6H48L58 16V58H16L6 48Z" fill="#E60012" stroke="#0A0A0A" stroke-width="3" stroke-linejoin="miter"/>
+    <path d="M15 49V18h9l8 12 8-12h9v31h-9V31l-8 12-8-12v18z" fill="#F5F1E8"/>
+    <path d="M32 46.5l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#FFD23F" stroke="#0A0A0A" stroke-width="1.2"/>
+  </symbol>
+</defs></svg>
+<div class="sheet">
+  <header class="dir-head">
+    <div class="letter" aria-hidden="true">B</div>
+    <div>
+      <p class="kicker">Mementos · Final web design proposal · 2026-12-28</p>
+      <span class="final-tag">Final proposal</span>
+      <h1>Split Command <em>×</em> Tactical HUD</h1>
+      <p class="concept"><b>The best of both directions.</b> Desktop keeps Split Command's giant skewed command sidebar and pairs it with Tactical HUD's red-ring canvas, skewed status header and floating cut-corner HUD panels. Mobile is pure Tactical HUD atmosphere with the designed Mementos pill navbar: one raised red focus circle on the active view, the centre Menu opening the floating plate grid with the Capture plate.</p>
+    </div>
+    <div class="tradeoff">
+      <b>Tradeoff</b>
+      <p>High energy with atmospheric HUD depth and dense information; reading stays calm on level paper panels, but the edges are busier than Editorial Paper.</p>
+    </div>
+  </header>
+  <ul class="moves">
+    <li>Split Command sidebar — collapses to an icon rail</li>
+    <li>Tactical HUD ring canvas + status strip</li>
+    <li>Floating cut-corner HUD panels</li>
+    <li>Designed mobile pill nav + Capture header</li>
+  </ul>
+
+  <section class="desktop-mock" aria-label="Desktop mockup: Split Command sidebar combined with Tactical HUD header, canvas and panels">
+    <div class="rings" aria-hidden="true"></div>
+    <div class="desk-halftone" aria-hidden="true"></div>
+
+    <aside class="desk-left" id="deskSidebar" aria-label="Split Command sidebar">
+      <div class="desk-top">
+        <p class="wordmark"><svg class="brand-mark" aria-hidden="true"><use href="#brand-mark"/></svg>Mementos</p>
+        <button class="side-toggle" id="sideToggle" type="button" aria-controls="deskSidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <svg aria-hidden="true"><use href="#d-panel"/></svg>
+        </button>
+      </div>
+      <nav aria-label="Primary">
+        <ul class="cmd">
+          <li><a href="#today" aria-current="page" title="Today"><svg class="ico" aria-hidden="true"><use href="#d-star"/></svg><span class="txt">Today</span><span class="n">3</span></a></li>
+          <li><a href="#inbox" title="Inbox"><svg class="ico" aria-hidden="true"><use href="#d-inbox"/></svg><span class="txt">Inbox</span><span class="n">3</span></a></li>
+          <li><a href="#notes" title="Notes"><svg class="ico" aria-hidden="true"><use href="#d-note"/></svg><span class="txt">Notes</span></a></li>
+          <li><a href="#projects" title="Projects"><svg class="ico" aria-hidden="true"><use href="#d-folder"/></svg><span class="txt">Projects</span></a></li>
+          <li><a href="#study" title="Study"><svg class="ico" aria-hidden="true"><use href="#d-book"/></svg><span class="txt">Study</span><span class="n">12</span></a></li>
+          <li><a href="#calendar" title="Calendar"><svg class="ico" aria-hidden="true"><use href="#d-cal"/></svg><span class="txt">Calendar</span></a></li>
+          <li><a href="#profile" title="Profile"><svg class="ico" aria-hidden="true"><use href="#d-user"/></svg><span class="txt">Profile</span></a></li>
+        </ul>
+      </nav>
+      <p class="left-foot"><b>Synced 2 min</b><span>A. Rivera</span></p>
+    </aside>
+
+    <div class="top-strip" aria-hidden="true">
+      <span>12/28 Monday</span><span class="sep"></span>
+      <span>12 due</span><span class="sep"></span>
+      <span>Synced 2 min</span>
+      <span class="push"><span class="lv">LV 12 · Seeker</span><span>720 / 1,250 XP</span></span>
+    </div>
+
+    <section class="panel cut p-today" aria-label="Today">
+      <div class="p-head">
+        <div>
+          <p class="k">Today · Monday 28 Dec</p>
+          <h2>Today<em>.</em></h2>
+          <p class="sub">3 tasks · developer / learner workspace</p>
+        </div>
+        <div class="stamp" role="img" aria-label="Monday, December 28, 2026">
+          <span class="m" aria-hidden="true">Dec</span>
+          <span class="d" aria-hidden="true">12/28</span>
+          <span class="w" aria-hidden="true">Monday</span>
+        </div>
+      </div>
+      <div class="trow done"><span class="box" aria-hidden="true">★</span><div><p class="t">Review pi-review PR #142 threads</p><p class="m">09:30 · pi-review · Tier 1</p></div><span class="tag gold">Done</span></div>
+      <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Outline Thesis ch. 3 — related work</p><p class="m">11:00 · Thesis · overdue</p></div><span class="tag red">Overdue</span></div>
+      <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Read FSRS scheduler notes, ch. 3</p><p class="m">16:00 · Study · 25 cards seen</p></div></div>
+    </section>
+
+    <section class="panel cut red p-due" aria-label="Due reviews">
+      <p class="k">Due reviews · FSRS</p>
+      <p class="big">12</p>
+      <p>Flashcards waiting<span class="mono">~6 min · FSRS scheduler ch. 3</span></p>
+      <a class="btn" href="#study">Start →</a>
+    </section>
+
+    <section class="panel cut ink p-inbox" aria-label="Inbox">
+      <h3>Inbox<span class="n">3</span></h3>
+      <p>3 captures waiting to be filed — one from the CLI, two from quick capture.</p>
+      <p class="go">Triage →</p>
+    </section>
+
+    <section class="panel cut p-projects" aria-label="Projects">
+      <h3>Projects</h3>
+      <div class="stat"><div><p class="name">pi-review · Development</p><p class="v">4 in progress</p><p class="s">WIP 1 / 3 · 1 blocked flag</p></div><span class="num">4</span></div>
+      <div class="stat"><div><p class="name">Thesis · Education</p><p class="v">7 notes this week</p><p class="s">Latest: Incremental indexing §3</p></div><span class="num">7</span></div>
+    </section>
+
+    <section class="panel cut p-note" aria-label="Linked note">
+      <p class="meta">Note · pi-review · rev 14</p>
+      <h3>Incremental indexing</h3>
+      <p>Rebuilds stay under a second when we embed per chunk and only re-embed what changed. Next: wire the dirty flag into the ticket.</p>
+      <p class="call">Callout: never trust a full rebuild in the sync path — see the linked note for how review intervals stay honest.</p>
+    </section>
+
+    <aside class="panel cut ink p-next" aria-label="Inspector">
+      <p class="k">Inspector · Next up</p>
+      <h3>Next up</h3>
+      <div class="item"><b>Due today · 17:00</b><p class="t">pi-review — index rebuild notes due</p><p class="m">Ticket P1 · pi-review</p></div>
+      <div class="item"><b>Wed 30 Dec</b><p class="t">Thesis §2.4 draft to advisor</p><p class="m">Thesis · 2 days left</p></div>
+      <div class="item"><b>Fri 01 Jan</b><p class="t">FSRS scheduler chapter summary</p><p class="m">Study · 12 cards queued</p></div>
+      <div class="note"><b>Recent capture · 09:42</b><p>“Chunk overlap 200 tokens feels right for §3”</p></div>
+      <div class="note"><b>Activity</b><p>Flashcard Good +8 Recall · Session complete +20 Consistency</p></div>
+    </aside>
+  </section>
+
+  <div class="lower">
+    <div class="phone" role="group" aria-label="Mobile mockup: Tactical HUD style, Today focused in the designed Mementos nav">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <symbol id="m-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.7 6.9 7.4.4-5.7 4.7 1.8 7.2L12 16.7l-6.2 4 1.8-7.2L1.9 8.8l7.4-.4z"/></symbol>
+        <symbol id="m-inbox" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 5h18v11h-6l-1.5-2.5h-3L9 16H3zM3 16v3h18v-3"/></symbol>
+        <symbol id="m-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+        <symbol id="m-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 3.5h7V21H4zM13 3.5h7V21h-7zM11 3.5v17.5"/></symbol>
+        <symbol id="m-note" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M5 3.5h10l4 4V20.5H5zM15 3.5v4h4M8.5 12h7M8.5 15.5h5"/></symbol>
+      </defs></svg>
+      <div class="ph-rings" aria-hidden="true"></div>
+      <div class="ph-strip">
+        <span class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#brand-mark"/></svg>Mementos<i>.</i></span>
+        <span>12/28 MON</span>
+        <span class="lv">LV 12</span>
+      </div>
+      <div class="ph-body">
+        <h2>Today<em>.</em></h2>
+        <p class="sub">3 tasks · 12 due · Mon 28 Dec</p>
+        <div class="hud-card">
+          <h3>Up next</h3>
+          <div class="trow done"><span class="box" aria-hidden="true">★</span><div><p class="t">Review pi-review PR #142</p><p class="m">09:30 · pi-review</p></div></div>
+          <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Outline Thesis ch. 3</p><p class="m">11:00 · overdue</p></div></div>
+          <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Read FSRS notes ch. 3</p><p class="m">16:00 · Study</p></div></div>
+        </div>
+        <div class="hud-due"><div><p class="big">12</p><p>Flashcards waiting</p></div><span class="btn">Start</span></div>
+        <div class="hud-card ink">
+          <h3>Inbox <span style="font-family:var(--mono);font-size:11px">3</span></h3>
+          <div class="trow" style="border-top:0;padding:0"><div><p class="t">3 captures to triage</p><p class="m">CLI · quick capture</p></div></div>
+        </div>
+      </div>
+      <nav class="m-nav" aria-label="Primary">
+        <ul>
+          <li><a class="m-item is-focus" href="#today" aria-current="page"><svg aria-hidden="true"><use href="#m-star"/></svg><span class="lbl">Today</span></a></li>
+          <li><a class="m-item" href="#inbox" aria-label="Inbox, 3 captures"><svg aria-hidden="true"><use href="#m-inbox"/></svg><span class="lbl">Inbox</span><span class="badge" aria-hidden="true">3</span></a></li>
+          <li><button class="m-item" type="button" aria-label="Open sections menu" aria-expanded="false"><svg aria-hidden="true"><use href="#m-grid"/></svg><span class="lbl">Menu</span></button></li>
+          <li><a class="m-item" href="#study"><svg aria-hidden="true"><use href="#m-book"/></svg><span class="lbl">Study</span></a></li>
+          <li><a class="m-item" href="#notes"><svg aria-hidden="true"><use href="#m-note"/></svg><span class="lbl">Notes</span></a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="phone" role="group" aria-label="Mobile mockup: centre Menu pressed, floating plate grid open, only Menu focused">
+      <div class="ph-rings" aria-hidden="true"></div>
+      <div class="ph-strip">
+        <span class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#brand-mark"/></svg>Mementos<i>.</i></span>
+        <span>12/28 MON</span>
+        <span class="lv">LV 12</span>
+      </div>
+      <div class="ph-body">
+        <h2>Today<em>.</em></h2>
+        <p class="sub">3 tasks · 12 due · Mon 28 Dec</p>
+        <div class="hud-card">
+          <h3>Up next</h3>
+          <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Outline Thesis ch. 3</p><p class="m">11:00 · overdue</p></div></div>
+          <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Read FSRS notes ch. 3</p><p class="m">16:00 · Study</p></div></div>
+        </div>
+        <div class="hud-due"><div><p class="big">12</p><p>Flashcards waiting</p></div><span class="btn">Start</span></div>
+      </div>
+      <div class="m-hub-scrim" aria-hidden="true"></div>
+      <div class="m-hub" role="group" aria-label="All sections">
+        <a class="m-plate" href="#projects"><span class="dot" aria-hidden="true">★</span>Projects</a>
+        <a class="m-plate" href="#knowledge"><span class="dot" aria-hidden="true">★</span>Knowledge</a>
+        <a class="m-plate" href="#calendar"><span class="dot" aria-hidden="true">★</span>Calendar</a>
+        <a class="m-plate" href="#profile"><span class="dot" aria-hidden="true">★</span>Profile</a>
+        <button class="m-plate capture" type="button"><span class="dot" aria-hidden="true">★</span>Capture</button>
+        <a class="m-plate ink" href="#workspace"><span class="dot" aria-hidden="true">★</span>Workspace</a>
+      </div>
+      <nav class="m-nav m-nav--open" aria-label="Primary">
+        <ul>
+          <li><a class="m-item" href="#today" aria-current="page"><svg aria-hidden="true"><use href="#m-star"/></svg><span class="lbl">Today</span></a></li>
+          <li><a class="m-item" href="#inbox" aria-label="Inbox, 3 captures"><svg aria-hidden="true"><use href="#m-inbox"/></svg><span class="lbl">Inbox</span><span class="badge" aria-hidden="true">3</span></a></li>
+          <li><button class="m-item is-focus" type="button" aria-label="Close sections menu" aria-expanded="true"><svg aria-hidden="true"><use href="#m-grid"/></svg><span class="lbl">Menu</span></button></li>
+          <li><a class="m-item" href="#study"><svg aria-hidden="true"><use href="#m-book"/></svg><span class="lbl">Study</span></a></li>
+          <li><a class="m-item" href="#notes"><svg aria-hidden="true"><use href="#m-note"/></svg><span class="lbl">Notes</span></a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <aside class="notes-card">
+      <h2>When to choose it</h2>
+      <p>The final combined direction: strongest Persona 5 identity on both desktop and mobile, with HUD atmosphere around calm paper reading panels.</p>
+      <ul>
+        <li>Desktop: Split Command's command sidebar gives the app its own silhouette and collapses to a 72px icon rail (never disappears — press the collapse button in the sidebar header); the HUD canvas, status strip and floating panels carry the mood.</li>
+        <li>Mobile: Tactical HUD background with the designed Mementos navbar — the focused icon lifts into a red circle inside a rounded hump while its label stays visible in gold (Today on the left phone; Menu pressed on the right phone where only the centre is focused and the floating plate grid opens; closing returns focus to Today).</li>
+        <li>Capture is the red plate in the centre hub menu; reading text is always level on paper panels.</li>
+      </ul>
+      <hr class="rule">
+      <h2>Accessibility notes</h2>
+      <p class="small">Ink on paper is 17.56:1; white on red-deep 7.36:1; paper on the ink nav 17.56:1; gold label on ink 13.71:1; gold/cyan are used only on ink. Patterns and halftone are decorative and aria-hidden, kept away from copy. Reading rows and editor text are never skewed. Mobile targets are ≥44px, focus uses a cyan ring with ink halo, and reduced-motion removes transitions.</p>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span>Mementos · Final design proposal — Split Command × Tactical HUD · desktop + mobile with the designed Mementos nav</span>
+    <span>Desktop 1360×820 mock · Mobile 390×720 mocks · 2026-12-28 Monday</span>
+  </footer>
+</div>
+<script>
+(function(){
+  var side=document.getElementById("deskSidebar");
+  var btn=document.getElementById("sideToggle");
+  if(!side||!btn){ return; }
+  btn.addEventListener("click", function(){
+    var collapsed=side.classList.toggle("is-collapsed");
+    btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    btn.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    btn.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  });
+})();
+</script>
+</body>
+</html>

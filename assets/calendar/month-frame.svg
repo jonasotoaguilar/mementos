@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="88" viewBox="0 0 420 88" role="img" aria-label="Month plate blank frame">
+
+  <path d="M22 14H398L412 30V78H16L4 62Z" fill="#0a0a0a" transform="translate(6 6)"/>
+  <path d="M16 8H392L406 24V82H10L-2 66Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="miter"/>
+  <path d="M14 52H394" stroke="#e60012" stroke-width="4" stroke-dasharray="18 10"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="Concentric rings corner tile">
+
+  <g fill="none" stroke="#e60012" stroke-width="10">
+    <circle cx="220" cy="0" r="180"/><circle cx="220" cy="0" r="130"/><circle cx="220" cy="0" r="80"/><circle cx="220" cy="0" r="30"/>
+  </g>
+</svg>

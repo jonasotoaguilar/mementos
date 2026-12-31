@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="124" viewBox="0 0 620 124" role="img" aria-label="Mementos ransom wordmark">
+
+  <g transform="rotate(-5 50 60)">
+    <rect x="23" y="27" width="62" height="72" fill="#0a0a0a" opacity=".9"/>
+    <rect x="18" y="22" width="62" height="72" fill="#e60012" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="49" y="78" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="48" font-weight="900" font-style="normal" fill="#ffffff">M</text>
+  </g>
+  <g transform="rotate(4 122 68)">
+    <rect x="95" y="35" width="62" height="72" fill="#0a0a0a" opacity=".9"/>
+    <rect x="90" y="30" width="62" height="72" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="121" y="86" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="50" font-weight="900" font-style="italic" fill="#0a0a0a">E</text>
+  </g>
+  <g transform="rotate(-3 194 60)">
+    <rect x="167" y="27" width="62" height="72" fill="#0a0a0a" opacity=".9"/>
+    <rect x="162" y="22" width="62" height="72" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="193" y="78" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="48" font-weight="900" font-style="normal" fill="#f5f1e8">M</text>
+  </g>
+  <g transform="rotate(3 266 68)">
+    <rect x="239" y="35" width="62" height="72" fill="#0a0a0a" opacity=".9"/>
+    <rect x="234" y="30" width="62" height="72" fill="#ffd23f" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="265" y="86" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="48" font-weight="900" font-style="normal" fill="#0a0a0a">E</text>
+  </g>
+  <g transform="rotate(-4 338 60)">
+    <rect x="311" y="27" width="62" height="72" fill="#0a0a0a" opacity=".9"/>
+    <rect x="306" y="22" width="62" height="72" fill="#35ddf0" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="337" y="78" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="48" font-weight="900" font-style="normal" fill="#0a0a0a">N</text>
+  </g>
+  <g transform="rotate(4 410 68)">
+    <rect x="383" y="35" width="62" height="72" fill="#0a0a0a" opacity=".9"/>
+    <rect x="378" y="30" width="62" height="72" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="409" y="86" text-anchor="middle" font-family="'Courier New',monospace" font-size="48" font-weight="900" font-style="normal" fill="#0a0a0a">T</text>
+  </g>
+  <g transform="rotate(-3 482 60)">
+    <rect x="455" y="27" width="62" height="72" fill="#0a0a0a" opacity=".9"/>
+    <rect x="450" y="22" width="62" height="72" fill="#e60012" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="481" y="78" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="50" font-weight="900" font-style="italic" fill="#ffffff">O</text>
+  </g>
+  <g transform="rotate(5 554 68)">
+    <rect x="527" y="35" width="62" height="72" fill="#0a0a0a" opacity=".9"/>
+    <rect x="522" y="30" width="62" height="72" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="5"/>
+    <text x="553" y="86" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="48" font-weight="900" font-style="normal" fill="#0a0a0a">S</text>
+  </g>
+</svg>

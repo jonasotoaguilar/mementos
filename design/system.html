@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Design system</title>
+<style>
+  :root{
+    --mementos-ink:#0a0a0a; --mementos-paper:#f5f1e8; --mementos-white:#ffffff;
+    --mementos-red:#e60012; --mementos-red-deep:#b00010; --mementos-cyan:#35ddf0;
+    --mementos-gold:#ffd23f; --mementos-meta-on-paper:#5a5752; --mementos-meta-on-ink:#b8b4ab;
+    --mementos-font-display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+    --mementos-font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mementos-font-mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--mementos-ink);color:var(--mementos-paper);font-family:var(--mementos-font-body);font-size:15px;line-height:1.5}
+  .sheet{width:1440px;margin:0 auto;padding:32px 44px 48px}
+  header{border-bottom:2px solid var(--mementos-red);padding-bottom:16px}
+  .kicker{font-family:var(--mementos-font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mementos-meta-on-ink);margin:0 0 6px}
+  h1{font-family:var(--mementos-font-display);font-size:54px;line-height:.95;letter-spacing:.02em;text-transform:uppercase;margin:0;color:var(--mementos-white);text-shadow:3px 3px 0 var(--mementos-red)}
+  h1 span{font-family:Georgia,"Times New Roman",serif;font-style:italic;text-transform:none;font-weight:400;color:var(--mementos-gold)}
+  h2{font-family:var(--mementos-font-display);font-size:24px;letter-spacing:.05em;text-transform:uppercase;margin:28px 0 12px}
+  h2::after{content:"";display:block;height:2px;background:var(--mementos-red);margin-top:6px;transform:skewX(-24deg)}
+  .swatches{display:grid;grid-template-columns:repeat(9,1fr);gap:12px}
+  .sw{border:2px solid var(--mementos-paper);background:var(--mementos-ink);padding:0}
+  .sw .chip{height:88px;display:block}
+  .sw .meta{padding:8px 9px;display:block}
+  .sw b{display:block;font-family:var(--mementos-font-mono);font-size:11px;letter-spacing:.04em}
+  .sw code{display:block;font-family:var(--mementos-font-mono);font-size:11px;color:var(--mementos-meta-on-ink)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .card{background:var(--mementos-paper);color:var(--mementos-ink);border:2px solid var(--mementos-ink);box-shadow:6px 6px 0 var(--mementos-red);padding:18px}
+  .card.dark{background:var(--mementos-ink);color:var(--mementos-paper);border-color:var(--mementos-paper)}
+  .type-display{font-family:var(--mementos-font-display);font-size:44px;line-height:.95;text-transform:uppercase;margin:0 0 6px}
+  .type-body{font-family:var(--mementos-font-body);font-size:16px;margin:0 0 6px}
+  .type-mono{font-family:var(--mementos-font-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0}
+  .label{font-family:var(--mementos-font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mementos-meta-on-paper);margin:0 0 6px}
+  .card.dark .label{color:var(--mementos-meta-on-ink)}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid rgba(245,241,232,.22)}
+  th{font-family:var(--mementos-font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mementos-meta-on-ink)}
+  code{font-family:var(--mementos-font-mono)}
+  .nav-demo{background:var(--mementos-paper);border:2px solid var(--mementos-ink);border-radius:20px 20px 0 0;display:flex;justify-content:space-around;padding:10px 0 8px;max-width:420px;position:relative;overflow:visible}
+  .mementos-nav-item{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;min-width:44px;padding:8px 2px;color:var(--mementos-meta-on-paper);text-decoration:none;background:var(--mementos-paper);border:0;cursor:pointer;font-family:var(--mementos-font-display);font-size:11px;font-weight:700;letter-spacing:.06em;line-height:1;text-transform:uppercase}
+  .mementos-nav-item:focus-visible{outline:3px solid var(--mementos-cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--mementos-ink)}
+  .mementos-nav-item__icon{position:relative;z-index:4;width:24px;height:24px;flex:0 0 auto;color:var(--mementos-ink)}
+  .mementos-nav-item__label{position:relative;z-index:4;white-space:nowrap}
+  .mementos-nav-item.is-focus .mementos-nav-item__icon{position:absolute;top:-24px;left:50%;transform:translateX(-50%);z-index:5;width:48px;height:48px;padding:12px;border:0;border-radius:50%;background:var(--mementos-red);color:var(--mementos-white)}
+  .mementos-nav-item.is-focus{color:var(--mementos-red-deep)}
+  .badge{background:var(--mementos-gold);color:var(--mementos-ink);border:1.5px solid var(--mementos-ink);font-family:var(--mementos-font-mono);font-size:11px;font-weight:700;padding:0 5px;line-height:1.5}
+  .focus-demo{display:flex;gap:14px;align-items:center;margin-top:12px}
+  .btn{font-family:var(--mementos-font-display);text-transform:uppercase;letter-spacing:.06em;font-size:15px;border:2px solid var(--mementos-ink);background:var(--mementos-red);color:var(--mementos-white);padding:9px 16px;transform:skewX(-6deg);box-shadow:4px 4px 0 var(--mementos-ink)}
+  .btn.ghost{background:var(--mementos-paper);color:var(--mementos-ink)}
+  .foot{font-family:var(--mementos-font-mono);font-size:11px;color:var(--mementos-meta-on-ink);margin-top:24px;letter-spacing:.06em;text-transform:uppercase}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <p class="kicker">Mementos · Design system · synced from packages/ui/src/tokens.css</p>
+    <h1>Mementos <span>system</span></h1>
+  </header>
+  <h2>Colors</h2>
+  <div class="swatches">
+    <div class="sw"><span class="chip" style="background:var(--mementos-ink)"></span><span class="meta"><b>--mementos-ink</b><code>#0a0a0a</code></span></div>
+    <div class="sw"><span class="chip" style="background:var(--mementos-paper)"></span><span class="meta"><b>--mementos-paper</b><code>#f5f1e8</code></span></div>
+    <div class="sw"><span class="chip" style="background:var(--mementos-white)"></span><span class="meta"><b>--mementos-white</b><code>#ffffff</code></span></div>
+    <div class="sw"><span class="chip" style="background:var(--mementos-red)"></span><span class="meta"><b>--mementos-red</b><code>#e60012</code></span></div>
+    <div class="sw"><span class="chip" style="background:var(--mementos-red-deep)"></span><span class="meta"><b>--mementos-red-deep</b><code>#b00010</code></span></div>
+    <div class="sw"><span class="chip" style="background:var(--mementos-cyan)"></span><span class="meta"><b>--mementos-cyan</b><code>#35ddf0</code></span></div>
+    <div class="sw"><span class="chip" style="background:var(--mementos-gold)"></span><span class="meta"><b>--mementos-gold</b><code>#ffd23f</code></span></div>
+    <div class="sw"><span class="chip" style="background:var(--mementos-meta-on-paper)"></span><span class="meta"><b>--mementos-meta-on-paper</b><code>#5a5752</code></span></div>
+    <div class="sw"><span class="chip" style="background:var(--mementos-meta-on-ink)"></span><span class="meta"><b>--mementos-meta-on-ink</b><code>#b8b4ab</code></span></div>
+  </div>
+
+  <h2>Typography</h2>
+  <div class="cols">
+    <div class="card">
+      <p class="label">--mementos-font-display · Impact stack</p>
+      <p class="type-display">Take your time</p>
+      <p class="label">--mementos-font-body · system stack</p>
+      <p class="type-body">Mementos is a private, self-hosted, Markdown-first, agent-native personal workspace.</p>
+      <p class="label">--mementos-font-mono · Courier stack</p>
+      <p class="type-mono">LV 12 · 1,240 XP · FRI 2026-12-28</p>
+    </div>
+    <div class="card dark">
+      <p class="label">Tokens (values from packages/ui/src/tokens.css)</p>
+      <table>
+        <tr><th>Token</th><th>Value</th></tr>
+        <tr><td><code>--mementos-font-display</code></td><td><code>Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif</code></td></tr>
+        <tr><td><code>--mementos-font-body</code></td><td><code>system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif</code></td></tr>
+        <tr><td><code>--mementos-font-mono</code></td><td><code>"Courier New", ui-monospace, SFMono-Regular, Menlo, monospace</code></td></tr>
+      </table>
+      <p class="label" style="margin-top:14px">Not tokenized in sources</p>
+      <p class="type-body" style="font-size:13px">Spacing, radius, shadows and motion have no declared tokens; shadow and radius rules apply only inside the nav item component.</p>
+    </div>
+  </div>
+
+  <h2>Core components</h2>
+  <div class="cols">
+    <div class="card">
+      <p class="label">Bottom navigation item (mobile)</p>
+      <div class="nav-demo" role="navigation" aria-label="Sample mobile navigation">
+        <a class="mementos-nav-item" href="#today"><svg class="mementos-nav-item__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6h-6v6H4z" fill="currentColor"/></svg><span class="mementos-nav-item__label">Today</span></a>
+        <a class="mementos-nav-item is-focus" href="#inbox" aria-current="page"><svg class="mementos-nav-item__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span class="mementos-nav-item__label">Inbox</span></a>
+        <a class="mementos-nav-item" href="#notes"><svg class="mementos-nav-item__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 9h8M8 13h6" stroke="currentColor" stroke-width="2.4"/></svg><span class="mementos-nav-item__label">Notes</span></a>
+      </div>
+      <div class="focus-demo"><span class="badge">12</span><span class="type-mono">badge · mono · gold</span></div>
+      <div class="focus-demo"><button class="btn" type="button">Capture</button><button class="btn ghost" type="button">Later</button></div>
+    </div>
+    <div class="card dark">
+      <p class="label">Component rules from packages/ui/src/bottom-nav-item.css</p>
+      <ul>
+        <li>Bar: paper background, display font 11px / 700 / 0.06em uppercase labels.</li>
+        <li>Icon: 24px ink glyph; label always visible; focus-visible ring cyan with ink shadow.</li>
+        <li>Focus: single red 48px circle raised 24px above the bar; no ring, border, or shadow.</li>
+        <li>Badge: gold plate, ink text, 1.5px ink border, mono 11px / 700.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot">Mementos design system · generated from packages/ui/src/tokens.css and packages/ui/src/bottom-nav-item.css · no external URLs</p>
+</main>
+</body>
+</html>

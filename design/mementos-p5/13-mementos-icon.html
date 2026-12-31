@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Brand icon system</title>
+<style>
+  :root{
+    --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF; --red:#E60012; --red-deep:#B00010;
+    --cyan:#35DDF0; --gold:#FFD23F; --meta-paper:#5A5752; --meta-ink:#B8B4AB;
+    --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:28px 40px 44px}
+  .head{display:flex;gap:18px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:16px}
+  .letter{flex:0 0 auto;width:74px;height:74px;display:grid;place-items:center;background:var(--red);color:var(--white);
+    border:3px solid var(--paper);box-shadow:5px 5px 0 var(--paper);font-family:var(--display);font-size:44px;line-height:1;transform:rotate(-4deg) skewX(-6deg)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 6px}
+  h1{font-family:var(--display);font-size:clamp(34px,4.2vw,54px);line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white);text-shadow:3px 3px 0 var(--red)}
+  .intro{max-width:760px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+  .intro b{color:var(--white)}
+  .rule-note{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(1.2deg)}
+  .rule-note b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+  .rule-note p{margin:0;font-size:13px;line-height:1.45}
+  h2.sec{font-family:var(--display);font-size:24px;letter-spacing:.05em;text-transform:uppercase;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+  h2.sec::after{content:"";flex:1;height:2px;background:var(--red);transform:skewX(-24deg)}
+  .hero{display:grid;grid-template-columns:320px 1fr 1fr;gap:18px;align-items:stretch}
+  .plate{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center}
+  .plate.dark{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:6px 6px 0 var(--gold)}
+  .plate .big-icon{width:168px;height:168px;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.35))}
+  .plate .cap{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-paper)}
+  .plate.dark .cap{color:var(--meta-ink)}
+  .lockup{display:flex;align-items:center;gap:12px;justify-content:center}
+  .lockup .mark{width:46px;height:46px;flex:0 0 auto}
+  .lockup .word{font-family:var(--display);font-size:34px;letter-spacing:.06em;text-transform:uppercase;line-height:1;transform:rotate(-2deg)}
+  .lockup .word em{font-family:var(--serif);font-style:italic;text-transform:none;font-size:.85em;color:var(--red-deep)}
+  .plate.dark .lockup .word{color:var(--white)}
+  .plate.dark .lockup .word em{color:var(--gold)}
+  .variants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:14px;display:flex;flex-direction:column;gap:10px}
+  .card:nth-child(2){box-shadow:6px 6px 0 var(--gold)}
+  .card-top{display:flex;align-items:baseline;gap:8px}
+  .card-top .n{font-family:var(--display);font-size:24px;color:var(--red-deep);line-height:1}
+  .card-top h3{font-family:var(--display);font-size:19px;letter-spacing:.05em;text-transform:uppercase;margin:0;line-height:1}
+  .tag{margin-left:auto;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:3px 7px}
+  .tag.gold{background:var(--gold);color:var(--ink)}
+  .icon-stage{height:170px;display:grid;place-items:center;border:2px solid var(--ink);background:var(--ink)}
+  .icon-stage.light{background:var(--paper)}
+  .icon-stage .icon{width:112px;height:112px;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.35))}
+  .card p{margin:0;font-size:13px;line-height:1.45}
+  .sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:18px}
+  .size{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper)}
+  .size svg{display:block}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .tile{background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+  .tile .cap{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper)}
+  .tile .dark-tile{background:var(--ink);border:2px solid var(--ink);padding:8px;display:grid;place-items:center}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rule{background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:14px}
+  .rule h3{font-family:var(--display);font-size:18px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px;color:var(--red-deep)}
+  .rule ul{margin:0;padding-left:18px;font-size:13.5px}
+  .rule li{margin-bottom:5px}
+  .foot{margin-top:24px;border-top:2px solid var(--red);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="mark-burst" viewBox="0 0 64 64">
+    <path d="M6 6H48L58 16V58H16L6 48Z" fill="#E60012" stroke="#0A0A0A" stroke-width="3" stroke-linejoin="miter"/>
+    <path d="M15 49V18h9l8 12 8-12h9v31h-9V31l-8 12-8-12v18z" fill="#F5F1E8"/>
+    <path d="M32 46.5l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#FFD23F" stroke="#0A0A0A" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="mark-depth" viewBox="0 0 64 64">
+    <defs><clipPath id="tileclip"><path d="M6 6H48L58 16V58H16L6 48Z"/></clipPath></defs>
+    <path d="M6 6H48L58 16V58H16L6 48Z" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="3"/>
+    <g clip-path="url(#tileclip)">
+      <circle cx="52" cy="12" r="30" fill="none" stroke="#E60012" stroke-width="5"/>
+      <circle cx="52" cy="12" r="20" fill="none" stroke="#E60012" stroke-width="3"/>
+    </g>
+    <path d="M15 49V18h9l8 12 8-12h9v31h-9V31l-8 12-8-12v18z" fill="#F5F1E8"/>
+    <path d="M32 46.5l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#FFD23F"/>
+  </symbol>
+  <symbol id="mark-ransom" viewBox="0 0 64 64">
+    <path d="M6 6H48L58 16V58H16L6 48Z" fill="#F5F1E8" stroke="#0A0A0A" stroke-width="3"/>
+    <path d="M14 50 19 17h9l4 13 4-13h9l5 33h-9l-3-18-5 12h-2l-5-12-3 18z" fill="#0A0A0A"/>
+    <path d="M32 46.5l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#E60012"/>
+    <path d="M46 8l6 5-7 3z" fill="#E60012"/>
+  </symbol>
+  <symbol id="mark-ring" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="27" fill="none" stroke="#E60012" stroke-width="5"/>
+    <path d="M14 49V16h10l8 13 8-13h10v33H40V31l-8 12-8-12v18z" fill="#F5F1E8"/>
+  </symbol>
+</defs></svg>
+<div class="sheet">
+  <header class="head">
+    <div class="letter" aria-hidden="true">M</div>
+    <div>
+      <p class="kicker">Mementos · Brand icon system · 2026-12-28</p>
+      <h1>Mementos Mark</h1>
+      <p class="intro"><b>M-Burst</b> replaces the lone star: a chunky forward-leaning <b>M</b> on a red cut-corner plate with a small gold 4-point spark between its legs — the "memento" spark. It reads as a letter at 16px, as a brand at 48px, and carries Persona 5's sharp plate + spark language without copying any game asset.</p>
+    </div>
+    <div class="rule-note">
+      <b>Primary mark</b>
+      <p>M-Burst on red tile is the default. Depth M and Ransom M are alternates for dark surfaces and editorial moments. Minimum size 16px; clear space = 25% of tile.</p>
+    </div>
+  </header>
+
+  <h2 class="sec">Primary lockups</h2>
+  <div class="hero">
+    <div class="plate">
+      <svg class="big-icon" viewBox="0 0 64 64" role="img" aria-label="Mementos M-Burst icon"><use href="#mark-burst"/></svg>
+      <span class="cap">M-Burst · primary icon</span>
+    </div>
+    <div class="plate dark">
+      <div class="lockup">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>
+        <span class="word">Mementos<em>.</em></span>
+      </div>
+      <span class="cap">Horizontal lockup · dark</span>
+    </div>
+    <div class="plate">
+      <div class="lockup">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>
+        <span class="word">Mementos<em>.</em></span>
+      </div>
+      <span class="cap">Horizontal lockup · light</span>
+    </div>
+  </div>
+
+  <h2 class="sec">Icon variants</h2>
+  <div class="variants">
+    <article class="card">
+      <div class="card-top"><span class="n">01</span><h3>M-Burst</h3><span class="tag gold">Primary</span></div>
+      <div class="icon-stage"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg></div>
+      <p>Red cut-corner tile, paper M, gold 4-point spark between the legs with an ink outline. Use everywhere: wordmark, favicon, app icon, mobile header, collapsed rail.</p>
+    </article>
+    <article class="card">
+      <div class="card-top"><span class="n">02</span><h3>Depth M</h3></div>
+      <div class="icon-stage"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-depth"/></svg></div>
+      <p>Ink tile with red concentric arcs behind the paper M — a nod to Mementos depths. Use on dark hero surfaces, splash screens and large app tiles.</p>
+    </article>
+    <article class="card">
+      <div class="card-top"><span class="n">03</span><h3>Ransom M</h3></div>
+      <div class="icon-stage"><svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-ransom"/></svg></div>
+      <p>Paper tile with ink cut-plate M, red spark and a red corner notch — editorial/ransom collage version. Use on paper surfaces, stamps and printed docs.</p>
+    </article>
+  </div>
+
+  <h2 class="sec">Size ladder &amp; surfaces</h2>
+  <div class="sizes">
+    <div class="size"><svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>16</div>
+    <div class="size"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>24</div>
+    <div class="size"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>32</div>
+    <div class="size"><svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>48</div>
+    <div class="size"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>64</div>
+    <div class="size"><svg width="96" height="96" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>96</div>
+    <div class="size"><svg width="128" height="128" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg>128</div>
+  </div>
+
+  <div class="tiles" style="margin-top:18px">
+    <div class="tile"><div class="dark-tile"><svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg></div><span class="cap">Collapsed rail · 48px tile</span></div>
+    <div class="tile"><div class="dark-tile" style="background:var(--red)"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-depth"/></svg></div><span class="cap">App icon · 192px source</span></div>
+    <div class="tile"><div class="dark-tile" style="background:var(--paper)"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-ransom"/></svg></div><span class="cap">Favicon · 32px</span></div>
+    <div class="tile"><div class="lockup"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark-burst"/></svg><span class="word" style="font-size:26px">Mementos</span></div><span class="cap">Mobile header · 28px mark</span></div>
+  </div>
+
+  <h2 class="sec">Usage rules</h2>
+  <div class="rules">
+    <div class="rule">
+      <h3>Do</h3>
+      <ul>
+        <li>Use M-Burst as the default mark; keep the gold spark outlined in ink so it stays visible at 16px.</li>
+        <li>Keep clear space of 25% of the tile on every side; minimum 16px; on dark surfaces the red tile needs its ink border.</li>
+        <li>Pair with the display wordmark "Mementos" (ransom serif italic only for the period/accent).</li>
+      </ul>
+    </div>
+    <div class="rule">
+      <h3>Don't</h3>
+      <ul>
+        <li>Don't stretch, rotate beyond −4°, or remove the ink border from the red tile on paper.</li>
+        <li>Don't place the red tile directly on the red canvas without an ink/paper outline; use the Depth M on red fields instead.</li>
+        <li>Don't use the star alone as the brand — the M is the mark; the 4-point spark is only its accent.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Mementos · Brand icon system — M-Burst, Depth M, Ransom M, Ring M</span>
+    <span>SVG inline · no external assets · 2026-12-28</span>
+  </footer>
+</div>
+</body>
+</html>

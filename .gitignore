@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.playwright-mcp/
+*.tsbuildinfo
+art/staging/
+docs/research/
+art/

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Final design: Study</title>
+<style>
+  :root{--ink:#0A0A0A;--paper:#F5F1E8;--white:#fff;--red:#E60012;--red-deep:#B00010;--cyan:#35DDF0;--gold:#FFD23F;--meta-paper:#5A5752;--meta-ink:#B8B4AB;--display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:"Courier New",ui-monospace,monospace;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font:15px/1.5 var(--body)}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:24px 40px 40px}
+  .head{display:flex;gap:16px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:12px}
+  .badge{flex:0 0 auto;width:64px;height:64px;display:grid;place-items:center;background:var(--red);color:#fff;border:3px solid var(--paper);box-shadow:4px 4px 0 var(--paper);font:40px/1 var(--display);transform:rotate(-3deg)}
+  .kicker{font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 4px}
+  h1{font:clamp(30px,3.6vw,48px)/.95 var(--display);text-transform:uppercase;margin:0;color:#fff;text-shadow:3px 3px 0 var(--red)}
+  .intro{max-width:800px;margin:8px 0 0;color:var(--meta-ink);font-size:14px}.intro b{color:#fff}
+  .moves{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0}
+  .moves li{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:5px 10px;font:13px var(--display);letter-spacing:.05em;text-transform:uppercase}
+  .desk{position:relative;width:1360px;height:700px;margin:0 auto;background:var(--ink);border:2px solid var(--paper);box-shadow:8px 8px 0 var(--red);overflow:hidden}
+  .rings{position:absolute;inset:0;background:var(--ink);pointer-events:none;overflow:hidden}
+  .rings::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(24deg,transparent 0 28%,rgba(230,0,18,.75) 28% 30%,transparent 30% 100%),
+    linear-gradient(-38deg,transparent 0 52%,rgba(245,241,232,.5) 52% 53.2%,transparent 53.2% 100%),
+    linear-gradient(112deg,transparent 0 62%,rgba(230,0,18,.6) 62% 63.4%,transparent 63.4% 100%)}
+  .rings::after{content:"";position:absolute;right:-10px;bottom:-14px;width:200px;height:130px;color:var(--paper);opacity:.26;background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:8px 8px}
+  .phone .rings::after{width:150px;height:100px;opacity:.22}
+  .rail{position:absolute;left:0;top:0;bottom:0;width:220px;padding:16px 12px;background:var(--ink);z-index:4;display:flex;flex-direction:column}
+  .wm{font:22px var(--display);text-transform:uppercase;color:#fff;display:flex;gap:6px;align-items:center;margin:0 0 16px;transform:rotate(-2deg)}.wm svg{width:26px;height:26px}
+  .rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rail a{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:6px 10px;color:var(--paper);text-decoration:none;font:21px var(--display);text-transform:uppercase;transform:rotate(-1.4deg)}
+  .rail a[aria-current]{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--paper);transform:rotate(-2.5deg) translateX(4px)}
+  .rail .n{font:12px var(--mono)}
+  .strip{position:absolute;left:236px;right:20px;top:14px;height:40px;background:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);display:flex;align-items:center;gap:12px;padding:0 12px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.5deg);z-index:5;white-space:nowrap;overflow:hidden}
+  .strip .lv{margin-left:auto;background:var(--gold);color:var(--ink);padding:2px 6px;font-weight:700}
+  .panel{position:absolute;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.5);padding:12px 14px;z-index:3;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .panel.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}.panel.red{background:var(--red-deep);color:#fff;border-color:var(--ink)}
+  .panel h2,.panel h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;margin:0}
+  .k{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red-deep);margin:0 0 4px}.panel.ink .k,.panel.red .k{color:var(--gold)}
+  .p-dash{left:236px;top:66px;width:540px;height:242px;transform:rotate(-.6deg)}
+  .p-dash h2{font-size:28px;line-height:.95;margin-bottom:2px}.p-dash h2 em{font-family:var(--serif);font-style:italic;color:var(--red-deep)}
+  .dash-row{display:flex;align-items:center;gap:14px;border-top:2px solid var(--ink);padding:8px 0}
+  .dash-row:first-of-type{border-top:0}
+  .due-num{font:58px/.85 var(--display);line-height:.85}
+  .dash-row p{margin:0;font-size:12px;line-height:1.4}
+  .dash-row .mono{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);display:block;margin-top:2px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border:2px solid var(--ink);background:var(--red);color:#fff;font:14px var(--display);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+  .btn.paper{background:var(--paper);color:var(--ink)}
+  .dash-row .btn{margin-left:auto;flex:0 0 auto}
+  .nb{border-top:2px solid var(--ink);padding-top:6px;margin-top:4px;font-size:12px;display:flex;justify-content:space-between;gap:8px}
+  .nb b{font-family:var(--display);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+  .p-fsrs{left:792px;top:66px;width:548px;height:242px;transform:rotate(.6deg)}
+  .p-fsrs h3{font-size:20px;margin-bottom:8px}
+  .fsrs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .fsrs-grid div{border:2px solid var(--paper);padding:8px 9px;background:rgba(245,241,232,.06)}
+  .fsrs-grid b{display:block;font:30px/.9 var(--display);color:var(--gold)}
+  .fsrs-grid span{display:block;font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--meta-ink);margin-top:4px}
+  .p-fsrs p{margin:10px 0 0;font-size:12px;color:var(--meta-ink);line-height:1.45}
+  .p-opts{left:236px;top:324px;width:1104px;height:354px;transform:rotate(-.3deg)}
+  .p-opts h3{font-size:20px;margin-bottom:2px}
+  .p-opts .sub{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);margin:0 0 10px}
+  .opt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .opt-card{border:2px solid var(--ink);background:var(--white);box-shadow:3px 3px 0 var(--ink);padding:9px 11px}
+  .opt-card h4{font:16px var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 2px;display:flex;justify-content:space-between;gap:6px}
+  .opt-card h4 span{font:700 9px var(--mono);letter-spacing:.06em;color:var(--red-deep);align-self:center}
+  .opt-card p{margin:0;font-size:11.5px;line-height:1.45;color:var(--meta-paper)}
+  .opt-card p b{color:var(--ink)}
+  .lower{display:flex;gap:22px;margin-top:22px;align-items:flex-start}
+  .phone{flex:0 0 auto;width:390px;height:640px;background:var(--ink);border:2px solid var(--paper);box-shadow:6px 6px 0 var(--red);position:relative;overflow:hidden;color:var(--paper)}
+  
+  .ph-strip{position:relative;z-index:2;margin:10px 12px 0;background:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);display:flex;align-items:center;gap:8px;padding:5px 8px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.6deg)}
+  .ph-strip .brand{display:flex;align-items:center;gap:5px;font:16px var(--display);color:#fff}.ph-strip .brand svg{width:20px;height:20px}
+  .ph-strip .cap-btn{margin-left:auto;width:44px;height:44px;background:var(--red);color:#fff;border:2px solid var(--paper);font:22px var(--display);display:grid;place-items:center}
+  .ph-strip .lv{background:var(--gold);color:var(--ink);padding:2px 5px;font-weight:700}
+  .ph-body{position:relative;z-index:2;padding:12px 12px 132px;height:calc(100% - 58px);overflow:hidden}
+  .ph-body h2{font:30px var(--display);text-transform:uppercase;margin:0 0 2px;color:#fff}.ph-body h2 em{font-family:var(--serif);font-style:italic;color:var(--gold)}
+  .ph-body .sub{font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--meta-ink);margin:0 0 8px}
+  .fc{background:var(--ink);color:var(--paper);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);padding:11px 12px;margin-bottom:9px;transform:rotate(-.6deg)}
+  .fc .k{color:var(--gold)}.fc p{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+  .fc .src{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--meta-ink);margin-top:6px;display:block}
+  .due-card{background:var(--red-deep);color:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--gold);padding:9px 11px;display:flex;align-items:center;gap:10px;margin-bottom:9px;transform:rotate(.6deg)}
+  .due-card b{font:34px/.85 var(--display)}.due-card p{margin:0;font-size:11px;line-height:1.35}.due-card .btn{margin-left:auto;min-height:44px;background:var(--paper);color:var(--ink);font-size:12px}
+  .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .rate{border:2px solid var(--ink);min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:13px var(--display);letter-spacing:.05em;text-transform:uppercase;background:var(--paper);color:var(--ink)}
+  .rate span{font:10px var(--mono);letter-spacing:.04em}
+  .rate.again{background:var(--red-deep);color:#fff}.rate.good{background:var(--red);color:#fff}.rate.easy{background:var(--gold);color:var(--ink)}
+  .m-nav{position:absolute;left:0;right:0;bottom:0;height:80px;z-index:5;color:var(--ink);background:var(--paper);border-radius:20px 20px 0 0;--fx:268px}
+  .m-nav::before{content:"";position:absolute;left:calc(var(--fx) - 34px);top:-34px;width:68px;height:68px;border-radius:50%;background:var(--ink);z-index:1;pointer-events:none}
+  .m-nav ul{list-style:none;margin:0;padding:0 6px;display:grid;height:100%;grid-template-columns:1fr 1fr 74px 1fr 1fr;position:relative;z-index:2}
+  .m-nav li{display:flex;position:relative}
+  .m-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);text-decoration:none;font:11px var(--display);letter-spacing:.06em;text-transform:uppercase;background:transparent;border:0;position:relative;min-height:48px}
+  .m-item svg{width:24px;height:24px;position:relative;z-index:4;color:var(--ink)}
+  .m-item .lbl{position:relative;z-index:4;background:var(--paper)}
+  .m-item .badge{position:absolute;top:10px;right:calc(50% - 30px);z-index:5;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;font-weight:700;padding:0 5px;line-height:1.5}
+  .m-item.is-focus{background:transparent}
+  .m-item.is-focus .lbl{color:var(--red-deep);background:var(--paper);padding:2px 4px;transform:translateY(14px)}
+  .m-item.is-focus svg{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:56px;height:56px;padding:16px;border-radius:50%;background:var(--red);color:#fff;border:0;box-shadow:none;z-index:5;box-sizing:border-box}
+  .notes{flex:1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:16px 18px}
+  .notes h2{font:22px var(--display);text-transform:uppercase;margin:0 0 4px}.notes p,.notes li{font-size:13px;line-height:1.5}
+  .notes ul{margin:0 0 10px;padding-left:18px}
+  .foot{margin-top:20px;border-top:2px solid var(--red);padding-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--meta-ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="brand-mark" viewBox="0 0 64 64"><path d="M6 6H48L58 16V58H16L6 48Z" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/><path d="M15 49V18h9l8 12 8-12h9v31h-9V31l-8 12-8-12v18z" fill="#F5F1E8"/><path d="M32 46.5l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#FFD23F" stroke="#0A0A0A" stroke-width="1.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.7 6.9 7.4.4-5.7 4.7 1.8 7.2L12 16.7l-6.2 4 1.8-7.2L1.9 8.8l7.4-.4z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 5h18v11h-6l-1.5-2.5h-3L9 16H3zM3 16v3h18v-3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 3.5h7V21H4zM13 3.5h7V21h-7zM11 3.5v17.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M5 3.5h10l4 4V20.5H5zM15 3.5v4h4M8.5 12h7M8.5 15.5h5"/></symbol>
+</defs></svg>
+<div class="sheet">
+  <header class="head">
+    <div class="badge" aria-hidden="true">ST</div>
+    <div>
+      <p class="kicker">Mementos · Final design — views · 2026-12-28</p>
+      <h1>Study</h1>
+      <p class="intro"><b>Active recall first, FSRS behind the scenes.</b> The dashboard shows what is due and launches six evidence-based session modes — active recall, practice testing, self-explanation, interleaving, spaced repetition and exam simulation. Time spent is never treated as mastery.</p>
+    </div>
+  </header>
+  <ul class="moves"><li>FSRS due queue + retention stats</li><li>6 methodology-based session modes</li><li>Rating plates Again/Hard/Good/Easy</li><li>Mobile: Study focused in pill nav</li></ul>
+
+  <section class="desk" aria-label="Desktop Study mockup">
+    <div class="rings" aria-hidden="true"></div>
+    <aside class="rail" aria-label="Sidebar">
+      <p class="wm"><svg aria-hidden="true"><use href="#brand-mark"/></svg>Mementos</p>
+      <nav aria-label="Primary"><ul>
+        <li><a href="#today">Today <span class="n">3</span></a></li>
+        <li><a href="#inbox">Inbox <span class="n">3</span></a></li>
+        <li><a href="#notes">Notes</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#study" aria-current="page">Study <span class="n">12</span></a></li>
+        <li><a href="#calendar">Calendar</a></li>
+        <li><a href="#profile">Profile</a></li>
+      </ul></nav>
+    </aside>
+    <div class="strip" aria-hidden="true"><span>12/28 Monday</span><span>|</span><span>Study · 12 due</span><span>|</span><span>FSRS scheduler ch. 3</span><span class="lv">LV 12 · Seeker</span></div>
+
+    <section class="panel p-dash" aria-label="Study dashboard">
+      <p class="k">Study dashboard · FSRS</p>
+      <h2>Study<em>.</em></h2>
+      <div class="dash-row">
+        <span class="due-num">12</span>
+        <div><p><b>Cards due now</b><span class="mono">FSRS scheduler ch. 3 · ~6 min</span></p></div>
+        <a class="btn" href="#study">Start review</a>
+      </div>
+      <div class="nb"><b>FSRS scheduler ch. 3</b><span>8 due · retention 91%</span></div>
+      <div class="nb"><b>Retrieval ch. 1</b><span>4 due · last reviewed Dec 27</span></div>
+    </section>
+
+    <section class="panel ink p-fsrs" aria-label="FSRS stats">
+      <p class="k">FSRS scheduling</p>
+      <h3>Progress by recall, not by time</h3>
+      <div class="fsrs-grid">
+        <div><b>91%</b><span>Retention</span></div>
+        <div><b>86</b><span>Reviews rated</span></div>
+        <div><b>18 / 30</b><span>Active days</span></div>
+      </div>
+      <p>Cards are scheduled by ts-fsrs; ratings update intervals immediately. Agent-generated cards stay DRAFT until you review them.</p>
+    </section>
+
+    <section class="panel p-opts" aria-label="Session options">
+      <p class="k">Session options · pick your method</p>
+      <h3>Six ways to study the same material</h3>
+      <p class="sub">All sessions draw from the same cards and source references</p>
+      <div class="opt-grid">
+        <div class="opt-card"><h4>Active recall <span>FSRS</span></h4><p><b>Review flashcards.</b> Question first, reveal, rate Again / Hard / Good / Easy — the core spaced-repetition loop.</p></div>
+        <div class="opt-card"><h4>Practice testing <span>Quiz</span></h4><p><b>Multiple choice.</b> Distractors come from related cards; immediate feedback with the source excerpt.</p></div>
+        <div class="opt-card"><h4>Self-explanation <span>Free recall</span></h4><p><b>Write the answer.</b> Explain the concept in your own words before revealing the reference answer.</p></div>
+        <div class="opt-card"><h4>Interleaving <span>Mixed</span></h4><p><b>Shuffle decks.</b> Mix FSRS scheduler, Retrieval and Thesis cards in one session to strengthen discrimination.</p></div>
+        <div class="opt-card"><h4>Spaced repetition <span>Schedule</span></h4><p><b>Due queue.</b> Only cards whose FSRS interval is due; see upcoming reviews on the Calendar.</p></div>
+        <div class="opt-card"><h4>Exam simulation <span>Timed</span></h4><p><b>20 cards, no feedback.</b> Results at the end with weak topics; no XP until the session is completed.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <div class="lower">
+    <div class="phone" role="group" aria-label="Mobile Study mockup with the designed Mementos pill navbar, Study focused">
+      <div class="rings" aria-hidden="true"></div>
+      <div class="ph-strip"><span class="brand"><svg aria-hidden="true"><use href="#brand-mark"/></svg>Mementos<i>.</i></span><span>12/28 MON</span><button class="cap-btn" type="button" aria-label="Capture a quick note">+</button><span class="lv">LV 12</span></div>
+      <div class="ph-body">
+        <h2>Study<em>.</em></h2>
+        <p class="sub">Active recall · FSRS scheduler ch. 3 · 7 / 20</p>
+        <div class="fc"><p class="k">Question · FSRS-0142</p><p>What does retrievability estimate, and how does it decay over time?</p><span class="src">Tap to reveal · source: Search ranking notes §2</span></div>
+        <div class="due-card"><b>12</b><p>Cards due today<br>FSRS · ~6 min</p><a class="btn" href="#study">Start</a></div>
+        <div class="rates" role="group" aria-label="Rate this card">
+          <button class="rate again" type="button">Again<span>&lt;1m</span></button>
+          <button class="rate" type="button">Hard<span>8m</span></button>
+          <button class="rate good" type="button">Good<span>3d</span></button>
+          <button class="rate easy" type="button">Easy<span>14d</span></button>
+        </div>
+      </div>
+      <nav class="m-nav" aria-label="Primary">
+        <ul>
+          <li><a class="m-item" href="#today"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="lbl">Today</span></a></li>
+          <li><a class="m-item" href="#inbox"><svg aria-hidden="true"><use href="#i-inbox"/></svg><span class="lbl">Inbox</span></a></li>
+          <li><button class="m-item" type="button" aria-label="Open sections menu"><svg aria-hidden="true"><use href="#i-grid"/></svg><span class="lbl">Menu</span></button></li>
+          <li><a class="m-item is-focus" href="#study" aria-current="page"><svg aria-hidden="true"><use href="#i-book"/></svg><span class="lbl">Study</span></a></li>
+          <li><a class="m-item" href="#notes"><svg aria-hidden="true"><use href="#i-note"/></svg><span class="lbl">Notes</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <aside class="notes">
+      <h2>Methodology options</h2>
+      <ul>
+        <li><b>Active recall &amp; spaced repetition:</b> FSRS reviews with Again/Hard/Good/Easy; Again pays 0 XP, Good/Easy pay more after long intervals.</li>
+        <li><b>Practice testing / self-explanation / interleaving:</b> quiz, free recall and mixed modes draw on the same card sources.</li>
+        <li><b>Exam simulation:</b> timed, no feedback until submit; results list weak topics.</li>
+        <li><b>Study session screen:</b> 3-card swipe deck, buttons and arrow keys equal to gestures; progress plate 7/20.</li>
+      </ul>
+      <h2>Accessibility</h2>
+      <p>Ratings are real buttons ≥44px with text labels and interval hints; white on red-deep 7.36:1, ink on gold 13.71:1, white on red 4.80:1. Progress and results are announced via aria-live; reduced-motion swaps cards instantly.</p>
+    </aside>
+  </div>
+  <footer class="foot"><span>Mementos · Final design — Study</span><span>Desktop 1360×700 · Mobile 390×640 · 2026-12-28 Monday</span></footer>
+</div>
+</body>
+</html>
