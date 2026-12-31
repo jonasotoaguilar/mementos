@@ -1079,9 +1079,7 @@ export class IntegrationsService {
     };
   }
 
-  async syncGoogleCalendar(
-    input: { dryRun?: boolean } = {},
-  ): Promise<{
+  async syncGoogleCalendar(input: { dryRun?: boolean } = {}): Promise<{
     imported: number;
     updated: number;
     removed: number;
@@ -1347,9 +1345,7 @@ export class IntegrationsService {
     return id;
   }
 
-  listJobs(
-    limit = 50,
-  ): {
+  listJobs(limit = 50): {
     id: string;
     kind: string;
     status: string;
