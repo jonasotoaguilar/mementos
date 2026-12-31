@@ -9,5 +9,5 @@ export {
   type TemplateValues,
   type ValidateTemplateValuesResult,
   type ValidateTemplateDefinitionResult,
-  type ImportTemplatesResult
+  type ImportTemplatesResult,
 } from "./validate.js";

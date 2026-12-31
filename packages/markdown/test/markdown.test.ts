@@ -5,13 +5,13 @@ import {
   extractInternalLinks,
   extractOutline,
   renderMarkdown,
-  slugify
+  slugify,
 } from "../src/index.js";
 
 describe("renderMarkdown", () => {
   it("strips XSS: script, onerror, javascript: links", async () => {
     const html = await renderMarkdown(
-      '# Hi\n\n<script>alert(1)</script>\n\n<img src="x" onerror="alert(1)">\n\n[click](javascript:alert(1))\n\nplain <b onclick="x()">bold</b>'
+      '# Hi\n\n<script>alert(1)</script>\n\n<img src="x" onerror="alert(1)">\n\n[click](javascript:alert(1))\n\nplain <b onclick="x()">bold</b>',
     );
     expect(html).not.toContain("<script");
     expect(html).not.toContain("onerror");
@@ -74,7 +74,7 @@ describe("renderMarkdown", () => {
     expect(outline).toEqual([
       { id: "hello-world", text: "Hello World!", level: 1 },
       { id: "hello-world-1", text: "Hello World", level: 2 },
-      { id: "deja-vu-more", text: "Déjà Vu & More", level: 3 }
+      { id: "deja-vu-more", text: "Déjà Vu & More", level: 3 },
     ]);
     for (const { id } of outline) expect(html).toContain(`id="${id}"`);
   });
@@ -101,7 +101,7 @@ describe("extractors", () => {
   it("extractCodeBlocks returns language, code and index", () => {
     expect(extractCodeBlocks("```ts\nconst a=1\n```\n\ntext\n\n```\nplain\n```")).toEqual([
       { language: "ts", code: "const a=1", index: 0 },
-      { language: "", code: "plain", index: 1 }
+      { language: "", code: "plain", index: 1 },
     ]);
   });
 });

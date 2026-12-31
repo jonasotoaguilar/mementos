@@ -32,8 +32,8 @@ export const errorEnvelopeSchema = z.object({
     message: z.string(),
     fields: z.record(z.string(), z.array(z.string())).optional(),
     current: z.unknown().optional(),
-    requestId: z.string().optional()
-  })
+    requestId: z.string().optional(),
+  }),
 });
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;
 
@@ -52,7 +52,7 @@ export const ERROR_CODES = [
   "confirm_required",
   "publication_blocked",
   "unavailable",
-  "internal_error"
+  "internal_error",
 ] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
@@ -65,7 +65,7 @@ export const queryBoolean = z.preprocess((value) => {
 
 export const paginationQuerySchema = z.object({
   cursor: z.string().max(500).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(50)
+  limit: z.coerce.number().int().min(1).max(200).default(50),
 });
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
@@ -74,7 +74,7 @@ export function paginatedSchema<T extends z.ZodType>(item: T) {
 }
 
 export const listQueryBase = paginationQuerySchema.extend({
-  search: z.string().max(500).optional()
+  search: z.string().max(500).optional(),
 });
 
 /** Strip undefined keys for exactOptionalPropertyTypes-friendly objects. */

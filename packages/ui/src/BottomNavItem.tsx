@@ -31,7 +31,7 @@ type Ref = HTMLAnchorElement | HTMLButtonElement;
  */
 export const BottomNavItem = forwardRef<Ref, BottomNavItemProps>(function BottomNavItem(
   { label, icon, href, active = false, focused = false, badge, ariaLabel, onSelect, className },
-  ref
+  ref,
 ) {
   const classes = ["mementos-nav-item", focused ? "is-focus" : "", className ?? ""]
     .filter(Boolean)

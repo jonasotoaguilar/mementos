@@ -6,7 +6,7 @@ import type {
   SkillSummary,
   XpAward,
   XpEvent,
-  XpSkill
+  XpSkill,
 } from "@mementos/contracts";
 
 /**
@@ -32,8 +32,8 @@ export const XP_RULES = {
     { rating: 1, xp: 0, days: 1 },
     { rating: 2, xp: 4, days: 3 },
     { rating: 3, xp: 8, days: 7 },
-    { rating: 4, xp: 12, days: 14 }
-  ] as { rating: Rating; xp: number; days: number }[]
+    { rating: 4, xp: 12, days: 14 },
+  ] as { rating: Rating; xp: number; days: number }[],
 } as const;
 
 type Award = Omit<XpAward, "metadata">;
@@ -63,7 +63,10 @@ export function applyDailySoftCap(eventsToday: readonly AmountEvent[], requested
 }
 
 /** Challenge XP only: hard cap of 100 XP/week. */
-export function applyWeeklyChallengeCap(eventsThisWeek: readonly AmountEvent[], requested: number): number {
+export function applyWeeklyChallengeCap(
+  eventsThisWeek: readonly AmountEvent[],
+  requested: number,
+): number {
   const req = clampAward(requested);
   const already = sumAmounts(eventsThisWeek);
   return Math.max(0, Math.min(req, XP_RULES.weeklyChallengeCap - already));
@@ -86,14 +89,22 @@ export function computeLevel(totalXp: number): LevelSummary {
   const xpIntoLevel = xp - cumulative(level);
   const xpForNextLevel = 100 * level;
   const rankTitle =
-    level >= 12 ? "Sage" : level >= 8 ? "Scholar" : level >= 5 ? "Curator" : level >= 3 ? "Explorer" : "Seeker";
+    level >= 12
+      ? "Sage"
+      : level >= 8
+        ? "Scholar"
+        : level >= 5
+          ? "Curator"
+          : level >= 3
+            ? "Explorer"
+            : "Seeker";
   return {
     level,
     rankTitle,
     totalXp: xp,
     xpIntoLevel,
     xpForNextLevel,
-    progress: xpForNextLevel === 0 ? 0 : Math.min(1, Math.max(0, xpIntoLevel / xpForNextLevel))
+    progress: xpForNextLevel === 0 ? 0 : Math.min(1, Math.max(0, xpIntoLevel / xpForNextLevel)),
   };
 }
 
@@ -104,15 +115,19 @@ export const SKILLS: { skill: XpSkill; label: string }[] = [
   { skill: "recall", label: "Recall" },
   { skill: "practice", label: "Practice" },
   { skill: "craft", label: "Craft" },
-  { skill: "consistency", label: "Consistency" }
+  { skill: "consistency", label: "Consistency" },
 ];
 
 export const SKILL_RANK_THRESHOLDS = [0, 100, 300, 600, 1000] as const;
 const SKILL_RANK_TITLES = ["Novice", "Apprentice", "Skilled", "Expert", "Master"] as const;
 
-export function computeSkillSummaries(ledger: readonly Pick<XpEvent, "skill" | "amount">[]): SkillSummary[] {
+export function computeSkillSummaries(
+  ledger: readonly Pick<XpEvent, "skill" | "amount">[],
+): SkillSummary[] {
   return SKILLS.map(({ skill, label }) => {
-    const xp = ledger.filter((e) => e.skill === skill).reduce((t, e) => t + clampAward(e.amount), 0);
+    const xp = ledger
+      .filter((e) => e.skill === skill)
+      .reduce((t, e) => t + clampAward(e.amount), 0);
     let rank = 1;
     SKILL_RANK_THRESHOLDS.forEach((threshold, i) => {
       if (xp >= threshold) rank = i + 1;
@@ -138,7 +153,8 @@ export interface ReviewAwardInput {
 }
 
 export function awardForReview(input: ReviewAwardInput): Award[] {
-  const baseKey = input.idempotencyKey ?? `review:${input.cardId}:${input.reviewedAt ?? ""}:${input.rating}`;
+  const baseKey =
+    input.idempotencyKey ?? `review:${input.cardId}:${input.reviewedAt ?? ""}:${input.rating}`;
   const xp = XP_RULES.recallByRating[input.rating];
   const awards = award({
     skill: "recall",
@@ -146,7 +162,7 @@ export function awardForReview(input: ReviewAwardInput): Award[] {
     reason: "review_rating",
     sourceType: "card",
     sourceId: input.cardId,
-    idempotencyKey: baseKey
+    idempotencyKey: baseKey,
   });
   const interval = input.elapsedDays ?? input.intervalDays ?? input.scheduledDays ?? 0;
   const firstWindow = input.isFirstReviewWindow ?? true;
@@ -157,7 +173,7 @@ export function awardForReview(input: ReviewAwardInput): Award[] {
       reason: "review_long_interval",
       sourceType: "card",
       sourceId: input.cardId,
-      idempotencyKey: `${baseKey}:long-interval`
+      idempotencyKey: `${baseKey}:long-interval`,
     });
   }
   return awards;
@@ -172,25 +188,58 @@ export interface SessionAwardInput {
 export function awardForSessionCompleted(input: SessionAwardInput): Award[] {
   const base = input.idempotencyKey ?? `session_completed:${input.sessionId}`;
   return [
-    ...award({ skill: "practice", amount: XP_RULES.sessionCompleted.practice, reason: "session_completed", sourceType: "session", sourceId: input.sessionId, idempotencyKey: `${base}:practice` }),
-    ...award({ skill: "consistency", amount: XP_RULES.sessionCompleted.consistency, reason: "session_completed", sourceType: "session", sourceId: input.sessionId, idempotencyKey: `${base}:consistency` })
+    ...award({
+      skill: "practice",
+      amount: XP_RULES.sessionCompleted.practice,
+      reason: "session_completed",
+      sourceType: "session",
+      sourceId: input.sessionId,
+      idempotencyKey: `${base}:practice`,
+    }),
+    ...award({
+      skill: "consistency",
+      amount: XP_RULES.sessionCompleted.consistency,
+      reason: "session_completed",
+      sourceType: "session",
+      sourceId: input.sessionId,
+      idempotencyKey: `${base}:consistency`,
+    }),
   ];
 }
 
 /** Completed planned session: Consistency +8. */
 export function awardForPlannedSession(input: SessionAwardInput): Award[] {
   const base = input.idempotencyKey ?? `planned_session_completed:${input.sessionId}`;
-  return award({ skill: "consistency", amount: XP_RULES.plannedSessionConsistency, reason: "planned_session_completed", sourceType: "session", sourceId: input.sessionId, idempotencyKey: base });
+  return award({
+    skill: "consistency",
+    amount: XP_RULES.plannedSessionConsistency,
+    reason: "planned_session_completed",
+    sourceType: "session",
+    sourceId: input.sessionId,
+    idempotencyKey: base,
+  });
 }
 export const awardForPlanCompleted = awardForPlannedSession;
 
 /** Returning after a gap: Consistency +5. */
 export function awardForConsistencyReturn(sourceId: string, idempotencyKey?: string): Award[] {
-  return award({ skill: "consistency", amount: XP_RULES.consistencyReturn, reason: "consistency_return", sourceType: "session", sourceId, idempotencyKey: idempotencyKey ?? `consistency_return:${sourceId}` });
+  return award({
+    skill: "consistency",
+    amount: XP_RULES.consistencyReturn,
+    reason: "consistency_return",
+    sourceType: "session",
+    sourceId,
+    idempotencyKey: idempotencyKey ?? `consistency_return:${sourceId}`,
+  });
 }
 
 /** First transition of a ticket to Done only; `alreadyDone` yields no award. */
-export function awardForTicketDone(effort: "S" | "M" | "L", alreadyDone: boolean, ticketId = "ticket", idempotencyKey?: string): Award[] {
+export function awardForTicketDone(
+  effort: "S" | "M" | "L",
+  alreadyDone: boolean,
+  ticketId = "ticket",
+  idempotencyKey?: string,
+): Award[] {
   if (alreadyDone) return [];
   const amount = XP_RULES.ticketDoneByEffort[effort] ?? 0;
   return award({
@@ -199,11 +248,13 @@ export function awardForTicketDone(effort: "S" | "M" | "L", alreadyDone: boolean
     reason: "ticket_done",
     sourceType: "ticket",
     sourceId: ticketId,
-    idempotencyKey: idempotencyKey ?? `ticket_done:${ticketId}`
+    idempotencyKey: idempotencyKey ?? `ticket_done:${ticketId}`,
   });
 }
 
-export function awardForTaskCompleted(taskIdOrInput: string | { taskId?: string; id?: string; idempotencyKey?: string }): Award[] {
+export function awardForTaskCompleted(
+  taskIdOrInput: string | { taskId?: string; id?: string; idempotencyKey?: string },
+): Award[] {
   const input = typeof taskIdOrInput === "string" ? { taskId: taskIdOrInput } : taskIdOrInput;
   const taskId = input.taskId ?? input.id ?? "task";
   return award({
@@ -212,21 +263,32 @@ export function awardForTaskCompleted(taskIdOrInput: string | { taskId?: string;
     reason: "task_completed",
     sourceType: "task",
     sourceId: taskId,
-    idempotencyKey: input.idempotencyKey ?? `task_completed:${taskId}`
+    idempotencyKey: input.idempotencyKey ?? `task_completed:${taskId}`,
   });
 }
 
-export type KnowledgeMilestoneKind = "guide_complete" | "guideCompleted" | "verified_source" | "verifiedSource";
+export type KnowledgeMilestoneKind =
+  | "guide_complete"
+  | "guideCompleted"
+  | "verified_source"
+  | "verifiedSource";
 
-export function awardForKnowledgeMilestone(kind: KnowledgeMilestoneKind, sourceId: string, idempotencyKey?: string): Award[] {
-  const amount = kind === "guide_complete" || kind === "guideCompleted" ? XP_RULES.knowledgeMilestone.guideComplete : XP_RULES.knowledgeMilestone.verifiedSource;
+export function awardForKnowledgeMilestone(
+  kind: KnowledgeMilestoneKind,
+  sourceId: string,
+  idempotencyKey?: string,
+): Award[] {
+  const amount =
+    kind === "guide_complete" || kind === "guideCompleted"
+      ? XP_RULES.knowledgeMilestone.guideComplete
+      : XP_RULES.knowledgeMilestone.verifiedSource;
   return award({
     skill: "knowledge",
     amount,
     reason: "knowledge_milestone",
     sourceType: "note",
     sourceId,
-    idempotencyKey: idempotencyKey ?? `knowledge_milestone:${kind}:${sourceId}`
+    idempotencyKey: idempotencyKey ?? `knowledge_milestone:${kind}:${sourceId}`,
   });
 }
 
@@ -245,15 +307,63 @@ export interface AchievementStats {
   [key: string]: number | undefined;
 }
 
-export const ACHIEVEMENTS: { key: string; name: string; description: string; target: number; metric: keyof AchievementStats }[] = [
-  { key: "century-reviewer", name: "Century Reviewer", description: "Complete your first 100 reviews.", target: 100, metric: "reviews" },
-  { key: "first-ship", name: "First Ship", description: "Move your first ticket to Done.", target: 1, metric: "ticketsDone" },
-  { key: "consistent-week", name: "Consistent Week", description: "Be active on 7 days within the last 14.", target: 7, metric: "activeDaysLast14" },
-  { key: "long-recall", name: "Long Recall", description: "Rate Easy after an interval of at least 30 days.", target: 30, metric: "maxEasyIntervalDays" },
-  { key: "rank-explorer", name: "Explorer", description: "Reach level 3.", target: 3, metric: "level" },
-  { key: "rank-curator", name: "Curator", description: "Reach level 5.", target: 5, metric: "level" },
-  { key: "rank-scholar", name: "Scholar", description: "Reach level 8.", target: 8, metric: "level" },
-  { key: "rank-sage", name: "Sage", description: "Reach level 12.", target: 12, metric: "level" }
+export const ACHIEVEMENTS: {
+  key: string;
+  name: string;
+  description: string;
+  target: number;
+  metric: keyof AchievementStats;
+}[] = [
+  {
+    key: "century-reviewer",
+    name: "Century Reviewer",
+    description: "Complete your first 100 reviews.",
+    target: 100,
+    metric: "reviews",
+  },
+  {
+    key: "first-ship",
+    name: "First Ship",
+    description: "Move your first ticket to Done.",
+    target: 1,
+    metric: "ticketsDone",
+  },
+  {
+    key: "consistent-week",
+    name: "Consistent Week",
+    description: "Be active on 7 days within the last 14.",
+    target: 7,
+    metric: "activeDaysLast14",
+  },
+  {
+    key: "long-recall",
+    name: "Long Recall",
+    description: "Rate Easy after an interval of at least 30 days.",
+    target: 30,
+    metric: "maxEasyIntervalDays",
+  },
+  {
+    key: "rank-explorer",
+    name: "Explorer",
+    description: "Reach level 3.",
+    target: 3,
+    metric: "level",
+  },
+  {
+    key: "rank-curator",
+    name: "Curator",
+    description: "Reach level 5.",
+    target: 5,
+    metric: "level",
+  },
+  {
+    key: "rank-scholar",
+    name: "Scholar",
+    description: "Reach level 8.",
+    target: 8,
+    metric: "level",
+  },
+  { key: "rank-sage", name: "Sage", description: "Reach level 12.", target: 12, metric: "level" },
 ];
 
 export function evaluateAchievements(stats: AchievementStats, nowIso?: string): Achievement[] {
@@ -265,7 +375,7 @@ export function evaluateAchievements(stats: AchievementStats, nowIso?: string): 
       name,
       description,
       unlockedAt: unlocked ? (nowIso ?? new Date().toISOString()) : null,
-      progress: { current: Math.min(current, target), target }
+      progress: { current: Math.min(current, target), target },
     };
   });
 }
@@ -282,9 +392,30 @@ export interface ChallengeTemplate {
 }
 
 export const CHALLENGE_TEMPLATES: ChallengeTemplate[] = [
-  { key: "clear_due_cards", title: "Clear due cards", goalType: "due_cards", target: 30, window: "day", xpReward: 20 },
-  { key: "finish_sessions", title: "Finish study sessions", goalType: "sessions", target: 3, window: "week", xpReward: 15 },
-  { key: "ship_tickets", title: "Ship tickets", goalType: "tickets_shipped", target: 2, window: "week", xpReward: 30 }
+  {
+    key: "clear_due_cards",
+    title: "Clear due cards",
+    goalType: "due_cards",
+    target: 30,
+    window: "day",
+    xpReward: 20,
+  },
+  {
+    key: "finish_sessions",
+    title: "Finish study sessions",
+    goalType: "sessions",
+    target: 3,
+    window: "week",
+    xpReward: 15,
+  },
+  {
+    key: "ship_tickets",
+    title: "Ship tickets",
+    goalType: "tickets_shipped",
+    target: 2,
+    window: "week",
+    xpReward: 30,
+  },
 ];
 
 export type ChallengeProgressInput =
@@ -300,13 +431,16 @@ export type ChallengeProgressInput =
       nowIso?: string;
     };
 
-function challengeProgress(challenge: Challenge, input: ChallengeProgressInput): { current: number; nowIso?: string } {
+function challengeProgress(
+  challenge: Challenge,
+  input: ChallengeProgressInput,
+): { current: number; nowIso?: string } {
   if (typeof input === "number") return { current: Math.max(0, input) };
   const byGoal: Record<Challenge["goalType"], number | undefined> = {
     due_cards: input.dueCards ?? input.due_cards,
     sessions: input.sessionsCompleted ?? input.sessions,
     tickets_shipped: input.ticketsDone ?? input.ticketsShipped,
-    custom: undefined
+    custom: undefined,
   };
   const current = input.progress ?? byGoal[challenge.goalType] ?? 0;
   return { current: Math.max(0, current), ...(input.nowIso ? { nowIso: input.nowIso } : {}) };
@@ -316,12 +450,21 @@ function challengeProgress(challenge: Challenge, input: ChallengeProgressInput):
  * Pure evaluation: dismissed/hidden/expired challenges keep their status and
  * reward untouched (skipping never penalizes); completion has no failure path.
  */
-export function evaluateChallenge(challenge: Challenge, progressInput: ChallengeProgressInput): Challenge {
+export function evaluateChallenge(
+  challenge: Challenge,
+  progressInput: ChallengeProgressInput,
+): Challenge {
   const { current, nowIso } = challengeProgress(challenge, progressInput);
   const progress = Math.min(current, challenge.target);
-  if (challenge.status !== "active") return { ...challenge, progress: Math.max(challenge.progress, progress) };
+  if (challenge.status !== "active")
+    return { ...challenge, progress: Math.max(challenge.progress, progress) };
   if (current >= challenge.target) {
-    return { ...challenge, progress, status: "completed", completedAt: challenge.completedAt ?? nowIso ?? null };
+    return {
+      ...challenge,
+      progress,
+      status: "completed",
+      completedAt: challenge.completedAt ?? nowIso ?? null,
+    };
   }
   return { ...challenge, progress };
 }

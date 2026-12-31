@@ -18,6 +18,7 @@ Mementos is a private, Markdown-first personal workspace. The MCP server exposes
 - `github` — `templates`, `preview` (read scope), `import`, `sync`, `publish` (publish scope). Publishing requires `expectedRevision`, an explicit public `body` (private note content is never sent automatically), `confirm: true`, and supports `dryRun`.
 
 Rules:
+
 - Never claim XP or progress on the user's behalf; progression is minted only by canonical events (reviews, ticket Done, completed tasks).
 - Search before creating to avoid duplicates; pass `idempotencyKey` on retries.
 - Use `update` only after `read` returns the current revision.

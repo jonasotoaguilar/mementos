@@ -15,7 +15,7 @@ export const NAV_ITEMS = [
   ["/profile", "Profile"],
   ["/templates", "Templates"],
   ["/workspace", "Workspace"],
-  ["/settings", "Settings"]
+  ["/settings", "Settings"],
 ] as const;
 
 export type NavPath = (typeof NAV_ITEMS)[number][0];
@@ -31,7 +31,7 @@ export const DOCK_SECTIONS = [
   { id: "knowledge", label: "Knowledge", path: "/knowledge" },
   { id: "calendar", label: "Calendar", path: "/calendar" },
   { id: "profile", label: "Profile", path: "/profile" },
-  { id: "workspace", label: "Workspace", path: "/workspace" }
+  { id: "workspace", label: "Workspace", path: "/workspace" },
 ] as const;
 
 export type DockSectionId = (typeof DOCK_SECTIONS)[number]["id"];
@@ -44,7 +44,8 @@ export interface DockState {
 
 export function loadDockLastSlot(): DockSectionId | "notes" {
   const stored = typeof window !== "undefined" ? localStorage.getItem("mementos:lastSlot") : null;
-  if (stored === "notes" || DOCK_SECTIONS.some((s) => s.id === stored)) return stored as DockSectionId | "notes";
+  if (stored === "notes" || DOCK_SECTIONS.some((s) => s.id === stored))
+    return stored as DockSectionId | "notes";
   return "notes";
 }
 
@@ -60,8 +61,12 @@ export function lastSlotTarget(lastSlot: DockSectionId | "notes"): { label: stri
 }
 
 /** UX-NAV-03: hub grid entries — only sections outside the navbar, current destination hidden, Notes fills in when displaced. */
-export function hubEntries(lastSlot: DockSectionId | "notes"): { id: string; label: string; path: string }[] {
-  const entries: { id: string; label: string; path: string }[] = DOCK_SECTIONS.filter((s) => s.id !== lastSlot).map((s) => ({ id: s.id, label: s.label, path: s.path }));
+export function hubEntries(
+  lastSlot: DockSectionId | "notes",
+): { id: string; label: string; path: string }[] {
+  const entries: { id: string; label: string; path: string }[] = DOCK_SECTIONS.filter(
+    (s) => s.id !== lastSlot,
+  ).map((s) => ({ id: s.id, label: s.label, path: s.path }));
   if (lastSlot !== "notes") entries.unshift({ id: "notes", label: "Notes", path: "/notes" });
   return entries;
 }
@@ -92,7 +97,8 @@ export function MobileNav({ route, navigate, lastSlot, onChooseSlot, onCapture }
   const focusToday = route === "/today";
   const focusInbox = route === "/inbox";
   const focusStudy = route === "/study";
-  const focusLast = lastSlot === "notes" ? isNotesRoute : route === last.path || route.startsWith(`${last.path}/`);
+  const focusLast =
+    lastSlot === "notes" ? isNotesRoute : route === last.path || route.startsWith(`${last.path}/`);
 
   const closeHub = useCallback((returnFocus = true) => {
     setHubOpen(false);
@@ -132,10 +138,21 @@ export function MobileNav({ route, navigate, lastSlot, onChooseSlot, onCapture }
     <>
       {hubOpen && (
         <div className="hub-layer">
-          <button className="hub-scrim" type="button" aria-label="Close menu" onClick={() => closeHub()} />
+          <button
+            className="hub-scrim"
+            type="button"
+            aria-label="Close menu"
+            onClick={() => closeHub()}
+          />
           <div className="hub-grid" role="menu" aria-label="All sections">
             {entries.map((entry) => (
-              <button key={entry.id} role="menuitem" className="hub-plate" type="button" onClick={() => choose(entry)}>
+              <button
+                key={entry.id}
+                role="menuitem"
+                className="hub-plate"
+                type="button"
+                onClick={() => choose(entry)}
+              >
                 {entry.label}
               </button>
             ))}
@@ -153,9 +170,26 @@ export function MobileNav({ route, navigate, lastSlot, onChooseSlot, onCapture }
           </div>
         </div>
       )}
-      <nav className="m-nav" aria-label="Mobile primary navigation" aria-hidden={hubOpen} inert={hubOpen ? true : undefined}>
-        <BottomNavItem label="Today" icon={icon} href="#/today" focused={focusToday} onSelect={() => navigate("/today")} />
-        <BottomNavItem label="Inbox" icon={icon} href="#/inbox" focused={focusInbox} onSelect={() => navigate("/inbox")} />
+      <nav
+        className="m-nav"
+        aria-label="Mobile primary navigation"
+        aria-hidden={hubOpen}
+        inert={hubOpen ? true : undefined}
+      >
+        <BottomNavItem
+          label="Today"
+          icon={icon}
+          href="#/today"
+          focused={focusToday}
+          onSelect={() => navigate("/today")}
+        />
+        <BottomNavItem
+          label="Inbox"
+          icon={icon}
+          href="#/inbox"
+          focused={focusInbox}
+          onSelect={() => navigate("/inbox")}
+        />
         <button
           ref={hubButtonRef}
           type="button"
@@ -166,12 +200,31 @@ export function MobileNav({ route, navigate, lastSlot, onChooseSlot, onCapture }
           onClick={() => (hubOpen ? closeHub() : openHub())}
         >
           <span className={`m-nav-hub__circle${hubOpen ? " is-focused" : ""}`} aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2.2" fill="none" /></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                fill="none"
+              />
+            </svg>
           </span>
           <span className="m-nav-hub__label">Menu</span>
         </button>
-        <BottomNavItem label="Study" icon={icon} href="#/study" focused={focusStudy} onSelect={() => navigate("/study")} />
-        <BottomNavItem label={last.label} icon={icon} href={`#${last.path}`} focused={focusLast} onSelect={() => navigate(last.path)} />
+        <BottomNavItem
+          label="Study"
+          icon={icon}
+          href="#/study"
+          focused={focusStudy}
+          onSelect={() => navigate("/study")}
+        />
+        <BottomNavItem
+          label={last.label}
+          icon={icon}
+          href={`#${last.path}`}
+          focused={focusLast}
+          onSelect={() => navigate(last.path)}
+        />
       </nav>
     </>
   );
@@ -194,7 +247,13 @@ export function Sidebar({ route, navigate, collapsed, onToggle, onOpenPalette }:
           <span aria-hidden="true">M</span>
           {!collapsed && <strong>Mementos</strong>}
         </a>
-        <button className="side-toggle" type="button" onClick={onToggle} aria-expanded={!collapsed} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+        <button
+          className="side-toggle"
+          type="button"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
           <span aria-hidden="true">{collapsed ? "»" : "«"}</span>
         </button>
       </div>
@@ -204,18 +263,38 @@ export function Sidebar({ route, navigate, collapsed, onToggle, onOpenPalette }:
       </button>
       <ul className="side-links">
         {NAV_ITEMS.map(([to, label]) => {
-          const active = to === "/notes" ? route.startsWith("/notes") : route === to || route.startsWith(`${to}/`);
+          const active =
+            to === "/notes"
+              ? route.startsWith("/notes")
+              : route === to || route.startsWith(`${to}/`);
           return (
             <li key={to}>
-              <a href={`#${to}`} aria-current={active ? "page" : undefined} title={label} onClick={(event) => { event.preventDefault(); navigate(to); }}>
-                <span className="side-link__icon" aria-hidden="true">■</span>
+              <a
+                href={`#${to}`}
+                aria-current={active ? "page" : undefined}
+                title={label}
+                onClick={(event) => {
+                  event.preventDefault();
+                  navigate(to);
+                }}
+              >
+                <span className="side-link__icon" aria-hidden="true">
+                  ■
+                </span>
                 {!collapsed && <span>{label}</span>}
               </a>
             </li>
           );
         })}
       </ul>
-      <button className="side-signout" type="button" onClick={async () => { await api.auth.logout(); window.location.reload(); }}>
+      <button
+        className="side-signout"
+        type="button"
+        onClick={async () => {
+          await api.auth.logout();
+          window.location.reload();
+        }}
+      >
         {collapsed ? "⎋" : "Sign out"}
       </button>
     </nav>
@@ -225,7 +304,9 @@ export function Sidebar({ route, navigate, collapsed, onToggle, onOpenPalette }:
 export function useOutboxCount(): [number, () => void] {
   const [count, setCount] = useState(0);
   const refresh = useCallback(() => {
-    listOutbox().then((items) => setCount(items.length)).catch(() => {});
+    listOutbox()
+      .then((items) => setCount(items.length))
+      .catch(() => {});
   }, []);
   useEffect(() => {
     refresh();
@@ -247,7 +328,15 @@ export interface PaletteAction {
 }
 
 /** Command palette: ⌘K/Ctrl+K, arrow navigation, Enter runs, Escape closes and restores focus. */
-export function CommandPalette({ open, onClose, actions }: { open: boolean; onClose: () => void; actions: PaletteAction[] }) {
+export function CommandPalette({
+  open,
+  onClose,
+  actions,
+}: {
+  open: boolean;
+  onClose: () => void;
+  actions: PaletteAction[];
+}) {
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -282,14 +371,19 @@ export function CommandPalette({ open, onClose, actions }: { open: boolean; onCl
           aria-label="Command or search"
           placeholder="Jump to… (type to filter)"
           value={query}
-          onChange={(event) => { setQuery(event.target.value); setIndex(0); }}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setIndex(0);
+          }}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown") {
               event.preventDefault();
               setIndex((i) => (filtered.length === 0 ? 0 : (i + 1) % filtered.length));
             } else if (event.key === "ArrowUp") {
               event.preventDefault();
-              setIndex((i) => (filtered.length === 0 ? 0 : (i - 1 + filtered.length) % filtered.length));
+              setIndex((i) =>
+                filtered.length === 0 ? 0 : (i - 1 + filtered.length) % filtered.length,
+              );
             } else if (event.key === "Enter" && !event.metaKey) {
               const action = filtered[index];
               if (action) {
@@ -303,7 +397,15 @@ export function CommandPalette({ open, onClose, actions }: { open: boolean; onCl
         <ul className="palette__list" role="listbox" aria-label="Commands">
           {filtered.map((action, i) => (
             <li key={action.id} role="option" aria-selected={i === index}>
-              <button type="button" className={i === index ? "is-active" : ""} onMouseEnter={() => setIndex(i)} onClick={() => { action.run(); onClose(); }}>
+              <button
+                type="button"
+                className={i === index ? "is-active" : ""}
+                onMouseEnter={() => setIndex(i)}
+                onClick={() => {
+                  action.run();
+                  onClose();
+                }}
+              >
                 {action.label}
               </button>
             </li>

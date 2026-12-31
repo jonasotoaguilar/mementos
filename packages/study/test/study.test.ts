@@ -7,7 +7,7 @@ import {
   modeMeta,
   previewIntervals,
   rateCard,
-  scoreSession
+  scoreSession,
 } from "../src/index.js";
 
 const NOW = new Date("2026-01-01T00:00:00.000Z");
@@ -26,7 +26,7 @@ function card(over: Partial<Flashcard> = {}): Flashcard {
     fsrs: createEmptyScheduling(NOW.toISOString()),
     createdAt: NOW.toISOString(),
     updatedAt: NOW.toISOString(),
-    revision: 1
+    revision: 1,
   };
   return { ...base, ...over, fsrs: over.fsrs ?? base.fsrs };
 }
@@ -93,7 +93,10 @@ describe("FSRS scheduling", () => {
   it("isDue requires active state and due <= now", () => {
     expect(isDue(card(), NOW)).toBe(true);
     const future = card({
-      fsrs: { ...createEmptyScheduling(NOW.toISOString()), due: new Date(NOW.getTime() + DAY).toISOString() }
+      fsrs: {
+        ...createEmptyScheduling(NOW.toISOString()),
+        due: new Date(NOW.getTime() + DAY).toISOString(),
+      },
     });
     expect(isDue(future, NOW)).toBe(false);
     expect(isDue(card({ state: "draft" }), NOW)).toBe(false);
@@ -108,22 +111,43 @@ describe("generateSession", () => {
     card({
       id: "c",
       notebookId: "nb2",
-      fsrs: { ...createEmptyScheduling(NOW.toISOString()), due: new Date(NOW.getTime() + 5 * DAY).toISOString() }
+      fsrs: {
+        ...createEmptyScheduling(NOW.toISOString()),
+        due: new Date(NOW.getTime() + 5 * DAY).toISOString(),
+      },
     }),
     card({ id: "d", notebookId: "nb2" }),
-    card({ id: "e", notebookId: "nb1", state: "suspended" })
+    card({ id: "e", notebookId: "nb1", state: "suspended" }),
   ];
 
   it("never schedules draft or suspended cards", () => {
-    for (const mode of ["review", "quiz", "free_recall", "practice", "focus", "mixed", "exam_simulation"] as const) {
-      const ids = generateSession(cards, { mode }, { now: NOW, rng: mulberry(7) }).items.map((i) => i.cardId);
+    for (const mode of [
+      "review",
+      "quiz",
+      "free_recall",
+      "practice",
+      "focus",
+      "mixed",
+      "exam_simulation",
+    ] as const) {
+      const ids = generateSession(cards, { mode }, { now: NOW, rng: mulberry(7) }).items.map(
+        (i) => i.cardId,
+      );
       expect(ids).not.toContain("b");
       expect(ids).not.toContain("e");
     }
   });
 
   it("each mode returns items deterministically with positions", () => {
-    for (const mode of ["review", "quiz", "free_recall", "practice", "focus", "mixed", "exam_simulation"] as const) {
+    for (const mode of [
+      "review",
+      "quiz",
+      "free_recall",
+      "practice",
+      "focus",
+      "mixed",
+      "exam_simulation",
+    ] as const) {
       const one = generateSession(cards, { mode }, { now: NOW, rng: mulberry(42) });
       const two = generateSession(cards, { mode }, { now: NOW, rng: mulberry(42) });
       expect(one).toEqual(two);
@@ -132,34 +156,58 @@ describe("generateSession", () => {
   });
 
   it("respects limit and default limits", () => {
-    expect(generateSession(cards, { mode: "quiz", limit: 2 }, { now: NOW, rng: mulberry(1) }).items).toHaveLength(2);
-    expect(generateSession(cards, { mode: "focus" }, { now: NOW, rng: mulberry(1) }).items.length).toBeLessThanOrEqual(10);
-    expect(generateSession(cards, { mode: "review", limit: 1 }, { now: NOW }).items).toHaveLength(1);
+    expect(
+      generateSession(cards, { mode: "quiz", limit: 2 }, { now: NOW, rng: mulberry(1) }).items,
+    ).toHaveLength(2);
+    expect(
+      generateSession(cards, { mode: "focus" }, { now: NOW, rng: mulberry(1) }).items.length,
+    ).toBeLessThanOrEqual(10);
+    expect(generateSession(cards, { mode: "review", limit: 1 }, { now: NOW }).items).toHaveLength(
+      1,
+    );
   });
 
   it("review prioritizes due cards; exam keeps a fixed sequence", () => {
-    const review = generateSession(cards, { mode: "review" }, { now: NOW, rng: mulberry(3) }).items.map((i) => i.cardId);
+    const review = generateSession(
+      cards,
+      { mode: "review" },
+      { now: NOW, rng: mulberry(3) },
+    ).items.map((i) => i.cardId);
     expect(review[0]).toBe("a"); // due cards (a, d) before future-due c
     expect(review.indexOf("c")).toBeGreaterThan(review.indexOf("a"));
 
-    const exam = generateSession(cards, { mode: "exam_simulation" }, { now: NOW, rng: mulberry(3) }).items.map((i) => i.cardId);
+    const exam = generateSession(
+      cards,
+      { mode: "exam_simulation" },
+      { now: NOW, rng: mulberry(3) },
+    ).items.map((i) => i.cardId);
     expect(exam).toEqual(["a", "c", "d"]);
   });
 
   it("mixed interleaves across notebooks", () => {
     const many: Flashcard[] = [
       ...["a1", "a2", "a3"].map((id) => card({ id, notebookId: "nb1" })),
-      ...["b1", "b2", "b3"].map((id) => card({ id, notebookId: "nb2" }))
+      ...["b1", "b2", "b3"].map((id) => card({ id, notebookId: "nb2" })),
     ];
-    const ids = generateSession(many, { mode: "mixed" }, { now: NOW, rng: mulberry(9) }).items.map((i) => i.cardId);
+    const ids = generateSession(many, { mode: "mixed" }, { now: NOW, rng: mulberry(9) }).items.map(
+      (i) => i.cardId,
+    );
     const nb = (id: string) => (id.startsWith("a") ? "nb1" : "nb2");
     for (let i = 1; i < ids.length; i++) expect(nb(ids[i]!)).not.toBe(nb(ids[i - 1]!));
   });
 
   it("respects explicit cardIds and notebookId filter", () => {
-    const explicit = generateSession(cards, { mode: "practice", cardIds: ["d", "b", "missing"] }, { now: NOW }).items.map((i) => i.cardId);
+    const explicit = generateSession(
+      cards,
+      { mode: "practice", cardIds: ["d", "b", "missing"] },
+      { now: NOW },
+    ).items.map((i) => i.cardId);
     expect(explicit).toEqual(["d"]);
-    const nb = generateSession(cards, { mode: "practice", notebookId: "nb2" }, { now: NOW, rng: mulberry(2) }).items.map((i) => i.cardId);
+    const nb = generateSession(
+      cards,
+      { mode: "practice", notebookId: "nb2" },
+      { now: NOW, rng: mulberry(2) },
+    ).items.map((i) => i.cardId);
     expect(nb.sort()).toEqual(["c", "d"]);
   });
 
@@ -176,7 +224,7 @@ describe("generateSession", () => {
       { cardId: "a", rating: 4 },
       { cardId: "c", rating: 3 },
       { cardId: "d", rating: 1 },
-      { cardId: "e", rating: 2 }
+      { cardId: "e", rating: 2 },
     ]);
     expect(scored.reviewed).toBe(4);
     expect(scored.correct).toBe(2);

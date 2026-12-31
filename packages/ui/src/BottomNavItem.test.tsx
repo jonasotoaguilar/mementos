@@ -44,7 +44,13 @@ describe("BottomNavItem", () => {
 
   it("shows a count badge for Inbox and supports an accessible name override", () => {
     render(
-      <BottomNavItem label="Inbox" icon={<Icon />} href="/inbox" badge={3} ariaLabel="Inbox, 3 captures" />
+      <BottomNavItem
+        label="Inbox"
+        icon={<Icon />}
+        href="/inbox"
+        badge={3}
+        ariaLabel="Inbox, 3 captures"
+      />,
     );
     const link = screen.getByRole("link", { name: "Inbox, 3 captures" });
     const badge = link.querySelector(".mementos-nav-item__badge");

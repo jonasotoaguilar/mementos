@@ -19,17 +19,30 @@ let token = "";
 let close: () => Promise<void>;
 let configDir = "";
 
-async function cli(args: string[], options: { stdin?: string; env?: Record<string, string> } = {}): Promise<CliResult> {
+async function cli(
+  args: string[],
+  options: { stdin?: string; env?: Record<string, string> } = {},
+): Promise<CliResult> {
   return new Promise((resolvePromise) => {
     const child = spawn("pnpm", ["exec", "tsx", "apps/cli/src/index.ts", ...args], {
       cwd: repoRoot,
-      env: { ...process.env, MEMENTOS_URL: baseUrl, MEMENTOS_TOKEN: token, MEMENTOS_CONFIG_DIR: configDir, ...(options.env ?? {}) },
-      stdio: ["pipe", "pipe", "pipe"]
+      env: {
+        ...process.env,
+        MEMENTOS_URL: baseUrl,
+        MEMENTOS_TOKEN: token,
+        MEMENTOS_CONFIG_DIR: configDir,
+        ...options.env,
+      },
+      stdio: ["pipe", "pipe", "pipe"],
     });
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (chunk) => { stdout += String(chunk); });
-    child.stderr.on("data", (chunk) => { stderr += String(chunk); });
+    child.stdout.on("data", (chunk) => {
+      stdout += String(chunk);
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += String(chunk);
+    });
     child.on("close", (code) => resolvePromise({ code: code ?? 1, stdout, stderr }));
     if (options.stdin !== undefined) child.stdin.end(options.stdin);
     else child.stdin.end();
@@ -38,12 +51,21 @@ async function cli(args: string[], options: { stdin?: string; env?: Record<strin
 
 beforeAll(async () => {
   configDir = mkdtempSync(join(tmpdir(), "mementos-cli-cfg-"));
-  const built = await buildApp({ dbPath: ":memory:", uploadsDir: mkdtempSync(join(tmpdir(), "mementos-cli-up-")), logger: false });
+  const built = await buildApp({
+    dbPath: ":memory:",
+    uploadsDir: mkdtempSync(join(tmpdir(), "mementos-cli-up-")),
+    logger: false,
+  });
   built.domain.auth.bootstrapUser({ username: "owner", password: "correct horse battery" });
-  token = built.domain.auth.createAgentToken({ name: "cli-test", scopes: ["read", "write", "publish"] }).token;
+  token = built.domain.auth.createAgentToken({
+    name: "cli-test",
+    scopes: ["read", "write", "publish"],
+  }).token;
   const address = await built.app.listen({ host: "127.0.0.1", port: 0 });
   baseUrl = address;
-  close = async () => { await built.app.close(); };
+  close = async () => {
+    await built.app.close();
+  };
 }, 30_000);
 
 afterAll(async () => {
@@ -62,7 +84,15 @@ describe("mementos CLI", () => {
   }, 30_000);
 
   it("captures, searches, reads, edits with revision protection and reports exit codes", async () => {
-    const captured = await cli(["--json", "capture", "Explore", "incremental", "indexing", "--tag", "search"]);
+    const captured = await cli([
+      "--json",
+      "capture",
+      "Explore",
+      "incremental",
+      "indexing",
+      "--tag",
+      "search",
+    ]);
     expect(captured.code).toBe(0);
     const note = JSON.parse(captured.stdout) as { id: string; revision: number; tags: string[] };
     expect(note.revision).toBe(1);
@@ -79,20 +109,43 @@ describe("mementos CLI", () => {
 
     const file = join(configDir, "edit.md");
     writeFileSync(file, "# Edited CLI note\n\nUpdated body");
-    const edited = await cli(["--json", "note", "edit", note.id, "--file", file, "--expected-revision", "1"]);
+    const edited = await cli([
+      "--json",
+      "note",
+      "edit",
+      note.id,
+      "--file",
+      file,
+      "--expected-revision",
+      "1",
+    ]);
     expect(edited.code).toBe(0);
     expect(JSON.parse(edited.stdout).revision).toBe(2);
 
     // Stale expected revision → exit 4 with JSON error on stderr, content untouched
-    const stale = await cli(["--json", "note", "edit", note.id, "--file", file, "--expected-revision", "1"]);
+    const stale = await cli([
+      "--json",
+      "note",
+      "edit",
+      note.id,
+      "--file",
+      file,
+      "--expected-revision",
+      "1",
+    ]);
     expect(stale.code).toBe(4);
     expect(JSON.parse(stale.stderr).error.code).toBe("revision_conflict");
-    const after = JSON.parse((await cli(["--json", "note", "read", note.id])).stdout) as { markdown: string; revision: number };
+    const after = JSON.parse((await cli(["--json", "note", "read", note.id])).stdout) as {
+      markdown: string;
+      revision: number;
+    };
     expect(after.revision).toBe(2);
     expect(after.markdown).toContain("Updated body");
 
     // stdin input
-    const piped = await cli(["--json", "note", "create", "--stdin"], { stdin: "# From stdin\n\npiped markdown" });
+    const piped = await cli(["--json", "note", "create", "--stdin"], {
+      stdin: "# From stdin\n\npiped markdown",
+    });
     expect(piped.code).toBe(0);
     expect(JSON.parse(piped.stdout).markdown).toContain("piped markdown");
 
@@ -108,29 +161,93 @@ describe("mementos CLI", () => {
     expect(deleted.code).toBe(0);
   }, 120_000);
 
+  it("batch capture creates one note per JSONL/plain line; note trash accepts multiple ids", async () => {
+    const batchFile = join(configDir, "batch.jsonl");
+    writeFileSync(
+      batchFile,
+      JSON.stringify({ markdown: "# Batch one\n\nfrom json", tags: ["batch"] }) +
+        "\nplain line two\n",
+    );
+    const batch = await cli(["--json", "capture", "--batch", batchFile]);
+    expect(batch.code).toBe(0);
+    const created = JSON.parse(batch.stdout) as { id: string; markdown: string; tags: string[] }[];
+    expect(Array.isArray(created)).toBe(true);
+    expect(created).toHaveLength(2);
+    expect(created[0]!.markdown).toContain("from json");
+    expect(created[0]!.tags).toContain("batch");
+    expect(created[1]!.markdown).toContain("plain line two");
+    expect(created[0]!.id).not.toBe(created[1]!.id);
+
+    const trashed = await cli(["--json", "note", "trash", created[0]!.id, created[1]!.id]);
+    expect(trashed.code).toBe(0);
+    const results = JSON.parse(trashed.stdout) as { ok: boolean }[];
+    expect(results).toHaveLength(2);
+    for (const note of created) {
+      const read = JSON.parse((await cli(["--json", "note", "read", note.id])).stdout) as {
+        state: string;
+      };
+      expect(read.state).toBe("trash");
+    }
+  }, 120_000);
+
   it("runs project, issue, task, study and completion commands against the real API", async () => {
     const projectResult = await cli(["--json", "project", "create", "CLI Project", "--key", "CLI"]);
     expect(projectResult.code).toBe(0);
     const project = JSON.parse(projectResult.stdout) as { id: string; key: string };
-    const listProjects = JSON.parse((await cli(["--json", "project", "list"])).stdout) as { items: { key: string }[] };
+    const listProjects = JSON.parse((await cli(["--json", "project", "list"])).stdout) as {
+      items: { key: string }[];
+    };
     expect(listProjects.items.some((p) => p.key === "CLI")).toBe(true);
 
-    const ticketResult = await cli(["--json", "issue", "create", "--project", project.id, "--title", "CLI ticket", "--kind", "task"]);
+    const ticketResult = await cli([
+      "--json",
+      "issue",
+      "create",
+      "--project",
+      project.id,
+      "--title",
+      "CLI ticket",
+      "--kind",
+      "task",
+    ]);
     expect(ticketResult.code).toBe(0);
     const ticket = JSON.parse(ticketResult.stdout) as { id: string; key: string; revision: number };
     expect(ticket.key).toBe("CLI-1");
-    const updated = await cli(["--json", "issue", "update", ticket.id, "--expected-revision", "1", "--status", "done", "--effort", "L"]);
+    const updated = await cli([
+      "--json",
+      "issue",
+      "update",
+      ticket.id,
+      "--expected-revision",
+      "1",
+      "--status",
+      "done",
+      "--effort",
+      "L",
+    ]);
     expect(updated.code).toBe(0);
     expect(JSON.parse(updated.stdout).status).toBe("done");
 
-    const dry = await cli(["--json", "issue", "publish", ticket.id, "--expected-revision", "2", "--body-file", join(configDir, "edit.md"), "--dry-run"]);
+    const dry = await cli([
+      "--json",
+      "issue",
+      "publish",
+      ticket.id,
+      "--expected-revision",
+      "2",
+      "--body-file",
+      join(configDir, "edit.md"),
+      "--dry-run",
+    ]);
     expect(dry.code).toBe(0);
     expect(JSON.parse(dry.stdout).dryRun).toBe(true);
 
     const taskResult = await cli(["--json", "task", "add", "CLI task", "--due", "2026-12-31"]);
     expect(taskResult.code).toBe(0);
     const task = JSON.parse(taskResult.stdout) as { id: string };
-    const tasks = JSON.parse((await cli(["--json", "task", "list"])).stdout) as { items: { id: string }[] };
+    const tasks = JSON.parse((await cli(["--json", "task", "list"])).stdout) as {
+      items: { id: string }[];
+    };
     expect(tasks.items.some((t) => t.id === task.id)).toBe(true);
     const doneTask = await cli(["--json", "task", "done", task.id, "--expected-revision", "1"]);
     expect(JSON.parse(doneTask.stdout).done).toBe(true);
@@ -139,17 +256,19 @@ describe("mementos CLI", () => {
     const cardResponse = await fetch(`${baseUrl}/api/v1/cards`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ front: "CLI card front", back: "CLI card back", state: "active" })
+      body: JSON.stringify({ front: "CLI card front", back: "CLI card back", state: "active" }),
     });
     const card = (await cardResponse.json()) as { id: string; state: string; revision: number };
     expect(card.state).toBe("draft");
     const approved = await fetch(`${baseUrl}/api/v1/cards/${card.id}`, {
       method: "PATCH",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ expectedRevision: 1, state: "active" })
+      body: JSON.stringify({ expectedRevision: 1, state: "active" }),
     });
     expect(((await approved.json()) as { state: string }).state).toBe("active");
-    const due = JSON.parse((await cli(["--json", "study", "due"])).stdout) as { items: { id: string }[] };
+    const due = JSON.parse((await cli(["--json", "study", "due"])).stdout) as {
+      items: { id: string }[];
+    };
     expect(due.items.some((c) => c.id === card.id)).toBe(true);
     const review = await cli(["--json", "study", "review", card.id, "--rating", "3"]);
     expect(review.code).toBe(0);
@@ -163,9 +282,22 @@ describe("mementos CLI", () => {
       expect(completion.stdout).toContain("mementos");
     }
 
-    const profileSet = await cli(["--json", "--url", baseUrl, "--token", token, "profile", "set", "--name", "local"]);
+    const profileSet = await cli([
+      "--json",
+      "--url",
+      baseUrl,
+      "--token",
+      token,
+      "profile",
+      "set",
+      "--name",
+      "local",
+    ]);
     expect(profileSet.code).toBe(0);
-    const profileList = JSON.parse((await cli(["--json", "profile", "list"])).stdout) as { name: string; url: string }[];
+    const profileList = JSON.parse((await cli(["--json", "profile", "list"])).stdout) as {
+      name: string;
+      url: string;
+    }[];
     expect(profileList.some((p) => p.name === "local")).toBe(true);
   }, 180_000);
 });

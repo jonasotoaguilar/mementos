@@ -3,7 +3,7 @@ import {
   templateCategorySchema,
   type Template,
   type TemplateCreateInput,
-  type TemplateField
+  type TemplateField,
 } from "@mementos/contracts";
 
 export type TemplateLike = TemplateCreateInput | Template;
@@ -37,9 +37,7 @@ function coerceField(field: TemplateField, raw: unknown): Coerced {
   switch (field.type) {
     case "text":
     case "markdown":
-      return typeof raw === "string"
-        ? { value: raw }
-        : { error: `${label} must be text` };
+      return typeof raw === "string" ? { value: raw } : { error: `${label} must be text` };
     case "number": {
       if (typeof raw === "number" && Number.isFinite(raw)) return { value: raw };
       if (typeof raw === "string" && raw.trim() !== "" && Number.isFinite(Number(raw)))
@@ -57,7 +55,8 @@ function coerceField(field: TemplateField, raw: unknown): Coerced {
         ? { value: raw }
         : { error: `${label} must be a valid date (YYYY-MM-DD)` };
     case "select": {
-      if (typeof raw !== "string") return { error: `${label} must be one of the available options` };
+      if (typeof raw !== "string")
+        return { error: `${label} must be one of the available options` };
       if (field.options && field.options.length > 0 && !field.options.includes(raw))
         return { error: `${label} must be one of: ${field.options.join(", ")}` };
       return { value: raw };
@@ -67,7 +66,7 @@ function coerceField(field: TemplateField, raw: unknown): Coerced {
 
 export function validateTemplateValues(
   template: TemplateLike,
-  values: TemplateValues
+  values: TemplateValues,
 ): ValidateTemplateValuesResult {
   const errors: Record<string, string[]> = {};
   const normalized: Record<string, string | number | boolean> = {};
@@ -77,7 +76,8 @@ export function validateTemplateValues(
   };
 
   for (const field of fields) {
-    const has = Object.prototype.hasOwnProperty.call(values, field.key) && values[field.key] !== undefined;
+    const has =
+      Object.prototype.hasOwnProperty.call(values, field.key) && values[field.key] !== undefined;
     const raw: unknown = has ? values[field.key] : field.defaultValue;
     const present = raw !== undefined;
     const emptyString = typeof raw === "string" && raw.trim() === "";
@@ -93,20 +93,23 @@ export function validateTemplateValues(
   // Pass through extra primitive values untouched by any field definition.
   const fieldKeys = new Set(fields.map((fld) => fld.key));
   for (const [k, v] of Object.entries(values)) {
-    if (!fieldKeys.has(k) && (typeof v === "string" || typeof v === "number" || typeof v === "boolean")) {
+    if (
+      !fieldKeys.has(k) &&
+      (typeof v === "string" || typeof v === "number" || typeof v === "boolean")
+    ) {
       normalized[k] = v;
     }
   }
 
   let markdown = template.markdown ?? "";
   markdown = markdown.replace(/\{\{([a-zA-Z0-9_-]+)\}\}/g, (whole, key: string) =>
-    Object.prototype.hasOwnProperty.call(normalized, key) ? String(normalized[key]) : whole
+    Object.prototype.hasOwnProperty.call(normalized, key) ? String(normalized[key]) : whole,
   );
 
   const unreferenced = fields.filter(
     (fld) =>
       Object.prototype.hasOwnProperty.call(normalized, fld.key) &&
-      !(template.markdown ?? "").includes(`{{${fld.key}}}`)
+      !(template.markdown ?? "").includes(`{{${fld.key}}}`),
   );
   if (unreferenced.length > 0) {
     const lines = unreferenced.map((fld) => `- ${fld.label}: ${String(normalized[fld.key])}`);
@@ -151,7 +154,10 @@ export function validateTemplateDefinition(input: unknown): ValidateTemplateDefi
   const seen = new Set<string>();
   for (const field of template.fields) {
     if (!FIELD_KEY_RE.test(field.key))
-      add("fields", `Field key "${field.key}" must start with a letter and contain only letters, digits, "-" and "_"`);
+      add(
+        "fields",
+        `Field key "${field.key}" must start with a letter and contain only letters, digits, "-" and "_"`,
+      );
     if (seen.has(field.key)) add("fields", `Duplicate field key "${field.key}"`);
     seen.add(field.key);
     if (field.type === "select" && (!field.options || field.options.length === 0))
@@ -159,13 +165,25 @@ export function validateTemplateDefinition(input: unknown): ValidateTemplateDefi
     if (field.defaultValue !== undefined) {
       if (field.type === "number" && typeof field.defaultValue !== "number")
         add("fields", `Field "${field.key}" defaultValue must be a number`);
-      if ((field.type === "text" || field.type === "markdown" || field.type === "date") && typeof field.defaultValue !== "string")
+      if (
+        (field.type === "text" || field.type === "markdown" || field.type === "date") &&
+        typeof field.defaultValue !== "string"
+      )
         add("fields", `Field "${field.key}" defaultValue must be text`);
       if (field.type === "boolean" && typeof field.defaultValue !== "boolean")
         add("fields", `Field "${field.key}" defaultValue must be a boolean`);
-      if (field.type === "select" && field.options && field.options.length > 0 && !field.options.includes(String(field.defaultValue)))
+      if (
+        field.type === "select" &&
+        field.options &&
+        field.options.length > 0 &&
+        !field.options.includes(String(field.defaultValue))
+      )
         add("fields", `Field "${field.key}" defaultValue must be one of its options`);
-      if (field.type === "date" && typeof field.defaultValue === "string" && !isValidDateValue(field.defaultValue))
+      if (
+        field.type === "date" &&
+        typeof field.defaultValue === "string" &&
+        !isValidDateValue(field.defaultValue)
+      )
         add("fields", `Field "${field.key}" defaultValue must be a valid date (YYYY-MM-DD)`);
     }
   }
@@ -190,7 +208,11 @@ export function importTemplates(json: string): ImportTemplatesResult {
   try {
     data = JSON.parse(json);
   } catch (e) {
-    return { ok: false, templates: [], errors: [`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`] };
+    return {
+      ok: false,
+      templates: [],
+      errors: [`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`],
+    };
   }
   const list = Array.isArray(data) ? data : [data];
   const templates: TemplateCreateInput[] = [];

@@ -2,7 +2,11 @@ import { ApiError } from "./api.js";
 
 export function errorText(error: unknown): string {
   if (error instanceof ApiError) {
-    const fields = error.fields ? ` (${Object.entries(error.fields).map(([key, values]) => `${key}: ${values.join(", ")}`).join("; ")})` : "";
+    const fields = error.fields
+      ? ` (${Object.entries(error.fields)
+          .map(([key, values]) => `${key}: ${values.join(", ")}`)
+          .join("; ")})`
+      : "";
     return `${error.message}${fields}`;
   }
   return error instanceof Error ? error.message : String(error);

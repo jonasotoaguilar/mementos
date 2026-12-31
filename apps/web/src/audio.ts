@@ -15,7 +15,10 @@ export function loadAudioPrefs(): AudioPrefs {
   if (typeof window === "undefined") return { enabled: false, volume: 0.25 };
   try {
     const raw = JSON.parse(localStorage.getItem(AUDIO_STORAGE_KEY) ?? "{}") as Partial<AudioPrefs>;
-    return { enabled: raw.enabled === true, volume: typeof raw.volume === "number" ? Math.max(0, Math.min(1, raw.volume)) : 0.25 };
+    return {
+      enabled: raw.enabled === true,
+      volume: typeof raw.volume === "number" ? Math.max(0, Math.min(1, raw.volume)) : 0.25,
+    };
   } catch {
     return { enabled: false, volume: 0.25 };
   }
@@ -27,11 +30,17 @@ export function saveAudioPrefs(prefs: AudioPrefs): void {
 }
 
 /** True when the key event should toggle audio (plain M, no modifiers, outside editable fields). */
-export function isAudioToggleKey(event: Pick<KeyboardEvent, "key" | "target" | "metaKey" | "ctrlKey" | "altKey" | "repeat">): boolean {
+export function isAudioToggleKey(
+  event: Pick<KeyboardEvent, "key" | "target" | "metaKey" | "ctrlKey" | "altKey" | "repeat">,
+): boolean {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return false;
   if (event.key.toLowerCase() !== "m") return false;
   const target = event.target as HTMLElement | null;
-  if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return false;
+  if (
+    target &&
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  )
+    return false;
   return true;
 }
 
@@ -39,7 +48,10 @@ type AudioContextCtor = typeof AudioContext;
 
 function getAudioContextCtor(): AudioContextCtor | null {
   if (typeof window === "undefined") return null;
-  const w = window as unknown as { AudioContext?: AudioContextCtor; webkitAudioContext?: AudioContextCtor };
+  const w = window as unknown as {
+    AudioContext?: AudioContextCtor;
+    webkitAudioContext?: AudioContextCtor;
+  };
   return w.AudioContext ?? w.webkitAudioContext ?? null;
 }
 
@@ -57,7 +69,8 @@ export class ProceduralMusic {
 
   setVolume(volume: number): void {
     this.volume = Math.max(0, Math.min(1, volume));
-    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.volume * 0.5, this.ctx.currentTime, 0.05);
+    if (this.master && this.ctx)
+      this.master.gain.setTargetAtTime(this.volume * 0.5, this.ctx.currentTime, 0.05);
   }
 
   get playing(): boolean {
@@ -117,7 +130,8 @@ export class ProceduralMusic {
     }
     // Soft chord pad every 8 steps (Dm7 → Gm7).
     if (step % 8 === 0) {
-      const chord = step % 16 === 0 ? [146.83, 174.61, 220.0, 261.63] : [196.0, 233.08, 293.66, 349.23];
+      const chord =
+        step % 16 === 0 ? [146.83, 174.61, 220.0, 261.63] : [196.0, 233.08, 293.66, 349.23];
       for (const freq of chord) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();

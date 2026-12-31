@@ -356,14 +356,21 @@ CREATE TABLE jobs (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
-`
-  }
+`,
+  },
 ];
 
 MIGRATIONS.push({
   version: 2,
   name: "notebook-completed",
-  sql: `ALTER TABLE notebooks ADD COLUMN completed_at TEXT;`
+  sql: `ALTER TABLE notebooks ADD COLUMN completed_at TEXT;`,
+});
+
+MIGRATIONS.push({
+  version: 3,
+  name: "event-google-linkage",
+  sql: `ALTER TABLE events ADD COLUMN google_event_id TEXT;
+ALTER TABLE events ADD COLUMN google_synced_at TEXT;`,
 });
 
 export function currentVersion(): number {

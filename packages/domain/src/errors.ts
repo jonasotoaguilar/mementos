@@ -6,7 +6,11 @@ export class DomainError extends Error {
   readonly fields: Record<string, string[]> | undefined;
   readonly current: unknown;
 
-  constructor(code: ErrorCode, message: string, options?: { fields?: Record<string, string[]>; status?: number; current?: unknown }) {
+  constructor(
+    code: ErrorCode,
+    message: string,
+    options?: { fields?: Record<string, string[]>; status?: number; current?: unknown },
+  ) {
     super(message);
     this.name = "DomainError";
     this.code = code;
@@ -31,7 +35,7 @@ const STATUS_BY_CODE: Partial<Record<ErrorCode, number>> = {
   confirm_required: 428,
   publication_blocked: 422,
   unavailable: 503,
-  internal_error: 500
+  internal_error: 500,
 };
 
 export function statusFor(code: ErrorCode): number {
@@ -39,7 +43,10 @@ export function statusFor(code: ErrorCode): number {
 }
 
 export function notFound(entity: string, id?: string): DomainError {
-  return new DomainError("not_found", id ? `${entity} ${id} was not found` : `${entity} was not found`);
+  return new DomainError(
+    "not_found",
+    id ? `${entity} ${id} was not found` : `${entity} was not found`,
+  );
 }
 
 export function validation(message: string, fields?: Record<string, string[]>): DomainError {

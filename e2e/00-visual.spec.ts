@@ -11,9 +11,14 @@ test("visual: sign-in screen", async ({ page }) => {
 
 test("visual: profile dossier on a fresh workspace", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.request.post("/api/v1/auth/bootstrap", { data: { username: "owner", password: "correct horse battery" } });
+  await page.request.post("/api/v1/auth/bootstrap", {
+    data: { username: "owner", password: "correct horse battery" },
+  });
   await page.goto("/#/profile");
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
   await expect(page.locator(".dossier")).toBeVisible();
-  await expect(page).toHaveScreenshot("profile.png", { maxDiffPixelRatio: 0.02, mask: [page.locator(".muted"), page.locator(".challenges")] });
+  await expect(page).toHaveScreenshot("profile.png", {
+    maxDiffPixelRatio: 0.02,
+    mask: [page.locator(".muted"), page.locator(".challenges")],
+  });
 });

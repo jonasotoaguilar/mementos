@@ -8,11 +8,13 @@ export interface OutboxItem {
   projectId?: string;
 }
 
-const dbp = () => openDB("mementos-offline", 1, {
-  upgrade(db) {
-    if (!db.objectStoreNames.contains("outbox")) db.createObjectStore("outbox", { keyPath: "id" });
-  }
-});
+const dbp = () =>
+  openDB("mementos-offline", 1, {
+    upgrade(db) {
+      if (!db.objectStoreNames.contains("outbox"))
+        db.createObjectStore("outbox", { keyPath: "id" });
+    },
+  });
 
 export async function addToOutbox(item: OutboxItem): Promise<void> {
   const db = await dbp();

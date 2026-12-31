@@ -1,4 +1,10 @@
-import { createEmptyCard, fsrs, Rating as TsRating, State as TsState, type Card as TsCard } from "ts-fsrs";
+import {
+  createEmptyCard,
+  fsrs,
+  Rating as TsRating,
+  State as TsState,
+  type Card as TsCard,
+} from "ts-fsrs";
 import type { FsrsState, Rating } from "@mementos/contracts";
 
 /**
@@ -11,7 +17,12 @@ import type { FsrsState, Rating } from "@mementos/contracts";
  */
 const scheduler = fsrs({ enable_fuzz: false });
 
-const TS_RATING: Record<Rating, TsRating> = { 1: TsRating.Again, 2: TsRating.Hard, 3: TsRating.Good, 4: TsRating.Easy };
+const TS_RATING: Record<Rating, TsRating> = {
+  1: TsRating.Again,
+  2: TsRating.Hard,
+  3: TsRating.Good,
+  4: TsRating.Easy,
+};
 
 const DAY_MS = 86_400_000;
 
@@ -21,7 +32,9 @@ function assertValidDate(d: Date, name: string): void {
 
 function assertRating(rating: number): asserts rating is Rating {
   if (rating !== 1 && rating !== 2 && rating !== 3 && rating !== 4) {
-    throw new RangeError(`Invalid rating ${rating}; expected 1 (Again), 2 (Hard), 3 (Good) or 4 (Easy)`);
+    throw new RangeError(
+      `Invalid rating ${rating}; expected 1 (Again), 2 (Hard), 3 (Good) or 4 (Easy)`,
+    );
   }
 }
 
@@ -49,7 +62,7 @@ function toFsrsState(card: TsCard, elapsedDays: number): FsrsState {
     reps: card.reps,
     lapses: card.lapses,
     lastReview: card.last_review ? new Date(card.last_review).toISOString() : null,
-    fsrsState: card.state
+    fsrsState: card.state,
   };
 }
 
@@ -65,13 +78,19 @@ function toTsCard(state: FsrsState): TsCard {
     reps: state.reps,
     lapses: state.lapses,
     state: (state.fsrsState as TsState) ?? TsState.New,
-    ...(state.lastReview ? { last_review: new Date(state.lastReview) } : {})
+    ...(state.lastReview ? { last_review: new Date(state.lastReview) } : {}),
   };
 }
 
 export interface RateResult {
   next: FsrsState;
-  log: { rating: Rating; stateBefore: number; scheduledDays: number; elapsedDays: number; reviewedAt: string };
+  log: {
+    rating: Rating;
+    stateBefore: number;
+    scheduledDays: number;
+    elapsedDays: number;
+    reviewedAt: string;
+  };
 }
 
 export function rateCard(current: FsrsState, rating: Rating, now: Date): RateResult {
@@ -87,14 +106,14 @@ export function rateCard(current: FsrsState, rating: Rating, now: Date): RateRes
       stateBefore: current.fsrsState,
       scheduledDays: current.scheduledDays,
       elapsedDays,
-      reviewedAt: now.toISOString()
-    }
+      reviewedAt: now.toISOString(),
+    },
   };
 }
 
 export function previewIntervals(
   current: FsrsState,
-  now: Date
+  now: Date,
 ): { again: number; hard: number; good: number; easy: number } {
   assertValidDate(now, "now");
   const preview = scheduler.repeat(toTsCard(current), now);
@@ -102,6 +121,6 @@ export function previewIntervals(
     again: preview[TsRating.Again].card.scheduled_days,
     hard: preview[TsRating.Hard].card.scheduled_days,
     good: preview[TsRating.Good].card.scheduled_days,
-    easy: preview[TsRating.Easy].card.scheduled_days
+    easy: preview[TsRating.Easy].card.scheduled_days,
   };
 }

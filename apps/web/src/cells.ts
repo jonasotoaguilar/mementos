@@ -19,7 +19,7 @@ const LANGUAGE_ALIASES: Record<string, CellLanguage> = {
   sql: "sqlite",
   sqlite: "sqlite",
   python: "python",
-  py: "python"
+  py: "python",
 };
 
 export function runnableLanguage(language: string): CellLanguage | null {
@@ -56,11 +56,19 @@ export function setCellEnabled(
   properties: Record<string, unknown>,
   block: { index: number; language: CellLanguage },
   enabled: boolean,
-  options: { timeoutMs?: number } = {}
+  options: { timeoutMs?: number } = {},
 ): Record<string, unknown> {
   const existing = parseCellConfig(properties).filter((cell) => cell.index !== block.index);
   const next: InteractiveCell[] = enabled
-    ? [...existing, { index: block.index, enabled: true, runner: block.language, timeoutMs: options.timeoutMs ?? defaultTimeout(block.language) }]
+    ? [
+        ...existing,
+        {
+          index: block.index,
+          enabled: true,
+          runner: block.language,
+          timeoutMs: options.timeoutMs ?? defaultTimeout(block.language),
+        },
+      ]
     : existing;
   return { ...properties, cells: next };
 }
@@ -80,12 +88,11 @@ function jsonForScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch] ?? ch));
-}
-
 function cspFor(language: CellLanguage, origin: string | null): string {
-  const scriptSrc = language === "python" && origin ? `'unsafe-inline' 'unsafe-eval' ${origin}` : "'unsafe-inline' 'unsafe-eval'";
+  const scriptSrc =
+    language === "python" && origin
+      ? `'unsafe-inline' 'unsafe-eval' ${origin}`
+      : "'unsafe-inline' 'unsafe-eval'";
   const connectSrc = language === "python" && origin ? origin : "'none'";
   return `default-src 'none'; script-src ${scriptSrc}; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src ${connectSrc}; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`;
 }
@@ -113,19 +120,28 @@ function __truncate(text) {
 }
 `;
 
-function baseDocument(options: { nonce: string; csp: string; body: string; script: string }): string {
+function baseDocument(options: {
+  nonce: string;
+  csp: string;
+  body: string;
+  script: string;
+}): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${options.csp.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"><script>window.__CELL_NONCE = ${jsonForScript(options.nonce)};</script><script>${RESULT_BRIDGE}</script><style>body{font-family:system-ui,sans-serif;margin:8px;background:#0a0a0a;color:#f5f1e8}pre,code{white-space:pre-wrap;word-break:break-word}table{border-collapse:collapse}td,th{border:1px solid #f5f1e8;padding:2px 6px}input,button,select{font:inherit}</style></head><body>${options.body}<script>${options.script}</script></body></html>`;
 }
 
 /** Build the isolated iframe document for an interactive cell. Everything runs inside a sandboxed opaque origin. */
-export function buildCellDocument(block: RunnableBlock, nonce: string, deps: CellDocumentDeps = {}): string {
+export function buildCellDocument(
+  block: RunnableBlock,
+  nonce: string,
+  deps: CellDocumentDeps = {},
+): string {
   const csp = cspFor(block.language, deps.origin ?? null);
   if (block.language === "html") {
     return baseDocument({
       nonce,
       csp,
       body: block.code,
-      script: ""
+      script: "",
     });
   }
   if (block.language === "js") {
@@ -150,12 +166,17 @@ console.log = push; console.warn = push; console.error = push; console.info = pu
     console.log = originalLog;
   }
 })();
-`
+`,
     });
   }
   if (block.language === "sqlite") {
     if (!deps.sqlJsSource || !deps.sqlWasmBase64) {
-      return baseDocument({ nonce, csp, body: "", script: `__post({ ok: false, output: "SQLite runner assets are unavailable." });` });
+      return baseDocument({
+        nonce,
+        csp,
+        body: "",
+        script: `__post({ ok: false, output: "SQLite runner assets are unavailable." });`,
+      });
     }
     return baseDocument({
       nonce,
@@ -201,16 +222,24 @@ function __b64ToBytes(b64) {
     __post({ ok: false, output: String(error && error.message ? error.message : error) });
   }
 })();
-`
+`,
     });
   }
   if (block.language === "python") {
     if (!deps.pyodideBaseUrl) {
-      return baseDocument({ nonce, csp, body: "", script: `__post({ ok: false, output: "Python runtime is not vendored. Run pnpm vendor:pyodide." });` });
+      return baseDocument({
+        nonce,
+        csp,
+        body: "",
+        script: `__post({ ok: false, output: "Python runtime is not vendored. Run pnpm vendor:pyodide." });`,
+      });
     }
-    const relativeBase = deps.pyodideBaseUrl.endsWith("/") ? deps.pyodideBaseUrl : `${deps.pyodideBaseUrl}/`;
+    const relativeBase = deps.pyodideBaseUrl.endsWith("/")
+      ? deps.pyodideBaseUrl
+      : `${deps.pyodideBaseUrl}/`;
     // Inside a sandboxed opaque-origin frame relative URLs cannot be resolved, so use the parent's absolute origin.
-    const base = relativeBase.startsWith("/") && deps.origin ? `${deps.origin}${relativeBase}` : relativeBase;
+    const base =
+      relativeBase.startsWith("/") && deps.origin ? `${deps.origin}${relativeBase}` : relativeBase;
     return baseDocument({
       nonce,
       csp,
@@ -235,10 +264,15 @@ function __b64ToBytes(b64) {
   script.onerror = () => __post({ ok: false, output: "Could not load the local Python runtime." });
   document.head.appendChild(script);
 })();
-`
+`,
     });
   }
-  return baseDocument({ nonce, csp, body: "", script: `__post({ ok: false, output: "Unsupported language" });` });
+  return baseDocument({
+    nonce,
+    csp,
+    body: "",
+    script: `__post({ ok: false, output: "Unsupported language" });`,
+  });
 }
 
 export interface CellRunResult {
@@ -272,7 +306,8 @@ const CELL_SANDBOX = "allow-scripts";
  * (cancellation boundary); runtime messages are verified by iframe window identity plus a per-run nonce.
  */
 export function runCellInSandbox(block: RunnableBlock, options: RunCellOptions): CellRunHandle {
-  const nonce = options.nonce ?? `c_${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
+  const nonce =
+    options.nonce ?? `c_${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
   const timeoutMs = options.timeoutMs ?? defaultTimeout(block.language);
   const started = performance.now();
   const iframe = document.createElement("iframe");
@@ -300,38 +335,63 @@ export function runCellInSandbox(block: RunnableBlock, options: RunCellOptions):
   };
   const onMessage = (event: MessageEvent) => {
     if (event.source !== iframe.contentWindow) return;
-    const data = event.data as { type?: string; nonce?: string; ok?: boolean; output?: string } | null;
+    const data = event.data as {
+      type?: string;
+      nonce?: string;
+      ok?: boolean;
+      output?: string;
+    } | null;
     if (!data || data.type !== RESULT_TYPE || data.nonce !== nonce) return;
     settle({
       ok: Boolean(data.ok),
       output: String(data.output ?? ""),
       durationMs: Math.round(performance.now() - started),
       timedOut: false,
-      cancelled: false
+      cancelled: false,
     });
   };
   const promise = new Promise<CellRunResult>((resolve) => {
     resolveFn = resolve;
     window.addEventListener("message", onMessage);
     timer = setTimeout(() => {
-      settle({ ok: false, output: `Execution timed out after ${timeoutMs}ms and the sandbox was terminated.`, durationMs: Math.round(performance.now() - started), timedOut: true, cancelled: false });
+      settle({
+        ok: false,
+        output: `Execution timed out after ${timeoutMs}ms and the sandbox was terminated.`,
+        durationMs: Math.round(performance.now() - started),
+        timedOut: true,
+        cancelled: false,
+      });
     }, timeoutMs);
     options.mount.appendChild(iframe);
     const activate = (deps: CellDocumentDeps) => {
       if (settled) return;
       const documentText = buildCellDocument(block, nonce, {
         ...deps,
-        origin: options.origin ?? (typeof window !== "undefined" ? window.location.origin : null)
+        origin: options.origin ?? (typeof window !== "undefined" ? window.location.origin : null),
       });
-        if (block.language === "html") {
+      if (block.language === "html") {
         iframe.addEventListener("load", () => {
-          setTimeout(() => settle({ ok: true, output: "Rendered HTML/CSS preview in an isolated sandbox.", durationMs: Math.round(performance.now() - started), timedOut: false, cancelled: false }, true), 30);
+          setTimeout(
+            () =>
+              settle(
+                {
+                  ok: true,
+                  output: "Rendered HTML/CSS preview in an isolated sandbox.",
+                  durationMs: Math.round(performance.now() - started),
+                  timedOut: false,
+                  cancelled: false,
+                },
+                true,
+              ),
+            30,
+          );
         });
       }
       iframe.srcdoc = documentText;
     };
     if (block.language === "sqlite" && options.loadDeps) {
-      options.loadDeps()
+      options
+        .loadDeps()
         .then((deps) => activate(deps))
         .catch(() => activate({}));
     } else {
@@ -341,6 +401,13 @@ export function runCellInSandbox(block: RunnableBlock, options: RunCellOptions):
   return {
     promise,
     iframe,
-    cancel: () => settle({ ok: false, output: "Execution cancelled by the user.", durationMs: Math.round(performance.now() - started), timedOut: false, cancelled: true })
+    cancel: () =>
+      settle({
+        ok: false,
+        output: "Execution cancelled by the user.",
+        durationMs: Math.round(performance.now() - started),
+        timedOut: false,
+        cancelled: true,
+      }),
   };
 }

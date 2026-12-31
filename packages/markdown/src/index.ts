@@ -142,8 +142,8 @@ function transformMermaid(node: Element | HastRoot): void {
             type: "element",
             tagName: "div",
             properties: { className: ["mermaid"] },
-            children: [{ type: "text", value: hastText(child) }]
-          } as Element
+            children: [{ type: "text", value: hastText(child) }],
+          } as Element,
         ];
       }
     }
@@ -174,9 +174,16 @@ function transformCallouts(node: Element | HastRoot): void {
         const kind = m[1].toLowerCase();
         first.value = first.value.slice(m[0].length).replace(/^[ \t]+/, "");
         const existing = child.properties?.className;
-        const existingClasses = Array.isArray(existing) ? existing.map(String) : existing ? [String(existing)] : [];
+        const existingClasses = Array.isArray(existing)
+          ? existing.map(String)
+          : existing
+            ? [String(existing)]
+            : [];
         child.tagName = "div";
-        child.properties = { ...child.properties, className: ["callout", `callout-${kind}`, ...existingClasses] };
+        child.properties = {
+          ...child.properties,
+          className: ["callout", `callout-${kind}`, ...existingClasses],
+        };
       }
     }
     transformCallouts(child);
@@ -185,7 +192,8 @@ function transformCallouts(node: Element | HastRoot): void {
 
 function transformWikilinks(node: Element | HastRoot, inCode = false): void {
   if (!("children" in node)) return;
-  const nowInCode = inCode || (node.type === "element" && (node.tagName === "pre" || node.tagName === "code"));
+  const nowInCode =
+    inCode || (node.type === "element" && (node.tagName === "pre" || node.tagName === "code"));
   const out: ElementContent[] = [];
   for (const child of node.children) {
     if (child.type === "text" && !nowInCode && child.value.includes("[[")) {
@@ -201,7 +209,7 @@ function transformWikilinks(node: Element | HastRoot, inCode = false): void {
           type: "element",
           tagName: "a",
           properties: { href: `#note/${encodeURIComponent(title)}`, dataNoteLink: title },
-          children: [{ type: "text", value: label }]
+          children: [{ type: "text", value: label }],
         });
         last = idx + m[0].length;
       }
@@ -250,7 +258,7 @@ const sanitizeSchema: Parameters<typeof rehypeSanitize>[0] = {
     th: ["table"],
     thead: ["table"],
     tfoot: ["table"],
-    tr: ["table"]
+    tr: ["table"],
   },
   attributes: {
     "*": ["id", "title", "lang", "dir"],
@@ -289,25 +297,89 @@ const sanitizeSchema: Parameters<typeof rehypeSanitize>[0] = {
     mtr: [],
     mtd: [],
     // KaTeX struts / sr-only helpers use these spans
-    ul: [["className", CLASS_RE]]
+    ul: [["className", CLASS_RE]],
   },
   clobber: [],
   protocols: {
     cite: ["http", "https"],
     href: ["http", "https", "mailto"],
-    src: ["http", "https"]
+    src: ["http", "https"],
   },
   required: { input: { disabled: true, type: "checkbox" } },
   strip: ["script", "style", "iframe", "object", "form"],
   tagNames: [
-    "a", "b", "blockquote", "br", "code", "dd", "del", "details", "div", "dl", "dt", "em",
-    "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img", "input", "ins", "kbd", "li", "ol", "p",
-    "pre", "q", "rp", "rt", "ruby", "s", "samp", "section", "span", "strike", "strong", "sub",
-    "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul",
-    "math", "semantics", "annotation", "mi", "mo", "mn", "ms", "mtext", "mrow", "mspace",
-    "mfrac", "msqrt", "mroot", "msub", "msup", "msubsup", "munder", "mover", "munderover",
-    "mtable", "mtr", "mtd"
-  ]
+    "a",
+    "b",
+    "blockquote",
+    "br",
+    "code",
+    "dd",
+    "del",
+    "details",
+    "div",
+    "dl",
+    "dt",
+    "em",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "hr",
+    "i",
+    "img",
+    "input",
+    "ins",
+    "kbd",
+    "li",
+    "ol",
+    "p",
+    "pre",
+    "q",
+    "rp",
+    "rt",
+    "ruby",
+    "s",
+    "samp",
+    "section",
+    "span",
+    "strike",
+    "strong",
+    "sub",
+    "summary",
+    "sup",
+    "table",
+    "tbody",
+    "td",
+    "tfoot",
+    "th",
+    "thead",
+    "tr",
+    "ul",
+    "math",
+    "semantics",
+    "annotation",
+    "mi",
+    "mo",
+    "mn",
+    "ms",
+    "mtext",
+    "mrow",
+    "mspace",
+    "mfrac",
+    "msqrt",
+    "mroot",
+    "msub",
+    "msup",
+    "msubsup",
+    "munder",
+    "mover",
+    "munderover",
+    "mtable",
+    "mtr",
+    "mtd",
+  ],
 };
 
 /* ------------------------------------------------------------------ render */

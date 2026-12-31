@@ -13,6 +13,6 @@
   --mementos-shadow: 5px 5px 0 var(--mementos-ink);
   --mementos-shadow-red: 5px 5px 0 var(--mementos-red);
   --mementos-shadow-gold: 5px 5px 0 var(--mementos-gold);
-  --mementos-motion: 140ms cubic-bezier(.2, .9, .25, 1);
+  --mementos-motion: 140ms cubic-bezier(0.2, 0.9, 0.25, 1);
   --mementos-radius: 4px;
 }

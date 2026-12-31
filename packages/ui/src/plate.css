@@ -1,5 +1,32 @@
-.m-plate { display: block; padding: 12px 14px; background: var(--mementos-paper); color: var(--mementos-ink); border: 2px solid var(--mementos-ink); box-shadow: var(--mementos-shadow-red); }
-.m-plate--ink { background: var(--mementos-ink); color: var(--mementos-paper); border-color: var(--mementos-paper); box-shadow: var(--mementos-shadow-gold); }
-.m-plate--red { background: var(--mementos-red); color: var(--mementos-white); border-color: var(--mementos-ink); box-shadow: var(--mementos-shadow); }
-.m-plate--gold { background: var(--mementos-gold); color: var(--mementos-ink); box-shadow: var(--mementos-shadow); }
-.m-plate__title { margin: 0 0 8px; font-family: Impact, "Arial Narrow Bold", sans-serif; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
+.m-plate {
+  display: block;
+  padding: 12px 14px;
+  background: var(--mementos-paper);
+  color: var(--mementos-ink);
+  border: 2px solid var(--mementos-ink);
+  box-shadow: var(--mementos-shadow-red);
+}
+.m-plate--ink {
+  background: var(--mementos-ink);
+  color: var(--mementos-paper);
+  border-color: var(--mementos-paper);
+  box-shadow: var(--mementos-shadow-gold);
+}
+.m-plate--red {
+  background: var(--mementos-red);
+  color: var(--mementos-white);
+  border-color: var(--mementos-ink);
+  box-shadow: var(--mementos-shadow);
+}
+.m-plate--gold {
+  background: var(--mementos-gold);
+  color: var(--mementos-ink);
+  box-shadow: var(--mementos-shadow);
+}
+.m-plate__title {
+  margin: 0 0 8px;
+  font-family: Impact, "Arial Narrow Bold", sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

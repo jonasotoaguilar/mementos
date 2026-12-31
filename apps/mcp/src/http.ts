@@ -16,7 +16,9 @@ const httpServer = createServer(async (req, res) => {
   const auth = req.headers.authorization ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : process.env.MEMENTOS_TOKEN;
   const client = createMementosClient({ baseUrl: process.env.MEMENTOS_URL, token });
-  const scopes = (process.env.MEMENTOS_SCOPES ?? "read,write").split(",").map((s) => s.trim()) as Scope[];
+  const scopes = (process.env.MEMENTOS_SCOPES ?? "read,write")
+    .split(",")
+    .map((s) => s.trim()) as Scope[];
   const mcp = createMcpServer({ client, scopes });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on("close", () => {
@@ -32,7 +34,14 @@ const httpServer = createServer(async (req, res) => {
   } catch (error) {
     if (!res.headersSent) {
       res.writeHead(400, { "content-type": "application/json" });
-      res.end(JSON.stringify({ error: { code: "bad_request", message: error instanceof Error ? error.message : "Invalid request" } }));
+      res.end(
+        JSON.stringify({
+          error: {
+            code: "bad_request",
+            message: error instanceof Error ? error.message : "Invalid request",
+          },
+        }),
+      );
     }
   }
 });
