@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Final proposal v2 (mobile)</title>
+<style>
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#0a0a0a;--paper:#f5f1e8;--white:#fff;--red:#e60012;--red-deep:#b00010;--cyan:#35ddf0;--gold:#ffd23f;--meta-paper:#5a5752;--meta-ink:#b8b4ab;--display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;--serif:Georgia,"Times New Roman",serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+code{font-family:var(--mono);font-size:12px;color:var(--red-deep)}
+.intro code,.mz-note code,.p.ink code,.capture-inner code{color:var(--gold)}
+.wrap{width:1440px;margin:0 auto;padding:24px 40px 40px;position:relative}
+.head{display:flex;gap:20px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:16px}
+.letter{flex:0 0 auto;width:78px;height:78px;display:grid;place-items:center;background:var(--red);color:var(--white);border:3px solid var(--paper);box-shadow:5px 5px 0 var(--paper);font-family:var(--display);font-size:50px;line-height:1;transform:rotate(-4deg) skewX(-6deg)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 7px}
+.final-tag{display:inline-block;background:var(--red);color:var(--white);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--paper);font-family:var(--display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;transform:rotate(-1.5deg);margin:0 0 8px}
+.h1{font-family:var(--display);font-size:58px;line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white)}
+.h1 em{font-family:var(--serif);font-style:italic;color:var(--gold);text-transform:none;font-size:.86em}
+.intro{max-width:820px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+.intro b{color:var(--white)}
+.note{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(1.2deg)}
+.note b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+.note p{margin:0;font-size:13px;line-height:1.45}
+.moves{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0}
+.moves li{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:6px 11px;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.moves li:nth-child(2n){transform:rotate(-1.2deg)}
+.moves li:nth-child(2n+1){transform:rotate(1deg)}
+.foot{margin-top:18px;border-top:2px solid var(--red);padding-top:10px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+
+/* Mementos asset styles — P5-inspired system for web + mobile.
+   Tokens fall back to Mementos design tokens; link tokens.css first when present. */
+:root {
+  --m-ink: var(--mementos-ink, #0a0a0a);
+  --m-paper: var(--mementos-paper, #f5f1e8);
+  --m-white: var(--mementos-white, #ffffff);
+  --m-red: var(--mementos-red, #e60012);
+  --m-red-deep: var(--mementos-red-deep, #b00010);
+  --m-cyan: var(--mementos-cyan, #35ddf0);
+  --m-gold: var(--mementos-gold, #ffd23f);
+  --m-meta-paper: var(--mementos-meta-on-paper, #5a5752);
+  --m-meta-ink: var(--mementos-meta-on-ink, #b8b4ab);
+  --m-display: var(--mementos-font-display, Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif);
+  --m-body: var(--mementos-font-body, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --m-mono: var(--mementos-font-mono, "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --m-bg-scrim: linear-gradient(180deg, rgba(10,10,10,.45) 0%, rgba(10,10,10,.78) 58%, rgba(10,10,10,.94) 100%);
+  --m-bg-blur: 10px;
+  --m-tap-min: 44px;
+}
+
+/* Attention scrims: dim + desaturate a busy background so content and focus win */
+.m-bg { position: relative; isolation: isolate; background-color: var(--m-ink); background-size: cover; background-position: center; }
+.m-bg > .m-bg__scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--m-bg-scrim); }
+.m-bg > .m-bg__scrim--soft { background: linear-gradient(180deg, rgba(10,10,10,.35) 0%, rgba(10,10,10,.70) 100%); }
+.m-bg > .m-bg__scrim--focus { background: radial-gradient(120% 80% at 50% 35%, rgba(10,10,10,.25) 0%, rgba(10,10,10,.86) 100%); }
+.m-bg > .m-bg__scrim--blur { background: rgba(10,10,10,.55); backdrop-filter: blur(var(--m-bg-blur)) saturate(.6); -webkit-backdrop-filter: blur(var(--m-bg-blur)) saturate(.6); }
+.m-bg > :not(.m-bg__scrim) { position: relative; z-index: 1; }
+.m-bg__dim { filter: saturate(.45) brightness(.55); }
+
+/* Cut-corner plates */
+.m-plate { position: relative; background: var(--m-paper); color: var(--m-ink); border: 2px solid var(--m-ink); box-shadow: 5px 5px 0 var(--m-red); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.m-plate--ink { background: var(--m-ink); color: var(--m-paper); border-color: var(--m-paper); box-shadow: 5px 5px 0 var(--m-red-deep); }
+.m-plate--red { background: var(--m-red); color: var(--m-white); border-color: var(--m-ink); box-shadow: 5px 5px 0 var(--m-ink); }
+.m-plate--gold { background: var(--m-gold); color: var(--m-ink); border-color: var(--m-ink); box-shadow: 5px 5px 0 var(--m-ink); }
+.m-plate--flat { box-shadow: none; }
+
+/* Sticker text (deformed display) — keep short, never for paragraphs */
+.m-sticker { display: inline-block; font-family: var(--m-display); font-weight: 900; font-size: clamp(18px, 4vw, 28px); line-height: 1; letter-spacing: .03em; text-transform: uppercase; color: var(--m-paper); background: var(--m-ink); border: 2px solid var(--m-ink); padding: 6px 14px 5px; transform: skewX(-8deg) rotate(-1.5deg); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--red { background: var(--m-red); color: var(--m-white); box-shadow: 4px 4px 0 var(--m-ink); }
+.m-sticker--paper { background: var(--m-paper); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--gold { background: var(--m-gold); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--cyan { background: var(--m-cyan); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); }
+.m-sticker--outline { background: transparent; color: var(--m-paper); box-shadow: none; border: 0; text-shadow: 2px 2px 0 var(--m-ink), -2px 2px 0 var(--m-ink), 2px -2px 0 var(--m-ink), -2px -2px 0 var(--m-ink); }
+
+/* Buttons: skew plates with states; focus never hidden behind decoration */
+.m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--m-tap-min); padding: 10px 20px; font-family: var(--m-display); font-size: 16px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--m-white); background: var(--m-red); border: 2px solid var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); transform: skewX(-6deg); cursor: pointer; text-decoration: none; transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
+.m-btn > * { transform: skewX(6deg); }
+.m-btn:hover { transform: skewX(-6deg) translate(-1px, -1px); box-shadow: 6px 6px 0 var(--m-ink); background: #f01426; }
+.m-btn:active { transform: skewX(-6deg) translate(2px, 2px); box-shadow: 1px 1px 0 var(--m-ink); }
+.m-btn:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-btn[disabled], .m-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; filter: grayscale(.3); }
+.m-btn--secondary { background: var(--m-paper); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-btn--secondary:hover { background: var(--m-white); box-shadow: 6px 6px 0 var(--m-red); }
+.m-btn--ink { background: var(--m-ink); color: var(--m-paper); border-color: var(--m-paper); box-shadow: 4px 4px 0 var(--m-red); }
+.m-btn--gold { background: var(--m-gold); color: var(--m-ink); }
+
+/* Floating action buttons (FAB) */
+.m-fab { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; min-width: var(--m-tap-min); min-height: var(--m-tap-min); color: var(--m-paper); background: var(--m-red); border: 3px solid var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); transform: rotate(-4deg); cursor: pointer; clip-path: polygon(50% 0, 78% 10%, 100% 34%, 96% 68%, 74% 96%, 40% 100%, 10% 84%, 0 54%, 6% 20%); transition: transform 160ms ease, box-shadow 160ms ease; }
+.m-fab:hover { transform: rotate(-2deg) scale(1.05); box-shadow: 6px 7px 0 var(--m-ink); }
+.m-fab:active { transform: rotate(0) scale(.97); box-shadow: 2px 2px 0 var(--m-ink); }
+.m-fab:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-fab--ink { background: var(--m-ink); border-color: var(--m-paper); color: var(--m-paper); box-shadow: 4px 4px 0 var(--m-red); }
+.m-fab--gold { background: var(--m-gold); color: var(--m-ink); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-fab--round { clip-path: none; border-radius: 50%; }
+.m-fab--note { clip-path: polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%); background: var(--m-red); color: var(--m-white); border: 0; box-shadow: 4px 4px 0 var(--m-ink); transform: none; border-radius: 0; }
+.m-fab--note:hover { transform: translateY(-2px); box-shadow: 6px 6px 0 var(--m-ink); }
+.m-fab--sm { width: 44px; height: 44px; }
+.m-fab__spark { position: absolute; top: -6px; right: -8px; width: 20px; height: 20px; color: var(--m-gold); }
+.m-fab svg { width: 24px; height: 24px; }
+
+/* Mobile bottom navigation — locked Mementos spec (matches 19-view-profile.html): straight full-width 80px paper bar, centred items, single floating red focus circle (56px, top -28px) with 68px ink cut-out disk behind it, label always visible */
+.m-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: stretch; justify-content: space-around; height: 80px; padding: 0 6px calc(0px + env(safe-area-inset-bottom, 0px)); background: var(--m-paper); border-radius: 20px 20px 0 0; }
+.m-nav__item { position: relative; z-index: 2; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; min-width: var(--m-tap-min); padding: 0 2px; color: var(--m-ink); text-decoration: none; background: transparent; border: 0; cursor: pointer; font-family: var(--m-display); font-size: 11px; font-weight: 400; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
+.m-nav__item svg { width: 24px; height: 24px; position: relative; z-index: 4; color: var(--m-ink); flex: 0 0 auto; }
+.m-nav__item .m-nav__label { position: relative; z-index: 4; background: var(--m-paper); white-space: nowrap; }
+.m-nav__item:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 2px; box-shadow: 0 0 0 2px var(--m-ink); border-radius: 6px; }
+.m-nav__item:focus-visible .m-nav__label { background: transparent; }
+.m-nav__item[aria-current="page"]::before { content: ""; position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 68px; height: 68px; border-radius: 50%; background: var(--m-ink); z-index: 1; pointer-events: none; }
+.m-nav__item[aria-current="page"] svg { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; padding: 16px; box-sizing: border-box; border-radius: 50%; background: var(--m-red); color: var(--m-white); border: 0; box-shadow: none; z-index: 5; }
+.m-nav__item[aria-current="page"] .m-nav__label { color: var(--m-red-deep); background: var(--m-paper); padding: 2px 4px; transform: translateY(14px); }
+.m-nav__badge { position: absolute; top: 10px; right: calc(50% - 30px); z-index: 5; background: var(--m-gold); color: var(--m-ink); border: 1.5px solid var(--m-ink); font-family: var(--m-mono); font-size: 11px; font-weight: 700; padding: 0 5px; line-height: 1.5; }
+.m-nav__meta { position: absolute; top: -22px; right: 10px; z-index: 3; font-family: var(--m-mono); font-size: 9px; letter-spacing: .12em; color: var(--m-paper); background: var(--m-ink); padding: 2px 6px; transform: rotate(-3deg); }
+
+/* Desktop sticky command rail variants (web) */
+.m-rail { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.m-rail__link { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; color: var(--m-paper); text-decoration: none; font-family: var(--m-display); font-size: 17px; letter-spacing: .05em; text-transform: uppercase; border: 2px solid transparent; transform: skewX(-4deg); }
+.m-rail__link svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.m-rail__link:hover { color: var(--m-ink); background: var(--m-paper); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-rail__link[aria-current="page"] { color: var(--m-white); background: var(--m-red); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-paper); }
+.m-rail__link:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-rail__meta { margin-left: auto; font-family: var(--m-mono); font-size: 11px; letter-spacing: .06em; color: inherit; opacity: .8; }
+
+/* Calendar day numerals — white default, cyan Saturday, red Sunday/holiday */
+.m-cal-day { display: inline-flex; align-items: center; justify-content: center; font-family: var(--m-display); font-weight: 900; font-stretch: condensed; font-size: clamp(28px, 5vw, 46px); line-height: .9; color: #fff; text-shadow: 0 0 0 transparent; -webkit-text-stroke: 0; paint-order: stroke fill; }
+.m-cal-day--white { color: #fff; -webkit-text-stroke: 2px var(--m-ink); text-shadow: 3px 3px 0 var(--m-ink); }
+.m-cal-day--cyan { color: var(--m-cyan); -webkit-text-stroke: 2px var(--m-paper); text-shadow: 2px 2px 0 var(--m-ink); }
+.m-cal-day--red { color: var(--m-red); -webkit-text-stroke: 2px var(--m-paper); text-shadow: 2px 2px 0 var(--m-ink); }
+
+/* Utility texture backgrounds (no image files needed) */
+.m-halftone { background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.8px); background-size: 9px 9px; }
+.m-hazard { background-image: repeating-linear-gradient(-45deg, var(--m-red) 0 14px, var(--m-ink) 14px 28px); }
+.m-chevron { background-image: repeating-linear-gradient(135deg, var(--m-red) 0 8px, transparent 8px 18px); }
+
+@media (prefers-reduced-motion: reduce) { .m-btn, .m-fab { transition: none !important; } }
+
+.phones{display:flex;gap:44px;justify-content:center;margin-top:18px;align-items:flex-start}
+.phone{position:relative;width:390px;height:844px;border:2px solid var(--paper);border-radius:26px;overflow:hidden;background:var(--ink);box-shadow:8px 8px 0 var(--red);flex:0 0 auto}
+.phone:nth-child(2){box-shadow:8px 8px 0 var(--gold)}
+.phone:nth-child(3){box-shadow:8px 8px 0 var(--cyan)}
+.p-bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+.p-scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,10,10,.52) 0%,rgba(10,10,10,.78) 46%,rgba(10,10,10,.94) 100%)}
+.p-content{position:absolute;inset:0;z-index:2;padding:18px 16px 146px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.p-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.p-top .m-sticker{font-size:22px;padding:5px 12px 4px}
+.p-meta{font-family:var(--mono);font-size:10px;letter-spacing:.09em;color:var(--paper);background:var(--ink);border:1.5px solid var(--paper);padding:3px 7px;transform:rotate(1.5deg);white-space:nowrap}
+.p-card{border:2px solid var(--ink);padding:12px 13px;background:var(--paper);color:var(--ink);box-shadow:5px 5px 0 var(--red)}
+.p-card.ink{background:rgba(10,10,10,.94);color:var(--paper);border-color:var(--paper);box-shadow:5px 5px 0 var(--red-deep)}
+.p-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-bottom:2px solid currentColor;padding-bottom:6px;margin-bottom:8px}
+.p-card-head h3{margin:0;font-family:var(--display);font-size:18px;letter-spacing:.05em;text-transform:uppercase;line-height:1;color:var(--red-deep)}
+.p-card.ink .p-card-head h3{color:var(--gold)}
+.p-line{margin:0;font-size:13px;line-height:1.45}
+.p-line.light{color:var(--meta-ink)}
+.p-line b{font-weight:700}
+.mini-tag{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.07em;background:var(--ink);color:var(--paper);padding:2px 6px;white-space:nowrap}
+.mini-tag.red{background:var(--red);color:var(--white)}
+.mini-tag.gold{background:var(--gold);color:var(--ink)}
+.mini-tag.paper{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.bar-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.bar{flex:1;height:12px;background:rgba(10,10,10,.12);border:2px solid currentColor;display:block;padding:1px}
+.p-card.ink .bar{background:rgba(245,241,232,.12)}
+.bar i{display:block;height:100%;background:var(--red)}
+.mono{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.p-btn-row{display:flex;gap:8px;margin-top:10px}
+.p-btn-row .m-btn{min-height:44px;font-size:13px;padding:8px 14px}
+.p-stack{display:flex;flex-direction:column;gap:8px}
+.p-strip{display:flex;align-items:center;gap:10px;background:var(--ink);border:2px solid var(--paper);padding:8px 11px;color:var(--paper);font-family:var(--display);font-size:17px;letter-spacing:.05em;text-transform:uppercase;min-height:44px}
+.p-strip:nth-child(1){transform:rotate(-1deg)}
+.p-strip:nth-child(2){transform:rotate(1deg);margin-left:12px;background:var(--red);border-color:var(--ink);color:var(--white);box-shadow:3px 3px 0 var(--ink)}
+.p-strip svg{width:20px;height:20px;flex:0 0 auto}
+.p-strip small{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.05em}
+.p-search{display:flex;align-items:center;gap:8px;min-height:44px;background:rgba(10,10,10,.88);border:2px solid var(--paper);padding:6px 11px;font-family:var(--mono);font-size:11px;color:var(--meta-ink);transform:skewX(-4deg)}
+.p-search svg{width:17px;height:17px;color:var(--paper)}
+.p-scroll{display:flex;flex-direction:column;gap:11px;overflow:hidden}
+.p-flash .p-question{margin:0;font-family:var(--display);font-size:25px;line-height:1.08;letter-spacing:.02em;text-transform:uppercase}
+.p-ratings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.p-rate{display:flex;align-items:center;justify-content:center;min-height:44px;font-family:var(--display);font-size:14px;letter-spacing:.04em;border:2px solid var(--ink);transform:skewX(-7deg);cursor:default}
+.p-rate.r1{background:var(--red-deep);color:var(--white)}
+.p-rate.r2{background:var(--red);color:var(--white)}
+.p-rate.r3{background:var(--gold);color:var(--ink)}
+.p-rate.r4{background:var(--cyan);color:var(--ink)}
+/* Mobile nav — locked Mementos spec from assets/mementos-assets.css (matches 19-view-profile.html), positioned inside the mock phone */
+.phone .m-nav{position:absolute;left:0;right:0;bottom:0;z-index:6}
+.p-fab{position:absolute;right:14px;bottom:128px;z-index:5;width:56px;height:56px}
+.p-fab svg{width:24px;height:24px;color:var(--white)}
+.p-fab .m-fab__spark{color:var(--gold)}
+
+.phone .hub-layer{position:absolute;inset:0;z-index:8}
+.phone .hub-scrim{position:absolute;inset:0;z-index:1;background:rgba(8,8,8,.8);backdrop-filter:blur(2px) saturate(.55);-webkit-backdrop-filter:blur(2px) saturate(.55);cursor:pointer}
+.phone .hub-menu{position:absolute;left:12px;right:12px;bottom:120px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:9px 8px}
+.phone .hub-plate[hidden]{display:none!important}
+.phone .hub-plate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 4px 7px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));box-shadow:4px 4px 0 var(--ink);font-family:var(--display);font-size:14px;letter-spacing:.04em;line-height:1;text-transform:uppercase;cursor:pointer;text-decoration:none;text-align:center;transform:rotate(-.7deg)}
+.phone .hub-plate:nth-child(3n+2){transform:rotate(.7deg)}
+.phone .hub-plate svg{width:22px;height:22px;flex:0 0 auto}
+.phone .hub-plate.red{background:var(--red);color:var(--white);box-shadow:4px 4px 0 var(--gold)}
+.phone .hub-plate.ink{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:4px 4px 0 var(--red)}
+.phone .hub-plate.ink svg{color:var(--gold)}
+.phone .hub-plate:hover{transform:translateY(-2px) rotate(0deg)}
+.phone .hub-plate:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;box-shadow:0 0 0 5px var(--ink)}
+.phone .m-nav{z-index:12}
+
+.notes-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.notes-row .ncard{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:13px 15px}
+.notes-row .ncard:nth-child(2){box-shadow:5px 5px 0 var(--gold)}
+.notes-row .ncard:nth-child(3){box-shadow:5px 5px 0 var(--cyan)}
+.notes-row h3{margin:0 0 6px;font-family:var(--display);font-size:17px;letter-spacing:.05em;text-transform:uppercase;color:var(--red-deep)}
+.notes-row ul{margin:0;padding-left:18px;font-size:13px}
+.notes-row li{margin-bottom:4px}
+
+.fab-note{position:absolute;right:14px;bottom:128px;z-index:5;width:56px;height:56px;padding:0;border:0;background:transparent;cursor:pointer;display:block;filter:drop-shadow(0 5px 8px rgba(0,0,0,.5))}
+.fab-open .fab-note{z-index:15}
+.fab-note .fab-ic{width:56px;height:56px;display:block;transition:transform 130ms ease}
+.fab-note .fab-ic-open{display:none}
+.fab-note[aria-expanded="true"] .fab-ic-closed{display:none}
+.fab-note[aria-expanded="true"] .fab-ic-open{display:block;transform:rotate(4deg) scale(.96)}
+.fab-note:hover .fab-ic-closed{transform:translateY(-2px) rotate(-3deg)}
+.fab-note:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
+.sheet-open .fab-note{display:none}
+.fab-layer{position:absolute;inset:0;z-index:14}
+.fab-layer[hidden]{display:none!important}
+.fab-scrim{position:absolute;inset:0;z-index:1;background:rgba(8,8,8,.8);backdrop-filter:blur(2px) saturate(.55);-webkit-backdrop-filter:blur(2px) saturate(.55);cursor:pointer}
+.fab-menu{position:absolute;right:18px;bottom:198px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.fab-menu[hidden]{display:none!important}
+.fab-menu::before{content:"";position:absolute;right:19px;top:18px;bottom:18px;width:2px;background:rgba(245,241,232,.45);z-index:-1}
+.fab-action{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;cursor:pointer;transform:rotate(var(--tilt,0deg))}
+.fab-action:nth-child(odd){--tilt:-1.6deg}
+.fab-action:nth-child(even){--tilt:1.4deg}
+.fab-action-lbl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:1.5px solid var(--paper);padding:3px 7px;box-shadow:2px 2px 0 var(--red);white-space:nowrap}
+.fab-action-ic{width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink)}
+.fab-action-ic svg{width:17px;height:17px}
+.fab-action.primary .fab-action-ic{background:var(--gold);color:var(--ink);box-shadow:2px 2px 0 var(--red)}
+.fab-action:hover .fab-action-ic{transform:scale(1.06)}
+.fab-action:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.create-sheet{position:absolute;left:12px;right:12px;top:auto;bottom:92px;max-height:680px;z-index:3;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--red);transform:rotate(-.4deg);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--gold) rgba(10,10,10,.5)}
+.create-sheet[hidden],.cs-form[hidden]{display:none!important}
+.cs-form{margin:0;display:block}
+.cs-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--white);padding:8px 10px;border-bottom:3px solid var(--ink)}
+.cs-head .ic{width:34px;height:34px;display:grid;place-items:center;flex:0 0 auto;background:var(--red);border:2px solid var(--paper)}
+.cs-head .ic svg{width:19px;height:19px;color:var(--white)}
+.cs-head .ttl{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.cs-kicker{font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--gold)}
+.cs-head h3{margin:0;font-family:var(--display);font-size:22px;letter-spacing:.04em;text-transform:uppercase;line-height:1;color:var(--white)}
+.cs-x{width:44px;height:44px;display:grid;place-items:center;flex:0 0 auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);font-family:var(--display);font-size:20px;line-height:1;cursor:pointer}
+.cs-body{padding:10px 12px 6px;display:flex;flex-direction:column;gap:8px}
+.cs-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cs-lbl{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-paper)}
+.cs-field input[type="text"],.cs-field input[type="date"],.cs-field input[type="time"],.cs-field select,.cs-field textarea{font-family:var(--body);font-size:12.5px;color:var(--ink);background:var(--white);border:2px solid var(--ink);padding:7px 8px;min-height:44px;width:100%;box-sizing:border-box}
+.cs-field textarea{min-height:58px;resize:none;line-height:1.4}
+.cs-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cs-sync{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--gold);padding:7px 9px;font-size:11px;line-height:1.35;cursor:pointer}
+.cs-sync input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--gold)}
+.cs-sync{min-height:44px}
+.cs-sync b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);line-height:1.1;font-weight:400}
+.cs-rel{background:rgba(10,10,10,.06);border:2px dashed var(--ink);padding:8px 9px;display:flex;flex-direction:column;gap:6px}
+.cs-rel h4{margin:0;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.cs-foot{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:6px 12px 10px}
+.cs-status{flex:1;font-family:var(--mono);font-size:8px;letter-spacing:.04em;text-transform:uppercase;color:var(--red-deep)}
+.cs-foot .m-btn{min-height:44px;font-size:12px;padding:8px 13px}
+.cs-hint{margin:0;padding:0 12px 12px;font-family:var(--mono);font-size:8px;letter-spacing:.03em;line-height:1.45;color:var(--meta-paper);text-transform:uppercase}
+
+
+.m-btn,.side-toggle,.rail-link,.cal-cell,.cal-arrow,.pm-nav,.cal-month-toggle,.hub-plate,.fab-action,.fab-note,.sv-mode,.pj-lens,.pj-card,.pf-tab,.pf-m-tab,.pv-tab,.ticket,.rate,.rt,.m-nav__item,.m-nav__item svg,.fab-action-lbl,.fab-action-ic,.fab-note .fab-ic,.cs-x,.cs-sync{transition:transform 150ms cubic-bezier(.2,.9,.25,1),box-shadow 150ms ease,background-color 150ms ease,color 150ms ease,border-color 150ms ease}
+.hub-plate:hover{transform:translateY(-3px) rotate(-1deg) scale(1.04);box-shadow:6px 7px 0 var(--ink)}
+.hub-plate:active{transform:translateY(0) scale(.96)}
+.hub-menu .hub-plate:nth-child(3n+2):hover{transform:translateY(-3px) rotate(1deg) scale(1.04)}
+.fab-action:hover{transform:translateY(-2px) rotate(var(--tilt,0deg))}
+.fab-action:hover .fab-action-ic{transform:scale(1.14) rotate(8deg);background:var(--gold);box-shadow:3px 4px 0 var(--red)}
+.fab-action:hover .fab-action-lbl{transform:translateX(-3px) rotate(-2deg);box-shadow:3px 3px 0 var(--gold)}
+.fab-action:active .fab-action-ic{transform:scale(.92)}
+.fab-note:hover .fab-ic-closed{transform:translateY(-3px) rotate(-5deg) scale(1.04)}
+.fab-note[aria-expanded="true"]:hover .fab-ic-open{transform:rotate(-4deg) scale(1)}
+.fab-note:active{transform:translateY(1px) scale(.96)}
+.cs-x:hover{background:var(--gold);transform:rotate(8deg) scale(1.08)}
+.cs-sync:hover{transform:translateY(-2px);box-shadow:4px 5px 0 var(--gold)}
+.cal-cell:hover{transform:translateY(-3px) scale(1.07);border-color:var(--gold);background:rgba(10,10,10,.55);box-shadow:0 4px 0 var(--gold);z-index:4}
+.cal-cell:active{transform:scale(.93)}
+.cal-cell.selected:hover{box-shadow:0 0 0 3px var(--cyan),5px 5px 0 var(--gold)}
+.cal-arrow:hover,.pm-nav:hover span{transform:translateY(-2px) scale(1.08);background:var(--gold)}
+.cal-month-toggle:hover{color:var(--gold)}
+.sv-mode:hover{transform:rotate(0deg) skewX(-5deg) translateX(5px) scale(1.02);background:var(--white)}
+.pj-lens:hover{transform:skewX(-6deg) translateY(-2px);background:var(--paper);color:var(--ink)}
+.pj-card:hover{transform:translateY(-3px) rotate(-.8deg);box-shadow:6px 6px 0 var(--red);z-index:3}
+.pf-tab:hover{transform:rotate(0deg) skewX(-5deg) translateX(5px) scale(1.02)}
+.pf-m-tab:hover{background:var(--gold);transform:rotate(0deg) translateY(-2px)}
+.pv-tab:hover{transform:rotate(0) skewX(-5deg) translateX(5px) scale(1.02)}
+.ticket:hover{transform:translateY(-2px) rotate(0deg) scale(1.02);box-shadow:5px 6px 0 var(--gold)}
+.rate:hover{transform:skewX(-6deg) translateY(-2px) scale(1.04)}
+.pv-medals div:hover{transform:translateY(-2px) rotate(-1deg)}
+.hub-plate:focus-visible,.fab-action:focus-visible,.cal-cell:focus-visible,.m-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div class="letter" aria-hidden="true">M</div>
+    <div>
+      <p class="kicker">Mementos · Final proposal v2 · mobile · 2026-12-31</p>
+      <span class="final-tag">Final v2 proposal · mobile</span>
+      <h1 class="h1">Mementos Mobile <em>v2</em></h1>
+      <p class="intro"><b>Three phones, three rooms.</b> Portrait backdrops per page, strong ink scrims under content, paper/ink cards for data, the locked Mementos navigation (straight full-width paper bar, single floating red focus circle raised above the bar with the ink cut-out behind it, label always visible), ransom/sticker typography on chrome only, and on Notes a quick-create FAB that turns from a red plus plate into an ink X plate to fan out six typed actions — Quick note, Note, Checklist, Task, Reminder and Study card — with Calendar sync and Project / Notebook / tags relations.</p>
+    </div>
+    <aside class="note">
+      <b>Try it</b>
+      <p>Click the bottom-nav items on each phone to move the floating red focus circle; press <kbd>Menu</kbd> to open the 3×2 centre hub over a dark scrim — only its plates or the navbar stay clickable, and tapping outside closes it.</p>
+    </aside>
+  </header>
+  <ul class="moves" aria-label="What this proposal changes">
+    <li>Portrait backdrop per page</li>
+    <li>Locked 80px paper bar</li>
+    <li>56px floating red focus circle</li>
+    <li>68px ink cut-out disk</li>
+    <li>Label always visible</li>
+    <li>Notes FAB → 6 typed create actions</li>
+  </ul>
+
+  <h2 class="sr-only">Mobile final views</h2>
+  <div class="phones">
+    
+<article class="phone" aria-label="Mobile Today screen">
+  <div class="p-bg" style="background-image:url('../../assets/backgrounds/bg-today-subway.png')" aria-hidden="true"></div>
+  <span class="p-scrim" aria-hidden="true"></span>
+  <div class="p-content">
+    <div class="p-top">
+      <span class="m-sticker m-sticker--red">Today</span>
+      <span class="p-meta">WED 31 DEC</span>
+    </div>
+    <section class="p-card paper">
+      <div class="p-card-head"><h3>Next up</h3><span class="mini-tag red">STUDY</span></div>
+      <p class="p-line"><b>Zettelkasten deck</b> · 12 cards due · 18 min</p>
+      <div class="bar-row"><span class="bar"><i style="width:42%"></i></span><span class="mono">5 of 12 reviewed</span></div>
+      <div class="p-btn-row"><button class="m-btn" type="button">Start</button><button class="m-btn m-btn--secondary" type="button">Later</button></div>
+    </section>
+    <div class="p-stack" aria-hidden="true">
+      <div class="p-strip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg><span>Inbox</span><small>12 new</small></div>
+      <div class="p-strip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span>Notes</span><small>48 docs</small></div>
+    </div>
+    <section class="p-card ink">
+      <div class="p-card-head light"><h3>Today's pace</h3><span class="mini-tag gold">4-DAY STREAK</span></div>
+      <p class="p-line light">7 of 12 planned items done · study reviews due later today. No penalties for missed days.</p>
+    </section>
+  </div>
+  <nav class="m-nav" aria-label="Mobile primary navigation" data-phone-nav data-initial-slot="notes">
+    <a class="m-nav__item" href="#today" data-nav-id="today" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h12l4 4v11H4z"/><path d="M12 8l1.7 3.4L17 13l-3.3 1.6L12 18l-1.7-3.4L7 13l3.3-1.6z" fill="currentColor" stroke="none"/></g>
+</svg><span class="m-nav__label">Today</span></a>
+    <a class="m-nav__item" href="#inbox" data-nav-id="inbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg><span class="m-nav__label">Inbox</span></a>
+    <button class="m-nav__item" type="button" data-nav-id="hub" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18M3 12h18M3 18h18"/></g>
+</svg><span class="m-nav__label">Menu</span></button>
+    <a class="m-nav__item" href="#study" data-nav-id="study"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg><span class="m-nav__label">Study</span></a>
+    <a class="m-nav__item" href="#notes" data-nav-id="notes" data-slot="last"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span class="m-nav__label">Notes</span></a>
+  </nav>
+  <div class="hub-layer" data-hub hidden>
+    <div class="hub-scrim" data-hub-close aria-hidden="true"></div>
+    <nav class="hub-menu" aria-label="More sections">
+      <a class="hub-plate" href="#projects" data-hub-plate data-dest="projects" style="order:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z"/></g>
+</svg><span>Projects</span></a>
+      <a class="hub-plate" href="#knowledge" data-hub-plate data-dest="knowledge" style="order:2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h1M3.5 12h1M3.5 18h1"/></g>
+</svg><span>Knowledge</span></a>
+      <a class="hub-plate" href="#calendar" data-hub-plate data-dest="calendar" style="order:3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h13l3 3v11H4z"/><path d="M4 11h16M8 3v4M16 3v4"/></g>
+</svg><span>Calendar</span></a>
+      <a class="hub-plate" href="#profile" data-hub-plate data-dest="profile" style="order:4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.2"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></g>
+</svg><span>Profile</span></a>
+      <button class="hub-plate red" type="button" data-hub-plate data-dest="capture" style="order:5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 4v16M4 12h16"/></g>
+</svg><span>Capture</span></button>
+      <a class="hub-plate" href="#workspace" data-hub-plate data-dest="workspace" style="order:6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></g>
+</svg><span>Workspace</span></a>
+      <a class="hub-plate" href="#notes" data-hub-plate data-dest="notes" style="order:1" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span>Notes</span></a>
+    </nav>
+  </div>
+</article>
+    
+<article class="phone" aria-label="Mobile Notes screen">
+  <div class="p-bg" style="background-image:url('../../assets/backgrounds/bg-notes-notebook.png')" aria-hidden="true"></div>
+  <span class="p-scrim" aria-hidden="true"></span>
+  <div class="p-content">
+    <div class="p-top">
+      <span class="m-sticker m-sticker--red">Notes</span>
+      <span class="p-meta">48 DOCS · 3 OPEN</span>
+    </div>
+    <div class="p-search" role="search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></g>
+</svg><span>Filter notes…</span></div>
+    <div class="p-scroll">
+      <section class="p-card paper">
+        <div class="p-card-head"><h3>Zettelkasten workflow</h3><span class="mini-tag">#STUDY</span></div>
+        <p class="p-line">Permanent notes are written in your own words and linked to at least one existing note.</p>
+      </section>
+      <section class="p-card ink">
+        <div class="p-card-head light"><h3>Sprint 14 — scope</h3><span class="mini-tag gold">#PROJECTS</span></div>
+        <p class="p-line light">2 in progress · 1 blocked · review on Wednesday.</p>
+      </section>
+      <section class="p-card paper">
+        <div class="p-card-head"><h3>Mementos agent notes</h3><span class="mini-tag paper">#WORKSPACE</span></div>
+        <p class="p-line">Agents read through the same API; writes require explicit authorization.</p>
+      </section>
+    </div>
+  </div>
+  <button class="fab-note" type="button" data-fab-btn aria-label="Create new" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 64 64" class="fab-ic fab-ic-closed" aria-hidden="true"><path d="M16 12H54L66 24V64H24L8 48V16Z" fill="#0a0a0a"/><path d="M10 6H50L62 18V58H20L4 42V12Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/><path d="M13 10H48L57 19V54H22L9 41V14Z" fill="#e60012"/><path d="M33 22V44M22 33H44" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/></svg><svg viewBox="0 0 64 64" class="fab-ic fab-ic-open" aria-hidden="true"><path d="M16 12H54L66 24V64H24L8 48V16Z" fill="#0a0a0a"/><path d="M10 6H50L62 18V58H20L4 42V12Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/><path d="M13 10H48L57 19V54H22L9 41V14Z" fill="#0a0a0a"/><path d="M24 23L44 45M44 23L24 45" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/></svg></button>
+  <nav class="m-nav" aria-label="Mobile primary navigation" data-phone-nav data-initial-slot="notes">
+    <a class="m-nav__item" href="#today" data-nav-id="today"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h12l4 4v11H4z"/><path d="M12 8l1.7 3.4L17 13l-3.3 1.6L12 18l-1.7-3.4L7 13l3.3-1.6z" fill="currentColor" stroke="none"/></g>
+</svg><span class="m-nav__label">Today</span></a>
+    <a class="m-nav__item" href="#inbox" data-nav-id="inbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg><span class="m-nav__label">Inbox</span></a>
+    <button class="m-nav__item" type="button" data-nav-id="hub" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18M3 12h18M3 18h18"/></g>
+</svg><span class="m-nav__label">Menu</span></button>
+    <a class="m-nav__item" href="#study" data-nav-id="study"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg><span class="m-nav__label">Study</span></a>
+    <a class="m-nav__item" href="#notes" data-nav-id="notes" aria-current="page" data-slot="last"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span class="m-nav__label">Notes</span></a>
+  </nav>
+  <div class="hub-layer" data-hub hidden>
+    <div class="hub-scrim" data-hub-close aria-hidden="true"></div>
+    <nav class="hub-menu" aria-label="More sections">
+      <a class="hub-plate" href="#projects" data-hub-plate data-dest="projects" style="order:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z"/></g>
+</svg><span>Projects</span></a>
+      <a class="hub-plate" href="#knowledge" data-hub-plate data-dest="knowledge" style="order:2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h1M3.5 12h1M3.5 18h1"/></g>
+</svg><span>Knowledge</span></a>
+      <a class="hub-plate" href="#calendar" data-hub-plate data-dest="calendar" style="order:3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h13l3 3v11H4z"/><path d="M4 11h16M8 3v4M16 3v4"/></g>
+</svg><span>Calendar</span></a>
+      <a class="hub-plate" href="#profile" data-hub-plate data-dest="profile" style="order:4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.2"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></g>
+</svg><span>Profile</span></a>
+      <button class="hub-plate red" type="button" data-hub-plate data-dest="capture" style="order:5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 4v16M4 12h16"/></g>
+</svg><span>Capture</span></button>
+      <a class="hub-plate" href="#workspace" data-hub-plate data-dest="workspace" style="order:6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></g>
+</svg><span>Workspace</span></a>
+      <a class="hub-plate" href="#notes" data-hub-plate data-dest="notes" style="order:1" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span>Notes</span></a>
+    </nav>
+  </div>
+  <div class="fab-layer" data-fab-layer hidden>
+    <div class="fab-scrim" data-fab-close aria-hidden="true"></div>
+    <div class="fab-menu" role="menu" aria-label="Create new" hidden>
+      <button class="fab-action primary" type="button" role="menuitem" data-fab-action="quick"><span class="fab-action-lbl">Quick note</span><span class="fab-action-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20l1-5L16 4l4 4L9 19z"/></g>
+</svg></span></button><button class="fab-action" type="button" role="menuitem" data-fab-action="note"><span class="fab-action-lbl">Note</span><span class="fab-action-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg></span></button><button class="fab-action" type="button" role="menuitem" data-fab-action="checklist"><span class="fab-action-lbl">Checklist</span><span class="fab-action-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h1M3.5 12h1M3.5 18h1"/></g>
+</svg></span></button><button class="fab-action" type="button" role="menuitem" data-fab-action="task"><span class="fab-action-lbl">Task</span><span class="fab-action-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 13l5 5L21 4"/></g>
+</svg></span></button><button class="fab-action" type="button" role="menuitem" data-fab-action="reminder"><span class="fab-action-lbl">Reminder</span><span class="fab-action-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></g>
+</svg></span></button><button class="fab-action" type="button" role="menuitem" data-fab-action="study"><span class="fab-action-lbl">Study card</span><span class="fab-action-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg></span></button>
+    </div>
+    <section class="create-sheet" data-create-sheet aria-label="Create new" hidden>
+      <form class="cs-form" data-cs-type="quick" hidden>
+    <div class="cs-head"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20l1-5L16 4l4 4L9 19z"/></g>
+</svg></span><div class="ttl"><span class="cs-kicker">NEW · QUICK</span><h3>Quick note</h3></div><button class="cs-x" type="button" data-fab-close aria-label="Close">×</button></div>
+    <div class="cs-body"><label class="cs-field"><span class="cs-lbl">Quick note</span><textarea placeholder="Write a thought, paste a link…">Read queue — local-first sync notes…</textarea></label><div class="cs-rel"><h4>Relate &amp; tag</h4><div class="cs-row"><label class="cs-field"><span class="cs-lbl">Project</span><select><option>No project</option><option>Mementos 2.0</option><option selected>Sprint 14</option><option>Personal</option></select></label><label class="cs-field"><span class="cs-lbl">Notebook / deck</span><select><option>No notebook</option><option selected>Zettelkasten</option><option>TypeScript patterns</option><option>Linear algebra</option></select></label></div><label class="cs-field"><span class="cs-lbl">Tags</span><input type="text" placeholder="design, mobile"></label></div></div>
+    <div class="cs-foot"><span class="cs-status" data-cs-status role="status"></span><button class="m-btn m-btn--secondary" type="button" data-fab-close>Cancel</button><button class="m-btn" type="submit">Save to Inbox</button></div>
+    <p class="cs-hint">Lands in Inbox · triage later; can be promoted to a note, task or study card.</p>
+  </form>
+      <form class="cs-form" data-cs-type="note" hidden>
+    <div class="cs-head"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg></span><div class="ttl"><span class="cs-kicker">NEW · NOTE</span><h3>Note</h3></div><button class="cs-x" type="button" data-fab-close aria-label="Close">×</button></div>
+    <div class="cs-body"><label class="cs-field"><span class="cs-lbl">Title</span><input type="text" value="Sprint 14 — scope"></label><label class="cs-field"><span class="cs-lbl">Body</span><textarea placeholder="Markdown…">2 in progress · 1 blocked · review Wednesday.</textarea></label><div class="cs-rel"><h4>Relate &amp; tag</h4><div class="cs-row"><label class="cs-field"><span class="cs-lbl">Project</span><select><option>No project</option><option>Mementos 2.0</option><option selected>Sprint 14</option><option>Personal</option></select></label><label class="cs-field"><span class="cs-lbl">Notebook / deck</span><select><option>No notebook</option><option selected>Zettelkasten</option><option>TypeScript patterns</option><option>Linear algebra</option></select></label></div><label class="cs-field"><span class="cs-lbl">Tags</span><input type="text" placeholder="design, mobile"></label></div></div>
+    <div class="cs-foot"><span class="cs-status" data-cs-status role="status"></span><button class="m-btn m-btn--secondary" type="button" data-fab-close>Cancel</button><button class="m-btn" type="submit">Create note</button></div>
+    
+  </form>
+      <form class="cs-form" data-cs-type="checklist" hidden>
+    <div class="cs-head"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h1M3.5 12h1M3.5 18h1"/></g>
+</svg></span><div class="ttl"><span class="cs-kicker">NEW · CHECKLIST</span><h3>Checklist</h3></div><button class="cs-x" type="button" data-fab-close aria-label="Close">×</button></div>
+    <div class="cs-body"><label class="cs-field"><span class="cs-lbl">Title</span><input type="text" placeholder="List title"></label><label class="cs-field"><span class="cs-lbl">Items — one per line</span><textarea>- [ ] Triage inbox captures&#10;- [ ] Review 12 cards&#10;- [ ] Prep Sprint 14 demo</textarea></label><div class="cs-rel"><h4>Relate &amp; tag</h4><div class="cs-row"><label class="cs-field"><span class="cs-lbl">Project</span><select><option>No project</option><option>Mementos 2.0</option><option selected>Sprint 14</option><option>Personal</option></select></label><label class="cs-field"><span class="cs-lbl">Notebook / deck</span><select><option>No notebook</option><option selected>Zettelkasten</option><option>TypeScript patterns</option><option>Linear algebra</option></select></label></div><label class="cs-field"><span class="cs-lbl">Tags</span><input type="text" placeholder="design, mobile"></label></div></div>
+    <div class="cs-foot"><span class="cs-status" data-cs-status role="status"></span><button class="m-btn m-btn--secondary" type="button" data-fab-close>Cancel</button><button class="m-btn" type="submit">Create checklist</button></div>
+    
+  </form>
+      <form class="cs-form" data-cs-type="task" hidden>
+    <div class="cs-head"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 13l5 5L21 4"/></g>
+</svg></span><div class="ttl"><span class="cs-kicker">NEW · TASK</span><h3>Task</h3></div><button class="cs-x" type="button" data-fab-close aria-label="Close">×</button></div>
+    <div class="cs-body"><label class="cs-field"><span class="cs-lbl">Title</span><input type="text" value="Ship P5 asset system"></label><label class="cs-field"><span class="cs-lbl">Details</span><textarea placeholder="Optional context…"></textarea></label><div class="cs-row"><label class="cs-field"><span class="cs-lbl">Date</span><input type="date" value="2026-12-31"></label><label class="cs-field"><span class="cs-lbl">Time</span><input type="time" value="09:00"></label></div><label class="cs-sync"><input type="checkbox" checked><span><b>Sync to Calendar</b>Calendar event · Wed 31 Dec, 09:00</span></label><div class="cs-rel"><h4>Relate &amp; tag</h4><div class="cs-row"><label class="cs-field"><span class="cs-lbl">Project</span><select><option>No project</option><option>Mementos 2.0</option><option selected>Sprint 14</option><option>Personal</option></select></label><label class="cs-field"><span class="cs-lbl">Notebook / deck</span><select><option>No notebook</option><option selected>Zettelkasten</option><option>TypeScript patterns</option><option>Linear algebra</option></select></label></div><label class="cs-field"><span class="cs-lbl">Tags</span><input type="text" placeholder="design, mobile"></label></div></div>
+    <div class="cs-foot"><span class="cs-status" data-cs-status role="status"></span><button class="m-btn m-btn--secondary" type="button" data-fab-close>Cancel</button><button class="m-btn" type="submit">Create task</button></div>
+    
+  </form>
+      <form class="cs-form" data-cs-type="reminder" hidden>
+    <div class="cs-head"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></g>
+</svg></span><div class="ttl"><span class="cs-kicker">NEW · REMINDER</span><h3>Reminder</h3></div><button class="cs-x" type="button" data-fab-close aria-label="Close">×</button></div>
+    <div class="cs-body"><label class="cs-field"><span class="cs-lbl">Remind me about</span><input type="text" value="Study block — FSRS scheduler"></label><div class="cs-row"><label class="cs-field"><span class="cs-lbl">Date</span><input type="date" value="2026-12-31"></label><label class="cs-field"><span class="cs-lbl">Time</span><input type="time" value="09:00"></label></div><label class="cs-sync"><input type="checkbox" checked><span><b>Sync to Calendar</b>Calendar event · Wed 31 Dec, 09:00</span></label><div class="cs-rel"><h4>Relate &amp; tag</h4><div class="cs-row"><label class="cs-field"><span class="cs-lbl">Project</span><select><option>No project</option><option>Mementos 2.0</option><option selected>Sprint 14</option><option>Personal</option></select></label><label class="cs-field"><span class="cs-lbl">Notebook / deck</span><select><option>No notebook</option><option selected>Zettelkasten</option><option>TypeScript patterns</option><option>Linear algebra</option></select></label></div><label class="cs-field"><span class="cs-lbl">Tags</span><input type="text" placeholder="design, mobile"></label></div><p class="cs-hint">Reminders with date + time sync to Calendar; choose Project / Notebook and tags so it lands in context.</p></div>
+    <div class="cs-foot"><span class="cs-status" data-cs-status role="status"></span><button class="m-btn m-btn--secondary" type="button" data-fab-close>Cancel</button><button class="m-btn" type="submit">Save reminder</button></div>
+    
+  </form>
+      <form class="cs-form" data-cs-type="study" hidden>
+    <div class="cs-head"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg></span><div class="ttl"><span class="cs-kicker">NEW · STUDY</span><h3>Study card</h3></div><button class="cs-x" type="button" data-fab-close aria-label="Close">×</button></div>
+    <div class="cs-body"><label class="cs-field"><span class="cs-lbl">Front · question</span><textarea placeholder="Question or cue…">What makes a note “permanent” in a Zettelkasten workflow?</textarea></label><label class="cs-field"><span class="cs-lbl">Back · answer</span><textarea placeholder="Answer…">Written in your own words and linked to at least one existing note.</textarea></label><div class="cs-rel"><h4>Relate &amp; tag</h4><div class="cs-row"><label class="cs-field"><span class="cs-lbl">Project</span><select><option>No project</option><option>Mementos 2.0</option><option selected>Sprint 14</option><option>Personal</option></select></label><label class="cs-field"><span class="cs-lbl">Notebook / deck</span><select><option>No notebook</option><option selected>Zettelkasten</option><option>TypeScript patterns</option><option>Linear algebra</option></select></label></div><label class="cs-field"><span class="cs-lbl">Tags</span><input type="text" placeholder="design, mobile"></label></div><p class="cs-hint">Agent-generated cards stay DRAFT until reviewed; source reference links back to the note.</p></div>
+    <div class="cs-foot"><span class="cs-status" data-cs-status role="status"></span><button class="m-btn m-btn--secondary" type="button" data-fab-close>Cancel</button><button class="m-btn" type="submit">Create card</button></div>
+    
+  </form>
+    </section>
+  </div>
+</article>
+    
+<article class="phone" aria-label="Mobile Study screen">
+  <div class="p-bg" style="background-image:url('../../assets/backgrounds/bg-study-classroom.png')" aria-hidden="true"></div>
+  <span class="p-scrim" aria-hidden="true"></span>
+  <div class="p-content">
+    <div class="p-top">
+      <span class="m-sticker m-sticker--gold">Study</span>
+      <span class="p-meta">12 DUE · FSRS</span>
+    </div>
+    <section class="p-card paper p-flash">
+      <div class="p-card-head"><h3>Question 1 / 12</h3><span class="mini-tag red">RECALL</span></div>
+      <p class="p-question">What makes a note “permanent” in a Zettelkasten workflow?</p>
+      <div class="p-btn-row"><button class="m-btn m-btn--secondary" type="button">Reveal answer</button></div>
+    </section>
+    <div class="p-ratings" aria-label="Review ratings (demo)">
+      <span class="p-rate r1">Again</span><span class="p-rate r2">Hard</span><span class="p-rate r3">Good</span><span class="p-rate r4">Easy</span>
+    </div>
+    <section class="p-card ink">
+      <div class="p-card-head light"><h3>Deck health</h3><span class="mini-tag gold">78% MATURE</span></div>
+      <div class="bar-row"><span class="bar"><i style="width:78%;background:var(--gold)"></i></span><span class="mono" style="color:var(--paper)">78%</span></div>
+    </section>
+  </div>
+  <nav class="m-nav" aria-label="Mobile primary navigation" data-phone-nav data-initial-slot="notes">
+    <a class="m-nav__item" href="#today" data-nav-id="today"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h12l4 4v11H4z"/><path d="M12 8l1.7 3.4L17 13l-3.3 1.6L12 18l-1.7-3.4L7 13l3.3-1.6z" fill="currentColor" stroke="none"/></g>
+</svg><span class="m-nav__label">Today</span></a>
+    <a class="m-nav__item" href="#inbox" data-nav-id="inbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg><span class="m-nav__label">Inbox</span></a>
+    <button class="m-nav__item" type="button" data-nav-id="hub" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18M3 12h18M3 18h18"/></g>
+</svg><span class="m-nav__label">Menu</span></button>
+    <a class="m-nav__item" href="#study" data-nav-id="study" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg><span class="m-nav__label">Study</span></a>
+    <a class="m-nav__item" href="#notes" data-nav-id="notes" data-slot="last"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span class="m-nav__label">Notes</span></a>
+  </nav>
+  <div class="hub-layer" data-hub hidden>
+    <div class="hub-scrim" data-hub-close aria-hidden="true"></div>
+    <nav class="hub-menu" aria-label="More sections">
+      <a class="hub-plate" href="#projects" data-hub-plate data-dest="projects" style="order:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z"/></g>
+</svg><span>Projects</span></a>
+      <a class="hub-plate" href="#knowledge" data-hub-plate data-dest="knowledge" style="order:2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h1M3.5 12h1M3.5 18h1"/></g>
+</svg><span>Knowledge</span></a>
+      <a class="hub-plate" href="#calendar" data-hub-plate data-dest="calendar" style="order:3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h13l3 3v11H4z"/><path d="M4 11h16M8 3v4M16 3v4"/></g>
+</svg><span>Calendar</span></a>
+      <a class="hub-plate" href="#profile" data-hub-plate data-dest="profile" style="order:4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.2"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></g>
+</svg><span>Profile</span></a>
+      <button class="hub-plate red" type="button" data-hub-plate data-dest="capture" style="order:5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 4v16M4 12h16"/></g>
+</svg><span>Capture</span></button>
+      <a class="hub-plate" href="#workspace" data-hub-plate data-dest="workspace" style="order:6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></g>
+</svg><span>Workspace</span></a>
+      <a class="hub-plate" href="#notes" data-hub-plate data-dest="notes" style="order:1" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span>Notes</span></a>
+    </nav>
+  </div>
+</article>
+  </div>
+
+  <section class="notes-row">
+    <div class="ncard">
+      <h3>Per-page backdrops</h3>
+      <ul>
+        <li>Today → subway platform · Notes → notebook desk · Study → night classroom (Calendar → skyline in artboard 27).</li>
+        <li>Portrait 941×1672, <code>background-size: cover</code>; every content card is opaque paper/ink.</li>
+        <li>Scrim ≥70% under body copy; decoration stays in the edges.</li>
+      </ul>
+    </div>
+    <div class="ncard">
+      <h3>Navbar &amp; FAB rules</h3>
+      <ul>
+        <li>Bar: 80px straight paper panel, top radius 20px, flush bottom, safe-area inset.</li>
+        <li>Focus: 56px red circle floating at <code>top:-28px</code> (centred on the bar edge), 68px ink cut-out behind it, no ring/border/shadow.</li>
+        <li>Label always visible: focused label turns red-deep and shifts down 14px; every target ≥44×48px.</li>
+        <li>Centre <b>Menu</b> deploys a dark scrim with 3×2 cut-corner plates for the sections outside the navbar (Projects, Knowledge, Calendar, Profile, Capture, Workspace; Notes joins when another section takes the last slot). Only plates or the navbar stay clickable, and tapping outside / Esc closes it.</li>
+        <li>Notes FAB (56px, bottom:128px) is the quick-create component: closed = red plus plate, open = ink X plate; it fans out Quick note, Note, Checklist, Task, Reminder and Study card. Task/Reminder set date + time and sync to Calendar; every type relates to Project / Notebook and tags. FAB appears only on Notes; absent on web and all other pages.</li>
+      </ul>
+    </div>
+    <div class="ncard">
+      <h3>Mobile typography</h3>
+      <ul>
+        <li>Display stack for stickers/labels; body stays system sans at 13–14px for notes copy.</li>
+        <li>Cyan = state/selection only (Saturdays in calendar too); gold = reward/XP.</li>
+        <li><code>prefers-reduced-motion</code> disables hover/press transitions.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>design/mementos-p5/26-mobile-final-v2.html · supersedes 02 visually · assets: backgrounds, icons, buttons/FAB, sticker text, CSS</span>
+    <span>Local assets only · no external URLs</span>
+  </footer>
+</main>
+<script>
+(function () {
+
+  var HUB_ORDER = { projects: 1, knowledge: 2, calendar: 3, profile: 4, capture: 5, workspace: 6 };
+  document.querySelectorAll('.phone').forEach(function (phone) {
+    var nav = phone.querySelector('.m-nav');
+    var layer = phone.querySelector('[data-hub]');
+    if (!nav || !layer) return;
+    var hubBtn = nav.querySelector('[data-nav-id="hub"]');
+    var slotEl = nav.querySelector('[data-slot="last"]');
+    if (!hubBtn || !slotEl) return;
+    var plates = Array.prototype.slice.call(layer.querySelectorAll('[data-hub-plate]'));
+    var plateByDest = {};
+    plates.forEach(function (p) { plateByDest[p.getAttribute('data-dest')] = p; });
+    var slotDest = nav.getAttribute('data-initial-slot') || 'notes';
+    phone.dataset.slotDest = slotDest;
+    phone.dataset.prevNav = slotDest;
+    var bgEls = Array.prototype.slice.call(phone.querySelectorAll('.p-content, .p-fab, .pm-content, .pf-phone .p-content, .sp-phone .p-content'));
+    function syncPlates() {
+      plates.forEach(function (p) {
+        var dest = p.getAttribute('data-dest');
+        p.hidden = dest === slotDest;
+        if (dest === 'notes') p.style.order = String(HUB_ORDER[slotDest] || 1);
+      });
+    }
+    function setCurrent(el) {
+      nav.querySelectorAll('[data-nav-id]').forEach(function (n) { n.removeAttribute('aria-current'); });
+      if (el) el.setAttribute('aria-current', 'page');
+    }
+    function setOpen(open, refocus) {
+      layer.hidden = !open;
+      phone.classList.toggle('hub-open', open);
+      hubBtn.setAttribute('aria-expanded', String(open));
+      bgEls.forEach(function (el) { el.inert = open; });
+      if (open) {
+        var cur = nav.querySelector('[aria-current="page"]');
+        if (cur && cur !== hubBtn) phone.dataset.prevNav = cur.getAttribute('data-nav-id');
+        setCurrent(hubBtn);
+        var first = plates.filter(function (p) { return !p.hidden; })[0];
+        if (first) first.focus();
+      } else {
+        if (hubBtn.getAttribute('aria-current') === 'page') {
+          var prev = phone.dataset.prevNav || slotDest;
+          var t = nav.querySelector('[data-nav-id="' + prev + '"]');
+          setCurrent(t || slotEl);
+        }
+        if (refocus) hubBtn.focus();
+      }
+    }
+    function setSlot(dest) {
+      if (!plateByDest[dest]) return false;
+      if (dest === slotDest) return true;
+      var plate = plateByDest[dest];
+      var svg = plate.querySelector('svg');
+      var label = plate.querySelector('span').textContent;
+      slotEl.innerHTML = (svg ? svg.outerHTML : '') + '<span class="m-nav__label">' + label + '</span>';
+      slotEl.setAttribute('data-nav-id', dest);
+      slotEl.setAttribute('href', '#' + dest);
+      slotDest = dest;
+      phone.dataset.slotDest = dest;
+      phone.dataset.prevNav = dest;
+      syncPlates();
+      return true;
+    }
+    syncPlates();
+    if (!layer.hidden) {
+      phone.classList.add('hub-open');
+      hubBtn.setAttribute('aria-expanded', 'true');
+      bgEls.forEach(function (el) { el.inert = true; });
+    }
+    hubBtn.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      setOpen(layer.hidden, !layer.hidden);
+    });
+    layer.querySelector('[data-hub-close]').addEventListener('click', function () { setOpen(false, true); });
+    plates.forEach(function (p) {
+      p.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var dest = p.getAttribute('data-dest');
+        if (dest === 'capture') {
+          setOpen(false, false);
+          var t = nav.querySelector('[aria-current="page"]') || slotEl;
+          if (t) t.focus();
+          return;
+        }
+        setSlot(dest);
+        setOpen(false, false);
+        setCurrent(slotEl);
+        slotEl.focus();
+      });
+    });
+    nav.addEventListener('click', function (ev) {
+      var item = ev.target.closest('[data-nav-id]');
+      if (!item || !nav.contains(item) || item === hubBtn) return;
+      if (item.tagName === 'A') ev.preventDefault();
+      setCurrent(item);
+      phone.dataset.prevNav = item.getAttribute('data-nav-id');
+      if (item === slotEl) phone.dataset.slotDest = slotEl.getAttribute('data-nav-id');
+      if (!layer.hidden) setOpen(false, false);
+    });
+    phone.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !layer.hidden) { ev.preventDefault(); setOpen(false, true); }
+    });
+  });
+  
+
+  document.querySelectorAll('.phone').forEach(function (phone) {
+    var fabBtn = phone.querySelector('[data-fab-btn]');
+    var fabLayer = phone.querySelector('[data-fab-layer]');
+    if (!fabBtn || !fabLayer) return;
+    var fabMenu = fabLayer.querySelector('.fab-menu');
+    var sheet = fabLayer.querySelector('.create-sheet');
+    var forms = Array.prototype.slice.call(fabLayer.querySelectorAll('.cs-form'));
+    var bgEls = Array.prototype.slice.call(phone.querySelectorAll('.p-content'));
+    function setFab(open) {
+      fabBtn.setAttribute('aria-expanded', String(open));
+      fabBtn.setAttribute('aria-label', open ? 'Close create menu' : 'Create new');
+      phone.classList.toggle('fab-open', open);
+    }
+    function closeAll(refocus) {
+      fabLayer.hidden = true; fabMenu.hidden = true; sheet.hidden = true;
+      phone.classList.remove('sheet-open'); bgEls.forEach(function (el) { el.inert = false; });
+      setFab(false); if (refocus) fabBtn.focus();
+    }
+    function openMenu() {
+      fabLayer.hidden = false; fabMenu.hidden = false; sheet.hidden = true;
+      phone.classList.remove('sheet-open'); bgEls.forEach(function (el) { el.inert = true; });
+      setFab(true); var first = fabMenu.querySelector('.fab-action'); if (first) first.focus();
+    }
+    function openSheet(type) {
+      fabLayer.hidden = false; fabMenu.hidden = true; sheet.hidden = false;
+      phone.classList.add('sheet-open'); bgEls.forEach(function (el) { el.inert = true; }); setFab(true);
+      var target = forms.filter(function (f) { return f.getAttribute('data-cs-type') === type; })[0];
+      forms.forEach(function (f) { f.hidden = f !== target; });
+      if (target) { var first = target.querySelector('input, textarea, select'); if (first) first.focus(); }
+    }
+    setFab(false);
+    fabBtn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (fabLayer.hidden) openMenu(); else closeAll(true); });
+    fabLayer.addEventListener('click', function (ev) { if (ev.target.closest('[data-fab-close]')) { ev.preventDefault(); closeAll(true); } });
+    fabLayer.querySelectorAll('[data-fab-action]').forEach(function (b) { b.addEventListener('click', function () { openSheet(b.getAttribute('data-fab-action')); }); });
+    forms.forEach(function (form) { form.addEventListener('submit', function (ev) { ev.preventDefault(); closeAll(true); }); });
+    phone.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !fabLayer.hidden) { ev.preventDefault(); closeAll(true); } });
+  });
+  
+})();
+</script>
+</body>
+</html>

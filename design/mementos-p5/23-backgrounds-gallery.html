@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Background system (mobile + web)</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#0a0a0a;--paper:#f5f1e8;--white:#fff;--red:#e60012;--red-deep:#b00010;--cyan:#35ddf0;--gold:#ffd23f;--meta-paper:#5a5752;--meta-ink:#b8b4ab;--display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;--serif:Georgia,"Times New Roman",serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+code{font-family:var(--mono);font-size:12px;color:var(--gold)}
+/* Mementos asset styles — P5-inspired system for web + mobile.
+   Tokens fall back to Mementos design tokens; link tokens.css first when present. */
+:root {
+  --m-ink: var(--mementos-ink, #0a0a0a);
+  --m-paper: var(--mementos-paper, #f5f1e8);
+  --m-white: var(--mementos-white, #ffffff);
+  --m-red: var(--mementos-red, #e60012);
+  --m-red-deep: var(--mementos-red-deep, #b00010);
+  --m-cyan: var(--mementos-cyan, #35ddf0);
+  --m-gold: var(--mementos-gold, #ffd23f);
+  --m-meta-paper: var(--mementos-meta-on-paper, #5a5752);
+  --m-meta-ink: var(--mementos-meta-on-ink, #b8b4ab);
+  --m-display: var(--mementos-font-display, Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif);
+  --m-body: var(--mementos-font-body, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --m-mono: var(--mementos-font-mono, "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --m-bg-scrim: linear-gradient(180deg, rgba(10,10,10,.45) 0%, rgba(10,10,10,.78) 58%, rgba(10,10,10,.94) 100%);
+  --m-bg-blur: 10px;
+  --m-tap-min: 44px;
+}
+
+/* Attention scrims: dim + desaturate a busy background so content and focus win */
+.m-bg { position: relative; isolation: isolate; background-color: var(--m-ink); background-size: cover; background-position: center; }
+.m-bg > .m-bg__scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--m-bg-scrim); }
+.m-bg > .m-bg__scrim--soft { background: linear-gradient(180deg, rgba(10,10,10,.35) 0%, rgba(10,10,10,.70) 100%); }
+.m-bg > .m-bg__scrim--focus { background: radial-gradient(120% 80% at 50% 35%, rgba(10,10,10,.25) 0%, rgba(10,10,10,.86) 100%); }
+.m-bg > .m-bg__scrim--blur { background: rgba(10,10,10,.55); backdrop-filter: blur(var(--m-bg-blur)) saturate(.6); -webkit-backdrop-filter: blur(var(--m-bg-blur)) saturate(.6); }
+.m-bg > :not(.m-bg__scrim) { position: relative; z-index: 1; }
+.m-bg__dim { filter: saturate(.45) brightness(.55); }
+
+/* Cut-corner plates */
+.m-plate { position: relative; background: var(--m-paper); color: var(--m-ink); border: 2px solid var(--m-ink); box-shadow: 5px 5px 0 var(--m-red); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.m-plate--ink { background: var(--m-ink); color: var(--m-paper); border-color: var(--m-paper); box-shadow: 5px 5px 0 var(--m-red-deep); }
+.m-plate--red { background: var(--m-red); color: var(--m-white); border-color: var(--m-ink); box-shadow: 5px 5px 0 var(--m-ink); }
+.m-plate--gold { background: var(--m-gold); color: var(--m-ink); border-color: var(--m-ink); box-shadow: 5px 5px 0 var(--m-ink); }
+.m-plate--flat { box-shadow: none; }
+
+/* Sticker text (deformed display) — keep short, never for paragraphs */
+.m-sticker { display: inline-block; font-family: var(--m-display); font-weight: 900; font-size: clamp(18px, 4vw, 28px); line-height: 1; letter-spacing: .03em; text-transform: uppercase; color: var(--m-paper); background: var(--m-ink); border: 2px solid var(--m-ink); padding: 6px 14px 5px; transform: skewX(-8deg) rotate(-1.5deg); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--red { background: var(--m-red); color: var(--m-white); box-shadow: 4px 4px 0 var(--m-ink); }
+.m-sticker--paper { background: var(--m-paper); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--gold { background: var(--m-gold); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--cyan { background: var(--m-cyan); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); }
+.m-sticker--outline { background: transparent; color: var(--m-paper); box-shadow: none; border: 0; text-shadow: 2px 2px 0 var(--m-ink), -2px 2px 0 var(--m-ink), 2px -2px 0 var(--m-ink), -2px -2px 0 var(--m-ink); }
+
+/* Buttons: skew plates with states; focus never hidden behind decoration */
+.m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--m-tap-min); padding: 10px 20px; font-family: var(--m-display); font-size: 16px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--m-white); background: var(--m-red); border: 2px solid var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); transform: skewX(-6deg); cursor: pointer; text-decoration: none; transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
+.m-btn > * { transform: skewX(6deg); }
+.m-btn:hover { transform: skewX(-6deg) translate(-1px, -1px); box-shadow: 6px 6px 0 var(--m-ink); background: #f01426; }
+.m-btn:active { transform: skewX(-6deg) translate(2px, 2px); box-shadow: 1px 1px 0 var(--m-ink); }
+.m-btn:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-btn[disabled], .m-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; filter: grayscale(.3); }
+.m-btn--secondary { background: var(--m-paper); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-btn--secondary:hover { background: var(--m-white); box-shadow: 6px 6px 0 var(--m-red); }
+.m-btn--ink { background: var(--m-ink); color: var(--m-paper); border-color: var(--m-paper); box-shadow: 4px 4px 0 var(--m-red); }
+.m-btn--gold { background: var(--m-gold); color: var(--m-ink); }
+
+/* Floating action buttons (FAB) */
+.m-fab { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; min-width: var(--m-tap-min); min-height: var(--m-tap-min); color: var(--m-paper); background: var(--m-red); border: 3px solid var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); transform: rotate(-4deg); cursor: pointer; clip-path: polygon(50% 0, 78% 10%, 100% 34%, 96% 68%, 74% 96%, 40% 100%, 10% 84%, 0 54%, 6% 20%); transition: transform 160ms ease, box-shadow 160ms ease; }
+.m-fab:hover { transform: rotate(-2deg) scale(1.05); box-shadow: 6px 7px 0 var(--m-ink); }
+.m-fab:active { transform: rotate(0) scale(.97); box-shadow: 2px 2px 0 var(--m-ink); }
+.m-fab:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-fab--ink { background: var(--m-ink); border-color: var(--m-paper); color: var(--m-paper); box-shadow: 4px 4px 0 var(--m-red); }
+.m-fab--gold { background: var(--m-gold); color: var(--m-ink); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-fab--round { clip-path: none; border-radius: 50%; }
+.m-fab--note { clip-path: polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%); background: var(--m-red); color: var(--m-white); border: 0; box-shadow: 4px 4px 0 var(--m-ink); transform: none; border-radius: 0; }
+.m-fab--note:hover { transform: translateY(-2px); box-shadow: 6px 6px 0 var(--m-ink); }
+.m-fab--sm { width: 44px; height: 44px; }
+.m-fab__spark { position: absolute; top: -6px; right: -8px; width: 20px; height: 20px; color: var(--m-gold); }
+.m-fab svg { width: 24px; height: 24px; }
+
+/* Mobile bottom navigation — locked Mementos spec (matches 19-view-profile.html): straight full-width 80px paper bar, centred items, single floating red focus circle (56px, top -28px) with 68px ink cut-out disk behind it, label always visible */
+.m-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: stretch; justify-content: space-around; height: 80px; padding: 0 6px calc(0px + env(safe-area-inset-bottom, 0px)); background: var(--m-paper); border-radius: 20px 20px 0 0; }
+.m-nav__item { position: relative; z-index: 2; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; min-width: var(--m-tap-min); padding: 0 2px; color: var(--m-ink); text-decoration: none; background: transparent; border: 0; cursor: pointer; font-family: var(--m-display); font-size: 11px; font-weight: 400; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
+.m-nav__item svg { width: 24px; height: 24px; position: relative; z-index: 4; color: var(--m-ink); flex: 0 0 auto; }
+.m-nav__item .m-nav__label { position: relative; z-index: 4; background: var(--m-paper); white-space: nowrap; }
+.m-nav__item:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 2px; box-shadow: 0 0 0 2px var(--m-ink); border-radius: 6px; }
+.m-nav__item:focus-visible .m-nav__label { background: transparent; }
+.m-nav__item[aria-current="page"]::before { content: ""; position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 68px; height: 68px; border-radius: 50%; background: var(--m-ink); z-index: 1; pointer-events: none; }
+.m-nav__item[aria-current="page"] svg { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; padding: 16px; box-sizing: border-box; border-radius: 50%; background: var(--m-red); color: var(--m-white); border: 0; box-shadow: none; z-index: 5; }
+.m-nav__item[aria-current="page"] .m-nav__label { color: var(--m-red-deep); background: var(--m-paper); padding: 2px 4px; transform: translateY(14px); }
+.m-nav__badge { position: absolute; top: 10px; right: calc(50% - 30px); z-index: 5; background: var(--m-gold); color: var(--m-ink); border: 1.5px solid var(--m-ink); font-family: var(--m-mono); font-size: 11px; font-weight: 700; padding: 0 5px; line-height: 1.5; }
+.m-nav__meta { position: absolute; top: -22px; right: 10px; z-index: 3; font-family: var(--m-mono); font-size: 9px; letter-spacing: .12em; color: var(--m-paper); background: var(--m-ink); padding: 2px 6px; transform: rotate(-3deg); }
+
+/* Desktop sticky command rail variants (web) */
+.m-rail { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.m-rail__link { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; color: var(--m-paper); text-decoration: none; font-family: var(--m-display); font-size: 17px; letter-spacing: .05em; text-transform: uppercase; border: 2px solid transparent; transform: skewX(-4deg); }
+.m-rail__link svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.m-rail__link:hover { color: var(--m-ink); background: var(--m-paper); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-rail__link[aria-current="page"] { color: var(--m-white); background: var(--m-red); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-paper); }
+.m-rail__link:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-rail__meta { margin-left: auto; font-family: var(--m-mono); font-size: 11px; letter-spacing: .06em; color: inherit; opacity: .8; }
+
+/* Calendar day numerals — white default, cyan Saturday, red Sunday/holiday */
+.m-cal-day { display: inline-flex; align-items: center; justify-content: center; font-family: var(--m-display); font-weight: 900; font-stretch: condensed; font-size: clamp(28px, 5vw, 46px); line-height: .9; color: #fff; text-shadow: 0 0 0 transparent; -webkit-text-stroke: 0; paint-order: stroke fill; }
+.m-cal-day--white { color: #fff; -webkit-text-stroke: 2px var(--m-ink); text-shadow: 3px 3px 0 var(--m-ink); }
+.m-cal-day--cyan { color: var(--m-cyan); -webkit-text-stroke: 2px var(--m-paper); text-shadow: 2px 2px 0 var(--m-ink); }
+.m-cal-day--red { color: var(--m-red); -webkit-text-stroke: 2px var(--m-paper); text-shadow: 2px 2px 0 var(--m-ink); }
+
+/* Utility texture backgrounds (no image files needed) */
+.m-halftone { background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.8px); background-size: 9px 9px; }
+.m-hazard { background-image: repeating-linear-gradient(-45deg, var(--m-red) 0 14px, var(--m-ink) 14px 28px); }
+.m-chevron { background-image: repeating-linear-gradient(135deg, var(--m-red) 0 8px, transparent 8px 18px); }
+
+@media (prefers-reduced-motion: reduce) { .m-btn, .m-fab { transition: none !important; } }
+
+.ab-lab-card .m-bg__scrim--soft{background:linear-gradient(180deg,rgba(10,10,10,.35) 0%,rgba(10,10,10,.70) 100%)}
+.ab-lab-card .m-bg__scrim--focus{background:radial-gradient(120% 80% at 50% 35%,rgba(10,10,10,.25) 0%,rgba(10,10,10,.86) 100%)}
+.ab-lab-card .m-bg__scrim--blur{background:rgba(10,10,10,.55);backdrop-filter:blur(10px) saturate(.6);-webkit-backdrop-filter:blur(10px) saturate(.6)}
+.ab-sheet{width:1440px;margin:0 auto;padding:28px 40px 46px;background:var(--ink);position:relative;overflow:hidden}
+.ab-head{display:flex;gap:18px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:16px}
+.ab-letter{flex:0 0 auto;width:74px;height:74px;display:grid;place-items:center;background:var(--red);color:var(--white);border:3px solid var(--paper);box-shadow:5px 5px 0 var(--paper);font-family:var(--display);font-size:44px;line-height:1;transform:rotate(-4deg) skewX(-6deg)}
+.ab-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 6px}
+.ab-h1{font-family:var(--display);font-size:clamp(34px,4.2vw,54px);line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white);text-shadow:3px 3px 0 var(--red)}
+.ab-intro{max-width:780px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+.ab-intro b{color:var(--white)}
+.ab-note{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(1deg)}
+.ab-note b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+.ab-note p{margin:0;font-size:13px;line-height:1.45}
+h2.ab-sec{font-family:var(--display);font-size:26px;letter-spacing:.05em;text-transform:uppercase;margin:30px 0 8px;display:flex;align-items:center;gap:12px;color:var(--paper)}
+h2.ab-sec::after{content:"";flex:1;height:2px;background:var(--red);transform:skewX(-24deg)}
+.ab-lede{margin:0 0 14px;color:var(--meta-ink);font-size:13.5px;max-width:1120px}
+.ab-note-line{margin:12px 0 0;color:var(--meta-ink);font-size:13px;max-width:1120px}
+.ab-note-line b{color:var(--paper)}
+.ab-lab{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ab-lab-card{position:relative;height:190px;border:2px solid var(--paper);overflow:hidden;box-shadow:5px 5px 0 var(--red);display:flex;align-items:flex-end}
+.ab-lab-card .m-bg__scrim{position:absolute;inset:0;z-index:1}
+.ab-lab-copy{position:relative;z-index:2;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ab-lab-card.raw .ab-lab-copy{background:rgba(10,10,10,.9);border:2px solid var(--paper);margin:10px;padding:9px 11px}
+.ab-lab-card.raw{align-items:center}
+.ab-lab-copy .m-sticker{font-size:15px;padding:4px 10px 3px}
+.ab-lab-copy p{margin:0;font-size:12.5px;line-height:1.4;color:var(--paper);text-shadow:0 1px 2px #000}
+.bg-row{display:grid;grid-template-columns:300px 168px 1fr;gap:18px;align-items:center;padding:16px 0;border-bottom:1px dashed rgba(245,241,232,.22)}
+.bg-info .m-sticker{font-size:19px;padding:5px 12px 4px;margin-bottom:10px}
+.bg-motif{margin:0 0 7px;font-size:13px;color:var(--meta-ink)}
+.bg-calm{margin:0 0 8px;font-size:12.5px;color:var(--paper)}
+.bg-calm code{font-size:11px}
+.bg-file{display:block;line-height:1.5;color:var(--gold);font-size:11px;word-break:break-word}
+.shot-mobile,.shot-web{margin:0;position:relative;background-color:var(--ink);background-size:cover;background-position:center;border:2px solid var(--paper);overflow:hidden}
+.shot-mobile{width:168px;height:299px;box-shadow:5px 5px 0 var(--red)}
+.shot-web{height:299px;width:100%;box-shadow:5px 5px 0 var(--gold)}
+.shot-mobile figcaption,.shot-web figcaption{position:absolute;left:8px;bottom:7px;z-index:4;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:var(--ink);border:1.5px solid var(--paper);padding:2px 6px}
+.bg-scrim-m{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,10,10,.44) 0%,rgba(10,10,10,.80) 55%,rgba(10,10,10,.94) 100%)}
+.bg-scrim-w{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(10,10,10,.86) 0%,rgba(10,10,10,.62) 55%,rgba(10,10,10,.28) 100%)}
+.mini-phone{position:relative;z-index:2;height:100%;padding:12px 10px 8px;display:flex;flex-direction:column;gap:9px}
+.mini-title{align-self:flex-start;font-family:var(--display);font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--white);background:var(--red);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:3px 8px;transform:skewX(-8deg)}
+.mini-card{margin-top:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:8px 9px;display:flex;flex-direction:column;gap:3px}
+.mini-card b{font-family:var(--display);font-size:13px;letter-spacing:.04em;text-transform:uppercase;line-height:1.15;color:var(--red-deep)}
+.mini-card span{font-size:10.5px;line-height:1.3}
+.mini-nav{height:28px;display:flex;justify-content:space-around;align-items:center;background:var(--paper);border-radius:10px 10px 0 0;border:2px solid var(--ink);margin:0 -4px -4px;padding:0 6px}
+.mini-nav i{width:12px;height:12px;border:2px solid var(--ink);opacity:.45;background:var(--ink)}
+.mini-nav i.on{width:18px;height:18px;border-radius:50%;background:var(--red);border:2px solid var(--ink);opacity:1;margin-top:-9px}
+.mini-web{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:74px 1fr;gap:10px;padding:14px 14px 30px}
+.mini-rail{background:rgba(10,10,10,.85);border:1.5px solid var(--paper);display:flex;flex-direction:column;gap:7px;padding:10px 8px}
+.mini-rail span{height:18px;border:1.5px solid rgba(245,241,232,.4)}
+.mini-rail span.on{background:var(--red);border-color:var(--ink);box-shadow:2px 2px 0 var(--paper)}
+.mini-main{display:flex;flex-direction:column;gap:10px}
+.mini-panel{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--red);padding:12px 14px;display:flex;flex-direction:column;gap:4px;max-width:330px}
+.mini-panel b{font-family:var(--display);font-size:20px;letter-spacing:.05em;text-transform:uppercase;color:var(--red-deep);line-height:1}
+.mini-panel span{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em}
+.mini-panel.small{background:rgba(10,10,10,.86);color:var(--paper);border-color:var(--paper);box-shadow:4px 4px 0 var(--gold);font-family:var(--mono);font-size:10.5px;padding:8px 12px;max-width:210px}
+.bg-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px}
+.bg-table th,.bg-table td{text-align:left;border-bottom:1px solid rgba(245,241,232,.22);padding:8px 10px;vertical-align:top}
+.bg-table th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-ink)}
+.bg-table td code{font-size:11px;color:var(--paper)}
+.ab-foot{margin-top:26px;border-top:2px solid var(--red);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="ab-sheet">
+  <header class="ab-head">
+    <div class="ab-letter" aria-hidden="true">B</div>
+    <div>
+      <p class="ab-kicker">Mementos · Background system · 2026-12-31 · mobile + web</p>
+      <h1 class="ab-h1">Ten Rooms, One App</h1>
+      <p class="ab-intro"><b>Every page gets its own backdrop.</b> Ten original scenes generated for Mementos, each shipped twice: portrait <b>941×1672 (9:16)</b> for mobile and landscape <b>1672×941 (16:9)</b> for web. Decoration is pushed to edges and dark zones; scrims, blur, desaturation and paper/ink plates keep the attention on what matters and text readable at WCAG AA.</p>
+    </div>
+    <aside class="ab-note">
+      <b>Purpose-fit rule</b>
+      <p>These are backdrops for a notes, projects and study app — not posters. Each background leaves a calm zone for UI and never carries text of its own. Use the scrim labs below before placing content directly over an image.</p>
+    </aside>
+  </header>
+
+  <h2 class="ab-sec">Scrim &amp; attention lab</h2>
+  <p class="ab-lede">Dimming, blurring, desaturating and sizing hierarchy are the tools that make loud red/ink scenes usable. Classes live in <code>assets/mementos-assets.css</code> (.m-bg, .m-bg__scrim, --soft, --focus, --blur).</p>
+  
+<section class="ab-lab">
+  <div class="ab-lab-card shot raw" style="background-image:url('../../assets/backgrounds/bg-notes-notebook-wide.png')">
+    <div class="ab-lab-copy"><span class="m-sticker m-sticker--paper">Raw · no scrim</span><p>Background only. Never put body text here — bright paper pages break contrast.</p></div>
+  </div>
+  <div class="ab-lab-card shot" style="background-image:url('../../assets/backgrounds/bg-notes-notebook-wide.png')">
+    <span class="m-bg__scrim m-bg__scrim--soft"></span>
+    <div class="ab-lab-copy"><span class="m-sticker m-sticker--red">Soft scrim · 35→70%</span><p>Display headlines (≥24px bold) can sit on it; body copy moves to a paper or ink panel.</p></div>
+  </div>
+  <div class="ab-lab-card shot" style="background-image:url('../../assets/backgrounds/bg-notes-notebook-wide.png')">
+    <span class="m-bg__scrim m-bg__scrim--focus"></span>
+    <div class="ab-lab-copy"><span class="m-sticker m-sticker--gold">Focus scrim · panel</span><p>Radial 25→86% ink: the eye lands on the centre card; decoration recesses to the edges.</p></div>
+  </div>
+  <div class="ab-lab-card shot" style="background-image:url('../../assets/backgrounds/bg-notes-notebook-wide.png')">
+    <span class="m-bg__scrim m-bg__scrim--blur"></span>
+    <div class="ab-lab-copy"><span class="m-sticker">Blur + saturate(.6)</span><p><code>backdrop-filter: blur(10px) saturate(.6)</code> over ink 55% for sheets, dialogs and scrims behind forms.</p></div>
+  </div>
+</section>
+<p class="ab-note-line"><b>Contrast math:</b> white text stays ≥ 4.5:1 over the brightest possible background once an ink scrim of at least <b>55%</b> covers it (worst case pure white composite → ~5.0:1; over our paper #f5f1e8 ≈ 5.3:1). Use ≥ 70% under body copy, ≥ 55% for large display, or put text on an opaque paper/ink plate (ink on paper 17.56:1, white on red 4.80:1, red-deep on paper 6.53:1, gold on ink 13.71:1). Cyan is a state/emphasis colour only; never body text on paper.</p>
+
+  <h2 class="ab-sec">Per-page backdrops · mobile portrait + web landscape</h2>
+  
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--red">Today</span>
+    <p class="bg-motif">Empty subway platform in one-point perspective, crimson safety line, ceiling lights and halftone shadows.</p>
+    <p class="bg-calm">Mobile: upper third. Web: left half. Use <code>.m-bg__scrim</code>; keep panels on paper or ink at 70%+ scrim.</p>
+    <code class="bg-file">mobile: bg-today-subway.png<br>web: bg-today-subway-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-today-subway.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Today</span>
+      <div class="mini-card"><b>Next up · Study 12 cards · LV 12</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-today-subway-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Today</b><span>Next up · Study 12 cards · LV 12</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--paper">Inbox</span>
+    <p class="bg-motif">Torn cream paper strips, envelopes and one crimson seal burst over deep ink.</p>
+    <p class="bg-calm">Mobile: lower half. Web: left two-thirds. Envelopes are decoration — content lists sit on paper strips with ink text.</p>
+    <code class="bg-file">mobile: bg-inbox-letters.png<br>web: bg-inbox-letters-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-inbox-letters.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Inbox</span>
+      <div class="mini-card"><b>12 new captures · triage 4</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-inbox-letters-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Inbox</b><span>12 new captures · triage 4</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--red">Notes</span>
+    <p class="bg-motif">Dark desk, open cream notebook with ruled pages, red pencil and gold clip glint.</p>
+    <p class="bg-calm">Mobile: upper half. Web: left two-thirds. Editor sheet uses paper background — background only frames it, no scrim needed over panels.</p>
+    <code class="bg-file">mobile: bg-notes-notebook.png<br>web: bg-notes-notebook-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-notes-notebook.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Notes</span>
+      <div class="mini-card"><b>Notes · 48 docs · 3 drafts</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-notes-notebook-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Notes</b><span>Notes · 48 docs · 3 drafts</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--gold">Projects</span>
+    <p class="bg-motif">Hazard stripes, dark blueprint grid, steel beams, scaffolding and a star-maze corner tile.</p>
+    <p class="bg-calm">Mobile: lower third. Web: left half. Keep kanban columns on ink plates at 80% scrim so red stripes do not fight status colours.</p>
+    <code class="bg-file">mobile: bg-projects-blueprint.png<br>web: bg-projects-blueprint-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-projects-blueprint.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Projects</span>
+      <div class="mini-card"><b>Sprint 14 · 4 in progress</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-projects-blueprint-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Projects</b><span>Sprint 14 · 4 in progress</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--paper">Study</span>
+    <p class="bg-motif">Empty classroom at night: desk silhouettes, tall windows glowing crimson, ceiling lights.</p>
+    <p class="bg-calm">Mobile: top. Web: left and centre. Flashcard deck sits on the centre with the focus scrim; rating chips keep their own filled colours.</p>
+    <code class="bg-file">mobile: bg-study-classroom.png<br>web: bg-study-classroom-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-study-classroom.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Study</span>
+      <div class="mini-card"><b>5 due · 12 cards · 18 min</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-study-classroom-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Study</b><span>5 due · 12 cards · 18 min</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--red">Calendar</span>
+    <p class="bg-motif">Night skyline of angular buildings with red window dots under a deep crimson sky.</p>
+    <p class="bg-calm">Mobile: top sky. Web: upper-left sky. Day numerals sit directly on the skyline with ink/paper outlines; event metadata uses paper panels.</p>
+    <code class="bg-file">mobile: bg-calendar-skyline.png<br>web: bg-calendar-skyline-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-calendar-skyline.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Calendar</span>
+      <div class="mini-card"><b>Dec 2026 · WED 31 · 3 events</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-calendar-skyline-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Calendar</b><span>Dec 2026 · WED 31 · 3 events</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--gold">Profile</span>
+    <p class="bg-motif">Crimson starburst, concentric ring arcs, torn cream ribbon and gold spark over halftone.</p>
+    <p class="bg-calm">Mobile: outer ink margins. Web: left two-thirds. Data plates stay paper-white ("white side = information side").</p>
+    <code class="bg-file">mobile: bg-profile-burst.png<br>web: bg-profile-burst-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-profile-burst.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Profile</span>
+      <div class="mini-card"><b>LV 12 Seeker · 1,240 XP</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-profile-burst-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Profile</b><span>LV 12 Seeker · 1,240 XP</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--paper">Workspace</span>
+    <p class="bg-motif">Empty subway train interior: benches, handrails, red stripe, blank ad-card frames.</p>
+    <p class="bg-calm">Mobile: upper ceiling. Web: left dark wall. Overlay panels on ink/paper plates; avoid text directly over the bright light bands.</p>
+    <code class="bg-file">mobile: bg-workspace-train.png<br>web: bg-workspace-train-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-workspace-train.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Workspace</span>
+      <div class="mini-card"><b>3 spaces · 2 agents online</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-workspace-train-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Workspace</b><span>3 spaces · 2 agents online</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--red">Capture / hub</span>
+    <p class="bg-motif">Red lightning shards over ink halftone with torn white paper edges and a gold spark.</p>
+    <p class="bg-calm">Mobile: upper ink area. Web: left half. Use the strong focus scrim behind the capture sheet; keep one bright red action (Save).</p>
+    <code class="bg-file">mobile: bg-capture-zap.png<br>web: bg-capture-zap-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-capture-zap.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Capture / hub</span>
+      <div class="mini-card"><b>Capture · quick note · bookmark</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-capture-zap-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Capture / hub</b><span>Capture · quick note · bookmark</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+<article class="bg-row">
+  <div class="bg-info">
+    <span class="m-sticker m-sticker--gold">Title / onboarding</span>
+    <p class="bg-motif">Diagonal crimson/ink/cream cut-paper slabs over halftone, one gold spark.</p>
+    <p class="bg-calm">Mobile: upper-left dark field. Web: left half. Headline and CTA sit on the calm dark field with soft scrim and display type.</p>
+    <code class="bg-file">mobile: bg-title-slabs.png<br>web: bg-title-slabs-wide.png</code>
+  </div>
+  <figure class="shot-mobile" style="background-image:url('../../assets/backgrounds/bg-title-slabs.png')">
+    <span class="bg-scrim-m"></span>
+    <div class="mini-phone">
+      <span class="mini-title">Title / onboarding</span>
+      <div class="mini-card"><b>Mementos · your private workspace</b><span>Paper plate keeps data readable.</span></div>
+      <div class="mini-nav" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <figcaption>mobile · 941×1672 · 9:16</figcaption>
+  </figure>
+  <figure class="shot-web" style="background-image:url('../../assets/backgrounds/bg-title-slabs-wide.png')">
+    <span class="bg-scrim-w"></span>
+    <div class="mini-web">
+      <div class="mini-rail" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="mini-main"><div class="mini-panel"><b>Title / onboarding</b><span>Mementos · your private workspace</span></div><div class="mini-panel small">Panel · ink scrim 70%+</div></div>
+    </div>
+    <figcaption>web · 1672×941 · 16:9</figcaption>
+  </figure>
+</article>
+
+  <h2 class="ab-sec">Quick reference</h2>
+  <table class="bg-table">
+    <thead><tr><th>Page / menu</th><th>Mobile (9:16)</th><th>Web (16:9)</th><th>Attention technique</th></tr></thead>
+    <tbody>
+      <tr><td><b>Today</b></td><td><code>bg-today-subway.png</code></td><td><code>bg-today-subway-wide.png</code></td><td>Mobile: upper third. Web: left half. Use .m-bg__scrim; keep panels on paper or ink at 70%+ scrim.</td></tr><tr><td><b>Inbox</b></td><td><code>bg-inbox-letters.png</code></td><td><code>bg-inbox-letters-wide.png</code></td><td>Mobile: lower half. Web: left two-thirds. Envelopes are decoration — content lists sit on paper strips with ink text.</td></tr><tr><td><b>Notes</b></td><td><code>bg-notes-notebook.png</code></td><td><code>bg-notes-notebook-wide.png</code></td><td>Mobile: upper half. Web: left two-thirds. Editor sheet uses paper background — background only frames it, no scrim needed over panels.</td></tr><tr><td><b>Projects</b></td><td><code>bg-projects-blueprint.png</code></td><td><code>bg-projects-blueprint-wide.png</code></td><td>Mobile: lower third. Web: left half. Keep kanban columns on ink plates at 80% scrim so red stripes do not fight status colours.</td></tr><tr><td><b>Study</b></td><td><code>bg-study-classroom.png</code></td><td><code>bg-study-classroom-wide.png</code></td><td>Mobile: top. Web: left and centre. Flashcard deck sits on the centre with the focus scrim; rating chips keep their own filled colours.</td></tr><tr><td><b>Calendar</b></td><td><code>bg-calendar-skyline.png</code></td><td><code>bg-calendar-skyline-wide.png</code></td><td>Mobile: top sky. Web: upper-left sky. Day numerals sit directly on the skyline with ink/paper outlines; event metadata uses paper panels.</td></tr><tr><td><b>Profile</b></td><td><code>bg-profile-burst.png</code></td><td><code>bg-profile-burst-wide.png</code></td><td>Mobile: outer ink margins. Web: left two-thirds. Data plates stay paper-white ("white side = information side").</td></tr><tr><td><b>Workspace</b></td><td><code>bg-workspace-train.png</code></td><td><code>bg-workspace-train-wide.png</code></td><td>Mobile: upper ceiling. Web: left dark wall. Overlay panels on ink/paper plates; avoid text directly over the bright light bands.</td></tr><tr><td><b>Capture / hub</b></td><td><code>bg-capture-zap.png</code></td><td><code>bg-capture-zap-wide.png</code></td><td>Mobile: upper ink area. Web: left half. Use the strong focus scrim behind the capture sheet; keep one bright red action (Save).</td></tr><tr><td><b>Title / onboarding</b></td><td><code>bg-title-slabs.png</code></td><td><code>bg-title-slabs-wide.png</code></td><td>Mobile: upper-left dark field. Web: left half. Headline and CTA sit on the calm dark field with soft scrim and display type.</td></tr>
+    </tbody>
+  </table>
+
+  <footer class="ab-foot">
+    <span>assets/backgrounds/** · manifest.json · mementos-assets.css</span>
+    <span>Original generated art · no characters, logos or text · no external URLs</span>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "id": "00c39f692eff",
+      "file": "19-view-profile.html",
+      "selector": "body > div > div > div > nav > ul > li:nth-of-type(4) > a > span",
+      "excerpt": "STUDY",
+      "instruction": "Accessibility check on body > div > div > div > nav > ul > li:nth-of-type(4) > a > span: Low contrast.\n\"Study\" is 1 : 1 (#0a0a0a on #0a0a0a); WCAG AA needs 4.5 : 1.\nFix it so it meets WCAG 2.2 AA, keeping the design's tokens.",
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-12-31T00:26:58.596Z",
+      "startedAt": "2026-12-31T00:30:21.439Z",
+      "implementedAt": "2026-12-31T00:41:54.914Z",
+      "note": "Shared BottomNavItem component in packages/ui/src/BottomNavItem.tsx (24px icon, 11px visible label, focused red circle in bar notch, 5 passing Vitest tests, typecheck clean); artboard 19 nav contrast fixed (audit 0 failures)."
+    }
+  ]
+}

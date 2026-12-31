@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="54" viewBox="0 0 162 54" role="img" aria-label="AGAIN">
+
+  <path d="M34 12H156L162 32L156 52H12L6 32Z" fill="#0a0a0a"/>
+  <path d="M30 7H152L158 27L152 47H8L2 27Z" fill="#b00010" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M128 7L152 7L158 27L136 31Z" fill="#0a0a0a" opacity=".95"/><path d="M30 42L102 12" stroke="#0a0a0a" stroke-width="3" opacity=".75"/>
+  <g transform="translate(77 27) skewX(-8) translate(-77 -27)">
+    <text x="77" y="36.36" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="26" font-weight="900" fill="#ffffff" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="miter" paint-order="stroke fill" letter-spacing="0.5">AGAIN</text>
+  </g>
+</svg>

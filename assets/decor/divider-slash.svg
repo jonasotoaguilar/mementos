@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="18" viewBox="0 0 320 18" role="img" aria-label="Divider slash">
+
+  <path d="M0 12L320 4" stroke="#e60012" stroke-width="4"/>
+  <path d="M0 6L320 0" stroke="#0a0a0a" stroke-width="2" opacity=".4"/>
+</svg>

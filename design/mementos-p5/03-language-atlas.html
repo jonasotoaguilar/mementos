@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Persona 5–inspired design language atlas</title>
+<style>
+:root{
+ --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF; --red:#E60012; --red-deep:#B00010;
+ --cyan:#35DDF0; --gold:#FFD23F; --meta-paper:#5A5752; --meta-ink:#B8B4AB;
+ --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+ --serif:Georgia,"Times New Roman",serif;
+ --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *,*::before,*::after{transition:none!important;animation:none!important} }
+body{margin:0;background:var(--ink);color:var(--paper);font:15px/1.6 var(--body)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a.skip{position:absolute;left:16px;top:-60px;z-index:99;background:var(--paper);color:var(--ink);padding:10px 14px;font-weight:700}
+a.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 40px 64px;overflow:hidden}
+/* ---------- cover ---------- */
+.cover{position:relative;padding:52px 0 30px;border-bottom:4px solid var(--red)}
+.halftone{position:absolute;background-image:radial-gradient(circle,currentColor 1.3px,transparent 1.6px);background-size:7px 7px;pointer-events:none}
+.cover .halftone{right:0;top:34px;width:280px;height:150px;color:var(--red)}
+.wordmark{font:400 clamp(64px,9vw,122px)/.9 var(--display);letter-spacing:.02em;text-transform:uppercase;transform:rotate(-1.5deg);transform-origin:left center;text-shadow:5px 5px 0 var(--red)}
+.wordmark .cut{display:inline-block;background:var(--paper);color:var(--ink);padding:0 14px 4px;transform:skewX(-8deg) rotate(-1deg)}
+.wordmark .cut span{display:inline-block;transform:skewX(8deg)}
+.cover h1{font:italic 400 clamp(22px,3vw,34px)/1.2 var(--serif);text-transform:uppercase;margin:18px 0 10px;max-width:760px}
+.cover p{max-width:780px;color:var(--meta-ink);margin:0}
+.cover p strong{color:var(--paper)}
+.meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.pill{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--paper);padding:6px 10px;background:var(--ink)}
+.pill.red{background:var(--red);border-color:var(--red);color:var(--white)}
+.pill.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.star{position:absolute;width:74px;height:74px}
+/* ---------- sections ---------- */
+section{margin-top:44px}
+.sec-head{display:flex;align-items:flex-end;gap:18px;margin-bottom:18px}
+.sec-num{font:400 44px/1 var(--display);color:var(--red);transform:rotate(-3deg)}
+.sec-head h2{font:400 30px/1.05 var(--display);letter-spacing:.03em;text-transform:uppercase;margin:0;background:var(--red);color:var(--white);padding:8px 16px 6px;transform:skewX(-8deg) rotate(-1deg);box-shadow:5px 5px 0 var(--paper)}
+.sec-head h2 span{display:inline-block;transform:skewX(8deg)}
+.sec-head p{margin:0;color:var(--meta-ink);max-width:520px;font-size:13px}
+.sheet{background:var(--paper);color:var(--ink);border:2px solid var(--white);box-shadow:6px 6px 0 var(--red);padding:24px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.sheet h3{font:400 22px var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mono{font-family:var(--mono)} .small{font-size:12px} .meta{color:var(--meta-paper)}
+/* palette */
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.swatch{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--white)}
+.swatch .chip{height:64px;border-bottom:2px solid var(--ink)}
+.swatch .body{padding:10px 12px}
+.swatch b{font:700 13px var(--mono)} .swatch p{margin:4px 0 0;font-size:13px;color:var(--meta-paper)}
+.usage{margin-top:18px}
+.usage-bar{display:flex;height:34px;border:2px solid var(--ink);overflow:hidden;font:700 12px var(--mono)}
+.usage-bar div{display:flex;align-items:center;padding:0 10px;color:var(--paper)}
+.usage-bar .u70{width:70%;background:var(--ink)} .usage-bar .u20{width:20%;background:var(--red);color:var(--white)} .usage-bar .u10{width:10%;background:var(--gold);color:var(--ink)}
+/* type */
+.spec-row{border-top:2px solid var(--ink);padding:14px 0;display:grid;grid-template-columns:220px 1fr;gap:18px}
+.spec-row:first-of-type{border-top:0}
+.spec-label{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--red-deep)}
+.t-display{font:900 44px/1 var(--display);text-transform:uppercase}
+.t-ransom{font:italic 700 30px/1.1 var(--serif);text-transform:uppercase;background:var(--ink);color:var(--paper);display:inline-block;padding:6px 14px;transform:rotate(-2deg)}
+.t-body{font-size:15px} .t-mono{font:15px var(--mono)}
+.scale{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-top:2px dashed var(--ink);margin-top:8px;padding-top:14px}
+.date-stamp{display:inline-block;background:var(--white);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);padding:8px 12px 0;overflow:hidden}
+.date-stamp .d{font:400 44px/1 var(--display)}
+.date-stamp .w{display:block;background:var(--red);color:var(--white);font:700 12px var(--mono);letter-spacing:.08em;margin:6px -12px 0;padding:4px 12px;text-transform:uppercase}
+.stamp{display:inline-block;font:400 18px var(--display);text-transform:uppercase;border:3px solid var(--ink);padding:4px 10px;transform:rotate(-4deg);background:var(--white);color:var(--ink)}
+.stamp.red{color:var(--red-deep);border-color:var(--red-deep)} .stamp.done{color:var(--red-deep);opacity:.85}
+/* shape */
+.shape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.shape-case{border:2px solid var(--ink);padding:16px;background:var(--white);min-height:118px}
+.shape-case code{display:block;font:11px var(--mono);color:var(--meta-paper);margin-top:12px;word-break:break-word}
+.plate-demo{background:var(--red);color:var(--white);font:400 20px var(--display);text-transform:uppercase;padding:10px 14px;transform:skewX(-8deg) rotate(-1.5deg);display:inline-block}
+.plate-demo span{display:inline-block;transform:skewX(8deg)}
+.cut-demo{background:var(--ink);color:var(--paper);padding:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.hazard{background:repeating-linear-gradient(45deg,var(--red) 0 10px,var(--ink) 10px 20px);height:20px;border:2px solid var(--ink)}
+.hazard.gold{background:repeating-linear-gradient(45deg,var(--gold) 0 10px,var(--ink) 10px 20px)}
+.shadow-demo{display:inline-block;background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:10px 14px;font-weight:700}
+.lines-demo{height:44px;background:repeating-linear-gradient(115deg,transparent 0 10px,var(--red) 10px 12px)}
+.halftone-demo{width:150px;height:54px;color:var(--ink)}
+/* controls */
+button{font-family:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border:2px solid var(--ink);font:400 16px var(--display);text-transform:uppercase;letter-spacing:.04em;transform:skewX(-6deg);box-shadow:4px 4px 0 var(--ink);background:var(--paper);color:var(--ink)}
+.btn>*{transform:skewX(6deg)} .btn:active{transform:skewX(-6deg) translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn.primary{background:var(--red);color:var(--white);border-color:var(--ink)}
+.btn.destructive{background:var(--red-deep);color:var(--white)}
+.btn.ghost{box-shadow:none;border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;transform:none}
+.btn.ghost>*{transform:none}
+.btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none;background:var(--white)}
+.btnrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.field{margin-bottom:14px} label.lab{display:block;font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+input[type=text],input[type=search],textarea,select{width:100%;min-height:44px;border:2px solid var(--ink);background:var(--white);color:var(--ink);padding:10px 12px;font:15px var(--body);border-radius:2px}
+textarea{min-height:74px;resize:vertical}
+.hint{font-size:12px;color:var(--meta-paper);margin-top:4px}
+.err{font-size:13px;color:var(--red-deep);font-weight:700;margin-top:4px}
+.searchwrap{position:relative} .kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 12px var(--mono);border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:2px 7px}
+.checkrow,.radiorow{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(--red-deep);flex:none}
+.switch{position:relative;width:52px;height:28px;flex:none}
+.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.switch .track{position:absolute;inset:0;border:2px solid var(--ink);background:var(--white)}
+.switch .track::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;background:var(--ink);transition:left .15s}
+.switch input:checked+.track{background:var(--red)} .switch input:checked+.track::after{left:26px;background:var(--white)}
+.switch input:focus-visible+.track{outline:3px solid var(--cyan);outline-offset:2px}
+.chipset{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font:700 12px var(--mono);border:2px solid var(--ink);background:var(--white);padding:4px 9px;border-radius:2px}
+.tag.on{background:var(--ink);color:var(--paper)} .tag.red{background:var(--red);color:var(--white)}
+.chipset button.tag{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;cursor:pointer}
+.tabs{display:inline-flex;gap:0}
+.tab{border:2px solid var(--ink);background:var(--white);color:var(--ink);padding:9px 16px;font:400 15px var(--display);text-transform:uppercase;transform:skewX(-8deg);margin-right:-2px;min-height:44px}
+.tab span{display:inline-block;transform:skewX(8deg)}
+.tab[aria-selected=true]{background:var(--red);color:var(--white);position:relative;z-index:1}
+.navdemo{display:flex;flex-direction:column;gap:6px;background:var(--ink);padding:12px;max-width:260px}
+.navitem{color:var(--paper);text-decoration:none;padding:9px 12px;font:400 16px var(--display);text-transform:uppercase;display:flex;justify-content:space-between}
+.navitem.active{background:var(--red);color:var(--white);transform:rotate(-1.5deg)}
+.navitem .n{font:700 12px var(--mono)}
+/* cards */
+.card{border:2px solid var(--ink);background:var(--white);box-shadow:4px 4px 0 var(--ink);padding:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.card h4{margin:0 0 6px;font-size:16px} .card p{margin:0;font-size:13px;color:#333}
+.liststrip{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--ink);background:var(--white);padding:10px 12px;margin-bottom:8px}
+.badge{display:inline-block;font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border:2px solid var(--ink)}
+.b-backlog{background:var(--white)} .b-ready{background:var(--paper)} .b-prog{background:var(--red);color:var(--white);border-color:var(--ink)}
+.b-review{background:var(--gold)} .b-done{background:var(--ink);color:var(--paper)}
+.b-blocked{position:relative;background:var(--ink);color:var(--gold);border-color:var(--ink);padding-left:18px;overflow:hidden}
+.b-blocked::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:repeating-linear-gradient(45deg,var(--gold) 0 3px,var(--ink) 3px 6px)}
+.pri{font:400 34px/1 var(--display)} .pri small{display:block;font:700 11px var(--mono);letter-spacing:.06em}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kcol{background:var(--paper);border:2px solid var(--ink);padding:10px}
+.kcol h4{font:400 17px var(--display);text-transform:uppercase;margin:0 0 8px;display:flex;justify-content:space-between}
+.flash-q{background:var(--ink);color:var(--paper);padding:18px}
+.flash-a{background:var(--paper);border:2px solid var(--ink);padding:18px}
+.star-ico{display:inline-block;background:var(--ink);color:var(--gold);font-size:18px;line-height:1.1;padding:0 5px}
+/* feedback */
+.dialog{border:2px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 var(--red);max-width:420px}
+.dialog .dhead{background:var(--red);color:var(--white);padding:10px 16px;font:400 20px var(--display);text-transform:uppercase}
+.dialog .dbody{padding:16px} .dialog .hazard{height:12px}
+.palette{background:var(--ink);color:var(--paper);border:2px solid var(--paper);padding:10px}
+.palette input{background:var(--paper)}
+.prow{display:flex;justify-content:space-between;padding:9px 10px;border-top:1px solid #444;font-size:14px}
+.prow.active{background:var(--red);color:var(--white)}
+.banner{display:flex;gap:10px;align-items:center;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:11px 14px;margin-bottom:10px}
+.banner.red{background:var(--red-deep);color:var(--white)} .banner.paper{background:var(--paper);color:var(--ink)}
+.banner .tagi{background:var(--cyan);color:var(--ink);font:700 11px var(--mono);padding:3px 7px;flex:none}
+.banner button{margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);font-weight:700;padding:6px 12px;min-height:36px}
+.ratebar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.rate{border:2px solid var(--ink);padding:10px;text-align:center;background:var(--white);min-height:56px}
+.rate b{display:block;font:400 17px var(--display);text-transform:uppercase}
+.rate span{font:12px var(--mono);color:var(--meta-paper)}
+.rate.again{background:var(--red-deep);color:var(--white)} .rate.again span{color:var(--white)}
+.rate.good{background:var(--red);color:var(--white)} .rate.good span,.rate.easy span{color:inherit}
+.rate.easy{background:var(--gold)}
+/* views atlas */
+.views{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.view{background:var(--white);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column}
+.view .mini{height:190px;padding:10px;overflow:hidden;background:var(--paper);border-bottom:2px solid var(--ink);font-size:11px;line-height:1.45}
+.view h3{font:400 17px var(--display);text-transform:uppercase;margin:10px 12px 2px;color:var(--ink)}
+.view p{margin:0 12px 12px;font-size:12px;color:var(--meta-paper)}
+.mini .rail{float:left;width:26%;height:100%;background:var(--ink);color:var(--paper);padding:6px;font:700 9px var(--mono)}
+.mini .mainpane{margin-left:29%}
+.mbar{background:var(--ink);color:var(--paper);padding:4px 8px;font:700 10px var(--mono);display:flex;justify-content:space-between;margin-bottom:6px}
+.mplate{background:var(--white);border:2px solid var(--ink);padding:6px 8px;margin-bottom:6px}
+.mplate.red{background:var(--red);color:var(--white)} .mplate.ink{background:var(--ink);color:var(--paper)}
+.mline{height:6px;background:#D8D2C4;margin:5px 0} .mline.dark{background:var(--ink)} .mline.red{background:var(--red)}
+.mrow{display:flex;justify-content:space-between;border-bottom:1px solid #CFC9BB;padding:3px 0}
+.mini .cols5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mini .cols5 div{background:var(--white);border:2px solid var(--ink);padding:4px;min-height:110px}
+.mgrid7{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mgrid7 div{border:1px solid var(--ink);background:var(--white);padding:3px;text-align:center;min-height:22px}
+.mgrid7 .ev{background:var(--red);color:var(--white);font-weight:700}
+.mini .bigdate{font:400 34px/1 var(--display)}
+/* responsive rules strip */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rule{border:2px solid var(--ink);background:var(--white);color:var(--ink);padding:16px;box-shadow:4px 4px 0 var(--ink)}
+.rule.red{background:var(--red);color:var(--white)} .rule.ink{background:var(--ink);color:var(--paper)}
+.rule h3{font:400 22px var(--display);text-transform:uppercase;margin:0 0 8px}
+.rule p,.rule li{font-size:13px} .rule ul{margin:0;padding-left:18px}
+footer{margin-top:48px;border-top:2px solid var(--red);padding-top:16px;color:var(--meta-ink);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media (max-width:1100px){ .views{grid-template-columns:repeat(2,1fr)} .swatches,.shape-grid,.rules{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to atlas content</a>
+<div class="wrap" id="main">
+
+<header class="cover">
+ <div class="halftone" aria-hidden="true"></div>
+ <svg class="star" style="right:230px;top:26px" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,2 60,32 92,12 68,42 98,50 68,58 92,88 60,68 50,98 40,68 8,88 32,58 2,50 32,42 8,12 40,32" fill="#FFD23F" stroke="#0A0A0A" stroke-width="3"/></svg>
+ <div class="wordmark"><span class="cut"><span>Mementos</span></span></div>
+ <h1>Persona 5–inspired design language</h1>
+ <p><strong>Loud chrome, calm content.</strong> Navigation, headers, stamps and empty states carry the ordered-chaos collage — tilted plates, halftone, starbursts and hard shadows at the edges. The reading and editing surface stays a level paper sheet at 15–16px. One bright focus per screen; pattern inside disorder, never through body text.</p>
+ <div class="meta-row">
+  <span class="pill red">Reference atlas · 1440 wide</span>
+  <span class="pill">Monday · 2026-12-28</span>
+  <span class="pill gold">70 structure / 20 red / 10 accents</span>
+  <span class="pill">System fonts only</span>
+ </div>
+</header>
+
+<main>
+<!-- 1 PALETTE -->
+<section aria-labelledby="h-palette">
+ <div class="sec-head"><span class="sec-num" aria-hidden="true">01</span><h2 id="h-palette"><span>Signal palette</span></h2><p>One signal red, ink and paper do almost all the work. Cyan and gold are functional markers only — never body text on paper.</p></div>
+ <div class="sheet">
+  <div class="swatches">
+   <div class="swatch"><div class="chip" style="background:#0A0A0A"></div><div class="body"><b>--ink · #0A0A0A</b><p>Primary dark surface; text on paper 17.56:1. Shell, rail, shadows.</p></div></div>
+   <div class="swatch"><div class="chip" style="background:#F5F1E8"></div><div class="body"><b>--paper · #F5F1E8</b><p>Calm content sheet; text on ink. Editor, reading, lists.</p></div></div>
+   <div class="swatch"><div class="chip" style="background:#FFFFFF"></div><div class="body"><b>--white · #FFFFFF</b><p>Pure highlight plates; 19.8:1 on ink. Date stamps, active rows.</p></div></div>
+   <div class="swatch"><div class="chip" style="background:#E60012"></div><div class="body"><b>--red · #E60012</b><p>Active plates, primary buttons. White text 4.80:1 AA; black only large bold display (4.12:1).</p></div></div>
+   <div class="swatch"><div class="chip" style="background:#B00010"></div><div class="body"><b>--red-deep · #B00010</b><p>Small red text on paper 6.53:1; white on it 7.36:1. Errors, destructive.</p></div></div>
+   <div class="swatch"><div class="chip" style="background:#35DDF0"></div><div class="body"><b>--cyan · #35DDF0</b><p>Cursor, selection notch, focus ring. On ink 12.02:1; never text on paper (1.46:1).</p></div></div>
+   <div class="swatch"><div class="chip" style="background:#FFD23F"></div><div class="body"><b>--gold · #FFD23F</b><p>Stars, due/priority markers. Black text 13.71:1; never gold on paper (1.28:1).</p></div></div>
+   <div class="swatch"><div class="chip" style="background:#5A5752"></div><div class="body"><b>--meta-on-paper · #5A5752</b><p>Secondary metadata on paper, 6.38:1. Hints, timestamps, sources.</p></div></div>
+   <div class="swatch"><div class="chip" style="background:#B8B4AB"></div><div class="body"><b>--meta-on-ink · #B8B4AB</b><p>Secondary metadata on ink, 9.57:1. Rail counts, muted chrome text.</p></div></div>
+  </div>
+  <div class="usage">
+   <h3>Usage ratio — structure / red / functional accents</h3>
+   <div class="usage-bar" role="img" aria-label="About 70 percent ink and paper structure, 20 percent red, under 10 percent cyan and gold accents"><div class="u70">70% STRUCTURE</div><div class="u20">20% RED</div><div class="u10">&lt;10%</div></div>
+   <p class="small meta" style="margin-top:8px">Status is never colour alone: every stamp pairs a readable label with a distinct plate shape.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 2 TYPOGRAPHY -->
+<section aria-labelledby="h-type">
+ <div class="sec-head"><span class="sec-num" aria-hidden="true">02</span><h2 id="h-type"><span>Typography &amp; dates</span></h2><p>Condensed display for chrome, one italic serif cut for accents, calm system body text, mono for numerals and hints.</p></div>
+ <div class="sheet">
+  <div class="spec-row"><div><span class="spec-label">Display / headings</span><p class="small meta">Impact, “Haettenschweiler”, “Arial Narrow Bold”, “Arial Black”, sans-serif — uppercase, −4° to −7° skew allowed, offset shadow.</p></div><div class="t-display">Capture everything<br>Organize later</div></div>
+  <div class="spec-row"><div><span class="spec-label">Ransom cut · accent only</span><p class="small meta">Georgia, “Times New Roman”, serif — italic uppercase on a contrasting plate, one or two words.</p></div><div><span class="t-ransom">Still thinking out loud</span></div></div>
+  <div class="spec-row"><div><span class="spec-label">Body / UI</span><p class="small meta">system-ui, -apple-system, “Segoe UI”, Roboto, “Helvetica Neue”, Arial, sans-serif — 15–16px, 1.6 leading, never skewed.</p></div><div class="t-body">Incremental indexing keeps search fresh while you type. The editor is a level paper sheet: promoted notes keep their identity and history, so capture never costs you context.</div></div>
+  <div class="spec-row"><div><span class="spec-label">Mono / numerals</span><p class="small meta">“Courier New”, ui-monospace, SFMono-Regular, Menlo, monospace — dates, counts, IDs, keyboard hints.</p></div><div class="t-mono">2026-12-28 · REV 14 · 7 / 20 · ⌘K · FSRS-3</div></div>
+  <div class="spec-row"><div><span class="spec-label">Date &amp; status stamps</span><p class="small meta">One oversized anchor per screen. Accessible name carries the full date.</p></div>
+   <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center">
+    <span class="date-stamp" role="img" aria-label="Monday, 28 December 2026"><span class="d">12/28</span><span class="w">Monday</span></span>
+    <span class="stamp done">Done!</span><span class="stamp">Review</span><span class="stamp red">Blocked</span>
+   </div></div>
+  <div class="scale" aria-label="Type scale">
+   <span style="font-size:12px">12</span><span style="font-size:13px">13</span><span style="font-size:15px">15</span><span style="font-size:17px">17</span><span style="font-size:22px">22</span><span style="font-size:30px">30</span><span style="font-size:44px">44</span><span style="font-family:var(--display);font-size:32px">DISPLAY clamp()</span>
+  </div>
+ </div>
+</section>
+
+<!-- 3 SHAPE -->
+<section aria-labelledby="h-shape">
+ <div class="sec-head"><span class="sec-num" aria-hidden="true">03</span><h2 id="h-shape"><span>Shape &amp; motif library</span></h2><p>Hard edges only: 2px borders, solid offset shadows, cut corners. No blur, no gradients except halftone dots.</p></div>
+ <div class="sheet"><div class="shape-grid">
+  <div class="shape-case"><span class="plate-demo"><span>Today</span></span><code>transform: skewX(-8deg) rotate(-1.5deg); counter-skew inner text</code></div>
+  <div class="shape-case"><div class="cut-demo">Reading sheet<br><span class="small">Cut corner, level text</span></div><code>clip-path: polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)</code></div>
+  <div class="shape-case"><div class="halftone halftone-demo" aria-hidden="true" style="position:relative"></div><code>radial-gradient dots · 7px grid · accent block only, aria-hidden</code></div>
+  <div class="shape-case"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,2 60,32 92,12 68,42 98,50 68,58 92,88 60,68 50,98 40,68 8,88 32,58 2,50 32,42 8,12 40,32" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/></svg><code>Inline SVG starburst · new / confirm / complete · never a control alone</code></div>
+  <div class="shape-case"><div class="lines-demo" aria-hidden="true"></div><code>2px diagonal guide rule · separates major regions, never through text</code></div>
+  <div class="shape-case"><div class="hazard" aria-hidden="true"></div><div class="hazard gold" aria-hidden="true" style="margin-top:8px"></div><code>Repeating 45° stripes · Blocked &amp; destructive, always with a text label</code></div>
+  <div class="shape-case"><span class="shadow-demo">Hard offset shadow</span><code>box-shadow: 4px 4px 0 var(--ink) · no blur</code></div>
+  <div class="shape-case"><span class="badge b-blocked">Blocked</span> <span class="badge b-prog">In progress</span><code>Radii 0 default · tag chips 2px · no pills in app chrome</code></div>
+  <div class="shape-case"><div class="lines-demo" aria-hidden="true" style="background:repeating-linear-gradient(-45deg,transparent 0 10px,var(--ink) 10px 12px)"></div><code>Spacing 4-base: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · one left edge per list</code></div>
+ </div></div>
+</section>
+
+<!-- 4 COMPONENTS -->
+<section aria-labelledby="h-comp">
+ <div class="sec-head"><span class="sec-num" aria-hidden="true">04</span><h2 id="h-comp"><span>Core components</span></h2><p>Live specimens with real controls where sensible. Focus demo: tab to the outlined button — cyan ring with ink halo.</p></div>
+ <div class="sheet">
+  <h3>Buttons</h3>
+  <div class="btnrow" style="margin-bottom:8px">
+   <button class="btn primary" type="button"><span>Capture ⌘N</span></button>
+   <button class="btn" type="button"><span>Save draft</span></button>
+   <button class="btn ghost" type="button"><span>Cancel</span></button>
+   <button class="btn destructive" type="button"><span>Delete permanently</span></button>
+   <button class="btn" type="button" disabled><span>Sync unavailable</span></button>
+  </div>
+  <p class="small meta">Destructive carries a hazard edge in dialogs (below) and names the action. Disabled explains itself in nearby text. Focus-ring demo: <button class="btn" type="button"><span>Tab to me</span></button></p>
+  <div class="hazard" aria-hidden="true" style="height:12px;margin-bottom:22px"></div>
+
+  <div class="grid2">
+   <div>
+    <h3>Inputs</h3>
+    <div class="field"><label class="lab" for="f-title">Note title</label><input id="f-title" type="text" placeholder="Incremental indexing notes"><div class="hint">Saved locally first; syncs when back online.</div></div>
+    <div class="field"><label class="lab" for="f-filled">Project</label><input id="f-filled" type="text" value="pi-review"><div class="hint">Linked project keeps the original note identity.</div></div>
+    <div class="field"><label class="lab" for="f-err">Repository path</label><input id="f-err" type="text" value="~/private/thesis" aria-invalid="true" aria-describedby="err1"><div class="err" id="err1">! Private paths cannot be published — remove them before sharing.</div></div>
+    <div class="field"><label class="lab" for="f-search">Search workspace</label><div class="searchwrap"><input id="f-search" type="search" placeholder="Search notes, tickets, cards…"><span class="kbd" aria-hidden="true">⌘K</span></div></div>
+    <div class="field"><label class="lab" for="f-ta">Capture</label><textarea id="f-ta">Idea: show revision history inline in the inspector…</textarea></div>
+    <div class="field"><label class="lab" for="f-sel">Template</label><select id="f-sel"><option>ADR — decision record</option><option>Bug report</option><option>Cornell note</option><option>Daily note</option></select></div>
+   </div>
+   <div>
+    <h3>Choices &amp; tags</h3>
+    <label class="checkrow"><input type="checkbox" checked> <span><span class="star-ico" aria-hidden="true">★</span> Review FSRS intervals <span class="meta">(done)</span></span></label>
+    <label class="checkrow"><input type="checkbox"> Publish approved issue body only</label>
+    <fieldset style="border:2px solid var(--ink);margin:12px 0"><legend class="small mono" style="padding:0 6px">SESSION KIND</legend>
+     <label class="radiorow"><input type="radio" name="sk" checked> Mixed review</label>
+     <label class="radiorow"><input type="radio" name="sk"> Free recall</label>
+    </fieldset>
+    <label class="checkrow"><span>Sync on reconnect</span><span class="switch"><input type="checkbox" checked aria-label="Sync on reconnect"><span class="track"></span></span></label>
+    <div class="chipset" style="margin-top:14px" aria-label="Tag chips">
+     <button class="tag on" type="button" aria-pressed="true">pi-review</button>
+     <button class="tag" type="button" aria-pressed="false">indexing</button>
+     <button class="tag red" type="button" aria-pressed="false">urgent</button>
+     <span class="tag">+ add tag</span>
+    </div>
+    <h3 style="margin-top:22px">Tabs &amp; navigation</h3>
+    <div class="tabs" role="tablist" aria-label="Editor modes">
+     <button class="tab" role="tab" aria-selected="false" type="button"><span>Source</span></button>
+     <button class="tab" role="tab" aria-selected="false" type="button"><span>Split</span></button>
+     <button class="tab" role="tab" aria-selected="true" type="button"><span>Preview</span></button>
+     <button class="tab" role="tab" aria-selected="false" type="button"><span>Reading</span></button>
+    </div>
+    <nav class="navdemo" aria-label="Specimen navigation" style="margin-top:14px">
+     <a class="navitem active" href="#views" aria-current="page">Today <span class="n">5</span></a>
+     <a class="navitem" href="#views">Inbox <span class="n">3</span></a>
+     <a class="navitem" href="#views">Study <span class="n">12 due</span></a>
+    </nav>
+   </div>
+  </div>
+
+  <h3 style="margin-top:26px">Cards</h3>
+  <div class="grid2">
+   <div>
+    <div class="liststrip"><span><b>Review pi-review plan</b><br><span class="small meta mono">TODAY 10:00 · TASK</span></span><span class="badge b-prog">In progress</span></div>
+    <div class="liststrip"><span><b>Back up thesis attachments</b><br><span class="small meta mono">DUE 2026-12-30</span></span><span class="badge b-ready">Ready</span></div>
+    <div class="card" style="margin-top:12px"><span class="pri">A <small>A · HIGH</small></span><h4>Fix stale FTS index after restore</h4><p><span class="tag">search</span> <span class="tag">p1</span> · Deadline <b class="mono">2026-12-30</b> · Ticket <span class="mono">#42</span></p></div>
+   </div>
+   <div class="kgrid" style="grid-template-columns:1fr 1fr">
+    <div class="kcol"><h4>Backlog <span class="mono">3</span></h4><div class="card"><b>Import issue forms</b><p class="small meta">B · Normal · no deadline</p></div></div>
+    <div class="kcol"><h4>Review <span class="mono">2/3 WIP</span></h4><div class="card"><b>Publish ADR-7</b><p><span class="badge b-blocked">Blocked</span></p></div></div>
+   </div>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+   <div class="card"><h4>Template · ADR</h4><p>Decision, context, consequences. Typed fields: status (enum), deciders (people).</p></div>
+   <div class="card"><p class="mono small meta">EVENT PLATE — 2026-12-29</p><h4>Thesis writing block</h4><p>09:00–11:00 · linked note “Chapter 3 outline”</p></div>
+   <div class="card"><p class="pri" style="font-size:44px">12</p><p><b>Reviews due</b> — actionable now, FSRS-scheduled.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="flash-q"><p class="mono small">FLASHCARD · FRONT</p><p style="font-size:17px">What invalidates an FTS5 index entry after a restore?</p></div>
+   <div class="flash-a"><p class="mono small meta">FLASHCARD · BACK</p><p>Rowid drift / missing shadow tables — rebuild and re-rank. <span class="meta">Source: “Incremental indexing”, §Restore</span></p></div>
+  </div>
+
+  <h3 style="margin-top:26px">Badges, stamps &amp; priorities</h3>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+   <span class="badge b-backlog">Backlog</span><span class="badge b-ready">Ready</span><span class="badge b-prog">In progress</span><span class="badge b-review">Review</span><span class="badge b-done">★ Done</span><span class="badge b-blocked">Blocked</span><span class="stamp done" style="font-size:15px">Done!</span>
+  </p>
+  <p><span class="pri">A<small>High</small></span> <span class="pri">B<small>Normal</small></span> <span class="pri">C<small>Low</small></span> <span class="pri">D<small>Someday</small></span> <span class="small meta">— letter always paired with a text label.</span></p>
+
+  <div class="grid2" style="margin-top:20px">
+   <div>
+    <h3>Feedback — destructive confirm</h3>
+    <div class="dialog" role="group" aria-label="Specimen destructive confirmation dialog">
+     <div class="hazard"></div><div class="dhead">Delete permanently?</div>
+     <div class="dbody"><p style="margin-top:0">“Old search experiment” and its 2 attachments will be erased. This cannot be undone. <b>Safe default: Cancel</b> receives focus first.</p>
+     <div class="btnrow"><button class="btn" type="button"><span>Cancel</span></button><button class="btn destructive" type="button"><span>Delete permanently</span></button></div></div>
+    </div>
+    <div class="palette" style="margin-top:16px" role="group" aria-label="Specimen command palette">
+     <label class="sr-only" for="pal">Command palette</label><input id="pal" type="text" placeholder="Type a command or search…  ⌘K">
+     <div class="prow active"><span>Go to Today</span><span class="mono">⌘1</span></div>
+     <div class="prow"><span>Capture to Inbox</span><span class="mono">⌘N</span></div>
+     <div class="prow"><span>Rebuild search index</span><span class="mono">⌘R</span></div>
+    </div>
+   </div>
+   <div>
+    <h3>Feedback — banners &amp; conflicts</h3>
+    <div class="banner"><span class="tagi">OFFLINE</span><span>Offline — 2 captures queued locally.</span><button type="button">Retry</button></div>
+    <div class="banner paper"><span class="tagi">SYNC</span><span>Syncing… last success 09:41. Index stale — rebuild?</span><button type="button">Rebuild</button></div>
+    <div class="banner red"><span class="tagi">CONFLICT</span><span>Newer revision from CLI. Preserve both versions.</span><button type="button">Keep both</button></div>
+    <div class="card"><h4>Revision conflict — preserve both</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="mplate" style="border:2px solid var(--ink);padding:10px"><b>This device</b><p class="small">Rev 14 · edited 09:38 · adds restore checklist.</p></div><div class="mplate" style="border:2px solid var(--ink);padding:10px"><b>Other device / agent</b><p class="small">Rev 15 · edited 09:40 · fixes FTS steps.</p></div></div>
+    <div class="btnrow" style="margin-top:10px"><button class="btn primary" type="button"><span>Keep both</span></button><button class="btn" type="button"><span>Keep this</span></button><button class="btn ghost" type="button"><span>Keep other</span></button></div></div>
+   </div>
+  </div>
+
+  <h3 style="margin-top:26px">Study session</h3>
+  <div class="flash-q" style="max-width:640px"><p class="mono small">7 / 20 · FSRS SCHEDULER · CH. 3</p><p style="font-size:18px;margin:6px 0 0">How does BM25 rank a heading match versus body match?</p><p class="small meta" style="color:var(--meta-ink)">Source: “Search ranking notes” §2 · card FSRS-3</p>
+   <div class="ratebar">
+    <button class="rate again" type="button"><b>Again</b><span>&lt;1m</span></button>
+    <button class="rate" type="button"><b>Hard</b><span>9m</span></button>
+    <button class="rate good" type="button"><b>Good</b><span>23m</span></button>
+    <button class="rate easy" type="button"><b>Easy</b><span>1.4d</span></button>
+   </div></div>
+ </div>
+</section>
+
+<!-- 5 VIEWS -->
+<section aria-labelledby="h-views" id="views">
+ <div class="sec-head"><span class="sec-num" aria-hidden="true">05</span><h2 id="h-views"><span>Views atlas</span></h2><p>Sixteen core views as live miniatures — Profile/Progress lives in 07-profile-progress.html and interactive cells are deferred (P5); same plates, stamps and one-focus rule at small scale.</p></div>
+ <div class="views">
+
+  <article class="view"><div class="mini"><div class="mbar"><span>TODAY</span><span>12/28 MON</span></div><p class="bigdate">12/28</p><div class="mplate red"><b class="mono">12 DUE REVIEWS</b></div><div class="mrow"><span>10:00 Review pi-review plan</span><b>★</b></div><div class="mrow"><span>15:00 Thesis writing</span><span class="mono">A</span></div><div class="mplate ink">Inbox: 3 captures to triage</div></div><h3>1 · Today</h3><p>Date stamp anchor, agenda, due reviews and an inbox nudge — the day in one loud, calm sheet.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>INBOX</span><span>3 NEW</span></div><div class="mplate">“Semantic diff for reviews?”<div class="mline"></div><span class="mono">CAPTURE 09:12 · UNTITLED</span></div><div class="mplate">“Ask Mesa about FTS rebuild”<div class="mline"></div><button class="btn primary" type="button" style="min-height:28px;font-size:12px;padding:4px 10px"><span>Triage</span></button> <button class="btn" type="button" style="min-height:28px;font-size:12px;padding:4px 10px"><span>Later</span></button></div></div><h3>2 · Inbox</h3><p>Titleless capture strips first; triage promotes, tags or defers — organisation stays optional.</p></article>
+
+  <article class="view"><div class="mini"><div class="rail">COLLECTIONS<br><br>★ Favorites<br>Development<br>&nbsp; pi-review<br>&nbsp; Thesis<br>Personal</div><div class="mainpane"><div class="mplate red">Incremental indexing</div><div class="mrow"><span>FSRS scheduler</span><span class="mono">REV 9</span></div><div class="mrow"><span>Restore checklist</span><span>★</span></div><div class="mrow"><span>ADR-7 search stack</span><span class="mono">DEC 27</span></div></div></div><h3>3 · Notes explorer</h3><p>Collections tree and favorites on the rail; one aligned, scannable row per note.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>NOTE EDITOR</span><span>SAVED ✓</span></div><div class="tabs" style="transform:scale(.82);transform-origin:left"><button class="tab" type="button"><span>Source</span></button><button class="tab" type="button"><span>Split</span></button><button class="tab" aria-selected="true" type="button"><span>Preview</span></button></div><div class="mplate" style="margin-top:8px"><b>Incremental indexing</b><div class="mline"></div><div class="mline"></div><div class="mline" style="width:60%"></div></div><div class="mrow"><span>Inspector: Properties · Outline</span><span class="mono">BACKLINKS 4</span></div></div><h3>4 · Note editor</h3><p>Source/Split/Preview/Reading plates over a level sheet; inspector tabs for properties, outline, backlinks, history.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>PROJECTS · PI-REVIEW</span><span>WIP 2/3</span></div><div class="cols5"><div><b>BACKLOG</b><div class="mline dark"></div></div><div><b>READY</b><div class="mline"></div></div><div style="border-color:var(--red)"><b style="color:var(--red-deep)">IN PROG.</b><div class="mline red"></div></div><div><b>REVIEW</b><span class="badge b-blocked" style="font-size:8px">Blocked</span></div><div><b>DONE ★</b><div class="mline"></div></div></div></div><h3>5 · Projects board</h3><p>The five default columns as ink slabs; Blocked is an independent hazard flag, WIP counts stay visible.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>TICKET #42</span><span class="mono">A·HIGH</span></div><div class="mplate"><b>Fix stale FTS after restore</b><div class="mrow"><span>Status</span><b>Review</b></div><div class="mrow"><span>GitHub</span><span class="mono">linked ✓ published</span></div><div class="mrow"><span>Promoted from</span><span>Note · REV 14</span></div></div></div><h3>6 · Ticket detail</h3><p>Promoted note keeps its identity; ticket fields, GitHub link and publish state sit side by side.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>KNOWLEDGE</span><span>FSRS BOOK</span></div><div style="display:grid;grid-template-columns:42% 58%;gap:6px"><div class="mplate ink" style="min-height:130px">Notebooks<br>▸ Scheduler<br>▸ Retrieval<br>Ch. 3 p.112</div><div><div class="mplate" style="min-height:62px;background:#DDD6C6">PDF p.112<div class="mline"></div><div class="mline"></div></div><div class="mplate red">Note: “BM25 weights”</div></div></div></div><h3>7 · Knowledge</h3><p>Notebook tree beside a PDF/notes split reader; page references travel with the excerpt.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>STUDY</span><span>12 DUE</span></div><p class="bigdate">12 <span style="font-size:14px">DUE TODAY</span></p><div class="mplate red">Mixed review · 20 cards</div><div class="mrow"><span>Scheduler ch. 3</span><span class="mono">8</span></div><div class="mrow"><span>Retrieval ch. 1</span><span class="mono">4</span></div></div><h3>8 · Study dashboard</h3><p>Due count as the one loud number, notebooks below, session launchers as red plates.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>SESSION</span><span class="mono">7 / 20</span></div><div class="mplate ink" style="min-height:74px">How does BM25 rank heading vs body?<br><span class="small">Source: Search ranking §2</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center"><div class="mplate red" style="background:var(--red-deep)">Again</div><div class="mplate">Hard</div><div class="mplate red">Good</div><div class="mplate" style="background:var(--gold)">Easy</div></div></div><h3>9 · Study session</h3><p>Full-focus flashcard, progress plate and the Again/Hard/Good/Easy bar with mono intervals.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>CALENDAR · DEC 2026</span><span>SYNCED ✓</span></div><div class="mgrid7"><div>30</div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div class="ev">28 ★</div><div>29</div><div>30</div><div style="border-color:var(--red-deep)">31</div></div><div class="mplate red" style="margin-top:6px">MON 28 · 09:00 Study session</div><div class="mplate">TUE 29 · 09:00 Thesis block</div></div><h3>10 · Calendar</h3><p>Month grid on paper with ink rules; events as cut plates, sync status in the top bar.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>SEARCH</span><span class="kbd" style="position:static;transform:none">⌘K</span></div><div class="mplate">semantic diff<div class="mrow"><span>Filters: pi-review · Notes</span></div></div><div class="mplate red">“Semantic diff for reviews”<br><span class="small">…ranked excerpt, §Triage</span></div><div class="mrow"><span>FSRS scheduler</span><span class="mono">98%</span></div></div><h3>11 · Search</h3><p>Query plate, typed filters and ranked excerpts with section anchors — BM25, no embeddings yet.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>ARCHIVE &amp; TRASH</span><span>2 ITEMS</span></div><div class="mrow"><span>Old search experiment</span><button class="btn primary" type="button" style="min-height:26px;font-size:11px;padding:2px 8px"><span>Restore</span></button></div><div class="mrow"><span>Q3 reading list</span><button class="btn destructive" type="button" style="min-height:26px;font-size:11px;padding:2px 8px"><span>Delete permanently</span></button></div><div class="hazard" style="height:10px;margin-top:8px"></div><p class="small">Restore is reversible; permanent delete asks first.</p></div><h3>12 · Archive &amp; Trash</h3><p>Restore stays one tap; permanent deletion is explicit, hazard-edged and confirmed.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>TEMPLATES</span><span>＋ NEW</span></div><div class="mplate red"><b>ADR</b> · status enum, deciders</div><div class="mplate"><b>Bug report</b> · severity, repro steps</div><div class="mplate"><b>Cornell note</b> · cue / notes / summary</div><p class="small">Typed fields validate before save.</p></div><h3>13 · Templates</h3><p>Template cards name their typed fields up front, so validation never surprises at save time.</p></article>
+
+  <article class="view"><div class="mini"><div class="rail">SETTINGS<br><br>Workspace<br>Integrations<br>Sync<br>Backup</div><div class="mainpane"><div class="mrow"><span>GitHub</span><b>Connected ✓</b></div><div class="mrow"><span>Google Calendar</span><b>Re-auth needed</b></div><div class="mrow"><span>Last backup</span><span class="mono">DEC 27 23:00</span></div><div class="mplate ink">Home server · Tailscale only</div></div></div><h3>14 · Settings</h3><p>Section rail with integrations and sync status first — private deployment, no public ports.</p></article>
+
+  <article class="view"><div class="mini" style="background:var(--red)"><div class="mplate" style="margin-top:26px;text-align:center"><p class="bigdate" style="font-size:26px">MEMENTOS</p><div class="mline"></div><div class="mline" style="width:70%;margin:8px auto"></div><button class="btn primary" type="button" style="min-height:30px;font-size:12px"><span>Sign in locally</span></button><p class="small">Local auth · server on your tailnet</p></div></div><h3>15 · Sign in</h3><p>One quiet local-auth plate on the loudest red field — the entry screen earns its punch.</p></article>
+
+  <article class="view"><div class="mini"><div class="mbar"><span>SYNC &amp; CONFLICTS</span><span>OFFLINE</span></div><div class="mplate ink">Queue: 2 captures · 1 edit</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><div class="mplate">This device<div class="mline"></div></div><div class="mplate">Other device<div class="mline red"></div></div></div><button class="btn primary" type="button" style="min-height:28px;font-size:12px;padding:4px 10px"><span>Keep both</span></button></div><h3>16 · Sync &amp; conflicts</h3><p>Offline queue first, then a side-by-side resolver — both versions preserved, nothing overwritten.</p></article>
+
+ </div>
+</section>
+
+<!-- 6 RESPONSIVE -->
+<section aria-labelledby="h-resp">
+ <div class="sec-head"><span class="sec-num" aria-hidden="true">06</span><h2 id="h-resp"><span>Responsive &amp; a11y</span></h2><p>The same plates, re-composed. Focus, motion and contrast rules travel to every breakpoint.</p></div>
+ <div class="rules">
+  <div class="rule ink"><h3>Desktop ≥1200</h3><ul><li>Ink rail 232–256px + paper content + inspector 288–312px</li><li>Top bar 56–64px, paper search plate with ⌘K, red Capture</li><li>Note tabs as tilted plates, active red</li></ul></div>
+  <div class="rule"><h3>Tablet 768–1199</h3><ul><li>Collapsible rail, two-pane list/detail</li><li>Inspector becomes a drawer</li><li>PDF and notes side by side</li></ul></div>
+  <div class="rule red"><h3>Mobile &lt;768</h3><ul><li>Top bar + 5-item bottom nav, 44px targets</li><li>Quick-capture FAB and bottom sheets (safe-area aware)</li><li>Skew capped at 3°; no horizontal scroll at 390px</li></ul></div>
+ </div>
+ <div class="sheet" style="margin-top:16px">
+  <h3>Focus · Motion · Contrast — the non-negotiables</h3>
+  <p style="margin:0"><b>Focus:</b> 3px cyan outline + ink halo, visible on ink and paper; try tabbing through the buttons above. <b>Motion:</b> 120ms micro / 200ms plates / 320ms sheets, <span class="mono">cubic-bezier(0.2,0.9,0.25,1)</span>; under <span class="mono">prefers-reduced-motion</span> travel and keyframes are disabled and state changes read through plate colour instead. <b>Contrast:</b> white on red 4.80:1, red-deep on paper 6.53:1; cyan and gold never carry text on paper, and status is never colour alone.</p>
+ </div>
+</section>
+</main>
+
+<footer>
+ <span>Mementos — Persona 5–inspired language atlas · Reference sheet, not app code · No external assets, system fonts only</span>
+ <span class="mono">2026-12-28 · MONDAY</span>
+</footer>
+</div>
+<script>
+(function(){
+  // Minimal specimen behaviour: segmented tabs switch the active plate.
+  document.querySelectorAll('[role="tablist"]').forEach(function(list){
+    list.addEventListener('click',function(e){
+      var t=e.target.closest('[role="tab"]'); if(!t) return;
+      list.querySelectorAll('[role="tab"]').forEach(function(x){x.setAttribute('aria-selected','false');});
+      t.setAttribute('aria-selected','true');
+    });
+  });
+})();
+</script>
+</body>
+</html>

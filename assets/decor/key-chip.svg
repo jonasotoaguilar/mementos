@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Key chip frame">
+
+  <path d="M8 10H38L42 14V40L38 44H10L6 40V14Z" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="3"/>
+  <path d="M8 8H36L40 12V36L36 40H10L6 36V12Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="3" stroke-linejoin="miter"/>
+</svg>

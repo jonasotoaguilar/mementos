@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="221" height="68" viewBox="0 0 221 68" role="img" aria-label="PROFILE">
+
+  <path d="M34 12H215L221 39L215 66H12L6 39Z" fill="#0a0a0a"/>
+  <path d="M30 7H211L217 34L211 61H8L2 34Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M187 7L211 7L217 34L195 38Z" fill="#e60012" opacity=".95"/><path d="M30 56L161 12" stroke="#e60012" stroke-width="3" opacity=".75"/>
+  <g transform="translate(106.5 34) skewX(-8) translate(-106.5 -34)">
+    <text x="106.5" y="46.24" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="34" font-weight="900" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="2" stroke-linejoin="miter" paint-order="stroke fill" letter-spacing="0.5">PROFILE</text>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="New note FAB — clean cut-corner red plate, paper rim, white plus">
+
+    <path d="M16 12H54L66 24V64H24L8 48V16Z" fill="#0a0a0a"/>
+    <path d="M10 6H50L62 18V58H20L4 42V12Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+    <path d="M13 10H48L57 19V54H22L9 41V14Z" fill="#e60012"/>
+    <path d="M33 22V44M22 33H44" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+</svg>

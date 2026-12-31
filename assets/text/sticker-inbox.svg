@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="189" height="68" viewBox="0 0 189 68" role="img" aria-label="INBOX">
+
+  <path d="M34 12H183L189 39L183 66H12L6 39Z" fill="#0a0a0a"/>
+  <path d="M30 7H179L185 34L179 61H8L2 34Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M155 7L179 7L185 34L163 38Z" fill="#e60012" opacity=".95"/><path d="M30 56L129 12" stroke="#e60012" stroke-width="3" opacity=".75"/>
+  <g transform="translate(90.5 34) skewX(-8) translate(-90.5 -34)">
+    <text x="90.5" y="46.96" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="36" font-weight="900" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="2" stroke-linejoin="miter" paint-order="stroke fill" letter-spacing="0.5">INBOX</text>
+  </g>
+</svg>

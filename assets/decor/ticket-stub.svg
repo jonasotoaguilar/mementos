@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="116" viewBox="0 0 320 116" role="img" aria-label="Ticket stub">
+
+  <path d="M18 20H302L316 34V94L302 108H18L6 94V34Z" fill="#0a0a0a" transform="translate(6 6)"/>
+  <path d="M14 16H298L310 28V88L298 100H14L2 88V28Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="miter"/>
+  <path d="M84 16V100" stroke="#0a0a0a" stroke-width="4" stroke-dasharray="10 8"/>
+  <path d="M14 16H70L70 100H14L2 88V28Z" fill="#e60012" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="miter"/>
+  <circle cx="84" cy="16" r="9" fill="#0a0a0a"/><circle cx="84" cy="100" r="9" fill="#0a0a0a"/>
+</svg>

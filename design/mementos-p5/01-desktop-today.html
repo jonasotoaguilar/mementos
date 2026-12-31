@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Today · 28 Dec 2026</title>
+<style>
+  :root{
+    --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF;
+    --red:#E60012; --red-deep:#B00010; --cyan:#35DDF0; --gold:#FFD23F;
+    --meta-on-paper:#5A5752; --meta-on-ink:#B8B4AB;
+    --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --ease:cubic-bezier(0.2,0.9,0.25,1);
+    --cut:14px;
+    --rail-w:244px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--body); font-size:15px; line-height:1.6; color:var(--ink);
+    background:var(--ink); min-height:100vh;
+  }
+  ::selection{background:var(--cyan); color:var(--ink)}
+  :focus-visible{
+    outline:3px solid var(--cyan); outline-offset:2px;
+    box-shadow:0 0 0 2px var(--ink);
+  }
+  .sr-only{
+    position:absolute!important; width:1px;height:1px; padding:0;margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+  }
+  .skip-link{
+    position:absolute; left:12px; top:-60px; z-index:60;
+    background:var(--paper); color:var(--ink); font-weight:700;
+    padding:10px 16px; border:2px solid var(--ink); text-decoration:none;
+  }
+  .skip-link:focus{top:12px}
+  /* ---------- Shell ---------- */
+  .shell{
+    display:grid; min-height:100vh;
+    grid-template-columns:var(--rail-w) minmax(0,1fr) 300px;
+    transition:grid-template-columns .2s var(--ease);
+    grid-template-rows:60px minmax(0,1fr);
+    grid-template-areas:"rail top top" "rail main aside";
+    background:var(--ink);
+  }
+  .shell.is-dragging{transition:none!important}
+  .shell--compact{--rail-w:72px}
+  .sidebar-toggle{
+    margin-left:auto; flex:0 0 auto; min-height:44px; min-width:44px; padding:4px 8px;
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+    background:var(--ink); color:var(--paper); border:2px solid var(--paper);
+    font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  }
+  .sidebar-toggle:hover{background:var(--paper); color:var(--ink)}
+  .sidebar-handle{
+    position:absolute; top:0; right:-12px; bottom:0; width:24px; z-index:6;
+    cursor:ew-resize; touch-action:none; background:transparent;
+  }
+  .sidebar-handle::after{
+    content:""; position:absolute; top:0; bottom:0; left:9px; width:6px;
+    background:transparent; transition:background .12s var(--ease);
+  }
+  .sidebar-handle:hover::after,.sidebar-handle:focus-visible::after{background:var(--cyan)}
+  .shell--compact .sidebar-handle{display:none}
+  .shell--compact .nav-label,.shell--compact .nav-link .count,
+  .shell--compact .rail-group,.shell--compact .wordmark p,
+  .shell--compact .sync-label,.shell--compact .account-text,
+  .shell--compact .settings-link,.shell--compact .rail-halftone{display:none}
+  .shell--compact .wordmark{padding:20px 8px 6px}
+  .shell--compact .wordmark-row{flex-direction:column; align-items:center; gap:10px}
+  .shell--compact .wordmark h2{font-size:17px}
+  .shell--compact .sidebar-toggle{margin-left:0; padding:4px}
+  .shell--compact .sidebar-toggle .toggle-label{display:none}
+  .shell--compact .nav-link{justify-content:center; padding:8px 4px}
+  .shell--compact .rail nav{padding:14px 10px 0}
+  .shell--compact .rail-footer{padding:16px 10px}
+  .shell--compact .sync-state{justify-content:center; margin-bottom:10px}
+  .shell--compact .account{justify-content:center}
+  .nav-icon{width:20px;height:20px;flex:0 0 auto}
+  /* ---------- Left rail ---------- */
+  .rail{
+    grid-area:rail; background:var(--ink); color:var(--paper);
+    display:flex; flex-direction:column; min-height:0;
+    border-right:2px solid var(--paper); overflow-y:auto;
+    position:relative;
+  }
+  .rail-halftone{
+    position:absolute; right:0; top:88px; width:56px; height:56px;
+    color:var(--red); opacity:.85; pointer-events:none;
+    background-image:radial-gradient(circle,currentColor 1.3px,transparent 1.5px);
+    background-size:7px 7px;
+  }
+  .wordmark{padding:20px 20px 6px; position:relative}
+  .wordmark-row{display:flex; align-items:flex-start; gap:8px}
+  .wordmark h2{
+    font-family:var(--display); font-size:31px; line-height:.95; letter-spacing:.02em;
+    text-transform:uppercase; margin:0; color:var(--white);
+    transform:rotate(-2deg); text-shadow:3px 3px 0 var(--red);
+  }
+  .wordmark p{
+    margin:7px 0 0; font-family:var(--serif); font-style:italic;
+    font-size:13px; color:var(--meta-on-ink);
+  }
+  .rail nav{padding:14px 14px 0}
+  .nav-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+  .nav-link{
+    display:flex; align-items:center; gap:10px; min-height:44px;
+    padding:8px 12px 8px 16px; color:var(--paper); text-decoration:none;
+    font-family:var(--display); font-size:18px; letter-spacing:.06em; text-transform:uppercase;
+    position:relative; transition:background .12s var(--ease),transform .12s var(--ease);
+  }
+  .nav-link .count{
+    margin-left:auto; font-family:var(--mono); font-size:12px; font-weight:700;
+    border:2px solid var(--paper); padding:0 6px; line-height:1.6; background:var(--ink);
+  }
+  .nav-link:hover{background:var(--white); color:var(--ink); transform:translateX(2px)}
+  .nav-link:hover .count{background:var(--gold); color:var(--ink); border-color:var(--ink)}
+  .nav-link--active{
+    background:var(--red); color:var(--white); transform:rotate(-1.5deg);
+    box-shadow:4px 4px 0 var(--paper); margin:2px 4px 2px 0;
+  }
+  .nav-link--active .count{background:var(--ink); border-color:var(--white); color:var(--white)}
+  .nav-star{flex:0 0 auto; width:14px; height:14px}
+  .rail-group{padding:22px 20px 0}
+  .rail-group h3{
+    font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--meta-on-ink); margin:0 0 8px;
+  }
+  .chip-list{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px}
+  .chip-list a{
+    display:inline-flex; align-items:center; min-height:44px; padding:4px 10px;
+    border:2px solid var(--paper); color:var(--paper); text-decoration:none;
+    font-size:13px; font-weight:600; border-radius:2px; background:transparent;
+    transition:background .12s var(--ease),color .12s var(--ease);
+  }
+  .chip-list a:hover{background:var(--paper); color:var(--ink)}
+  .proj-list{list-style:none; margin:0; padding:0}
+  .proj-list a{
+    display:flex; align-items:center; gap:9px; min-height:44px; padding:6px 4px;
+    color:var(--paper); text-decoration:none; font-family:var(--mono); font-size:14px;
+  }
+  .proj-list a:hover{color:var(--cyan); text-decoration:underline; text-underline-offset:3px}
+  .proj-dot{width:10px;height:10px;background:var(--red);flex:0 0 auto;transform:rotate(45deg)}
+  .proj-dot--gold{background:var(--gold)}
+  .rail-footer{
+    margin-top:auto; padding:20px; border-top:2px solid var(--paper); position:relative;
+  }
+  .sync-state{
+    display:flex; align-items:center; gap:9px; font-family:var(--mono);
+    font-size:12px; color:var(--meta-on-ink); margin:0 0 14px; text-transform:uppercase;
+  }
+  .sync-dot{width:10px;height:10px;background:var(--cyan);flex:0 0 auto}
+  .account{display:flex; align-items:center; gap:10px}
+  .avatar{
+    width:40px;height:40px; flex:0 0 auto; display:grid; place-items:center;
+    background:var(--paper); color:var(--ink); border:2px solid var(--paper);
+    font-family:var(--display); font-size:17px; transform:rotate(-2deg);
+  }
+  .account-name{font-weight:700; color:var(--white); line-height:1.25}
+  .account-sub{font-size:12px; color:var(--meta-on-ink); line-height:1.3}
+  .settings-link{
+    margin-left:auto; color:var(--paper); font-size:13px; font-weight:700;
+    text-decoration:none; border-bottom:2px solid var(--red); padding:4px 2px; min-height:44px;
+    display:inline-flex; align-items:center;
+  }
+  .settings-link:hover{color:var(--cyan)}
+  /* ---------- Top bar ---------- */
+  .topbar{
+    grid-area:top; background:var(--ink); color:var(--paper);
+    display:flex; align-items:center; gap:16px; padding:8px 20px 8px 24px;
+    border-bottom:2px solid var(--paper);
+  }
+  .search-plate{flex:1; max-width:560px; position:relative}
+  .search-plate form{margin:0}
+  .search-field{
+    display:flex; align-items:center; gap:10px; background:var(--paper);
+    border:2px solid var(--paper); padding:0 6px 0 14px; min-height:44px;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+  }
+  .search-field label{font-weight:700; font-size:13px; color:var(--ink); white-space:nowrap}
+  .search-field input{
+    flex:1; min-width:0; min-height:44px; padding:0; border:0; background:transparent; font:inherit; font-size:14px; color:var(--ink);
+  }
+  .search-field input:focus{outline:none}
+  .search-field:focus-within{outline:3px solid var(--cyan); outline-offset:2px; box-shadow:0 0 0 2px var(--ink)}
+  .search-field .sr-only{color:var(--ink)}
+  .kbd-hint{
+    font-family:var(--mono); font-size:12px; font-weight:700; background:var(--ink);
+    color:var(--paper); padding:3px 8px; border:2px solid var(--ink); white-space:nowrap;
+  }
+  .topbar-actions{margin-left:auto; display:flex; align-items:center; gap:14px}
+  .slash{width:34px;height:14px;background:var(--red);transform:skewX(-24deg);flex:0 0 auto}
+  .btn{
+    font-family:var(--display); text-transform:uppercase; letter-spacing:.05em;
+    font-size:17px; min-height:44px; padding:9px 20px; cursor:pointer;
+    border:2px solid var(--ink); text-decoration:none; display:inline-flex;
+    align-items:center; justify-content:center; gap:8px;
+    transition:transform .12s var(--ease),box-shadow .12s var(--ease),background .12s var(--ease);
+  }
+  .btn--primary{
+    background:var(--red); color:var(--white); transform:skewX(-6deg);
+    box-shadow:4px 4px 0 var(--paper); border-color:var(--red);
+  }
+  .btn--primary > span{transform:skewX(6deg); display:inline-flex; align-items:center; gap:8px}
+  .btn--primary:hover{background:var(--red-deep); transform:skewX(-6deg) translate(1px,1px); box-shadow:3px 3px 0 var(--paper)}
+  .btn--secondary{background:var(--paper); color:var(--ink); box-shadow:4px 4px 0 var(--ink)}
+  .btn--secondary:hover{background:var(--white); transform:translate(1px,1px); box-shadow:3px 3px 0 var(--ink)}
+  .btn--ink{background:var(--ink); color:var(--paper); border-color:var(--ink); box-shadow:4px 4px 0 var(--red)}
+  .btn--ink:hover{transform:translate(1px,1px); box-shadow:3px 3px 0 var(--red); background:#1c1c1c}
+  .capture-arrow{color:var(--white); font-family:var(--mono); font-size:15px}
+  /* ---------- Center canvas + paper sheet ---------- */
+  .canvas{
+    grid-area:main; background:var(--ink); padding:22px 22px 26px;
+    min-width:0; overflow-y:auto;
+    background-image:radial-gradient(circle,var(--red) 1.1px,transparent 1.4px);
+    background-size:26px 26px; background-position:0 0;
+  }
+  .sheet{
+    background:var(--paper); color:var(--ink); max-width:860px; margin:0 auto;
+    border:2px solid var(--ink); box-shadow:6px 6px 0 var(--red);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);
+    padding:26px 32px 30px; position:relative;
+  }
+  .sheet-head{display:flex; align-items:flex-start; gap:20px; position:relative}
+  .sheet-head-text{flex:1; min-width:0}
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--red-deep); margin:0 0 4px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::after{content:""; height:2px; width:64px; background:var(--red); transform:skewX(-24deg)}
+  h1.today-title{
+    font-family:var(--display); font-size:64px; line-height:.95; letter-spacing:.01em;
+    text-transform:uppercase; margin:0; transform:rotate(-1.5deg); transform-origin:left center;
+    text-shadow:4px 4px 0 var(--gold);
+  }
+  .today-sub{margin:10px 0 0; font-size:15px; max-width:46ch}
+  .today-sub strong{font-weight:700}
+  .date-stamp{
+    flex:0 0 auto; background:var(--white); border:2px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink); transform:rotate(2.5deg); text-align:center;
+    margin-top:4px; position:relative; min-width:132px;
+  }
+  .date-stamp .ds-num{
+    font-family:var(--display); font-size:40px; line-height:1; padding:10px 14px 2px;
+    display:block;
+  }
+  .date-stamp .ds-day{
+    display:block; background:var(--ink); color:var(--paper);
+    font-family:var(--display); font-size:16px; letter-spacing:.14em; padding:5px 8px 4px;
+  }
+  .date-stamp .ds-star{position:absolute; top:-13px; right:-13px; width:30px; height:30px}
+  .head-halftone{
+    width:72px;height:44px; color:var(--red); flex:0 0 auto; margin-top:64px;
+    background-image:radial-gradient(circle,currentColor 1.3px,transparent 1.5px);
+    background-size:7px 7px;
+  }
+  .sheet-rule{height:3px; background:var(--ink); margin:20px 0 0; position:relative}
+  .sheet-rule::after{
+    content:""; position:absolute; right:0; top:0; width:120px; height:3px;
+    background:var(--red); transform:skewX(-24deg);
+  }
+  /* sections in sheet */
+  .section{margin-top:26px}
+  .section-head{display:flex; align-items:baseline; gap:12px; margin-bottom:10px}
+  .section-head h2{
+    font-family:var(--display); font-size:24px; letter-spacing:.04em; text-transform:uppercase;
+    margin:0; transform:rotate(-1deg); transform-origin:left center;
+  }
+  .section-head .sec-meta{font-family:var(--mono); font-size:12px; color:var(--meta-on-paper); text-transform:uppercase}
+  .section-head .sec-action{margin-left:auto}
+  .text-link{
+    color:var(--red-deep); font-weight:700; font-size:14px; text-decoration:none;
+    border-bottom:2px solid var(--red); padding:2px 1px; display:inline-flex; align-items:center; min-height:44px;
+  }
+  .text-link:hover{color:var(--ink); background:var(--gold)}
+  /* task strips */
+  .task-list{list-style:none; margin:0; padding:0; border-top:2px solid var(--ink)}
+  .task{
+    display:flex; align-items:center; gap:14px; padding:10px 12px 10px 10px;
+    border-bottom:2px solid var(--ink); background:var(--paper); min-height:56px;
+    transition:background .12s var(--ease);
+  }
+  .task:hover{background:var(--white)}
+  .task input[type="checkbox"]{
+    appearance:none; -webkit-appearance:none; flex:0 0 auto; width:28px; height:28px; margin:0;
+    border:2px solid var(--ink); background:var(--paper); cursor:pointer; position:relative;
+    display:grid; place-items:center;
+  }
+  .task input[type="checkbox"]::after{
+    content:""; width:16px; height:16px; background:transparent;
+    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  }
+  .task input[type="checkbox"]:checked{background:var(--ink)}
+  .task input[type="checkbox"]:checked::after{background:var(--gold)}
+  .task input[type="checkbox"]:focus-visible{outline:3px solid var(--cyan); outline-offset:2px; box-shadow:0 0 0 2px var(--ink)}
+  .task label{flex:1; min-width:0; cursor:pointer; display:flex; flex-direction:column; gap:1px}
+  .task-title{font-weight:600; font-size:15px; line-height:1.35}
+  .task-meta{font-family:var(--mono); font-size:12px; color:var(--meta-on-paper); text-transform:uppercase}
+  .task:has(input:checked){background:#E9E3D4}
+  .task:has(input:checked) .task-title{text-decoration:line-through; text-decoration-thickness:2px; color:var(--meta-on-paper)}
+  .task:has(input:checked) .task-done{display:inline-block}
+  .task-done{
+    display:none; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.06em;
+    background:var(--ink); color:var(--gold); padding:2px 8px; text-transform:uppercase; flex:0 0 auto;
+  }
+  .badge{
+    font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.05em;
+    text-transform:uppercase; padding:3px 9px; border:2px solid var(--ink); flex:0 0 auto;
+    display:inline-flex; align-items:center; gap:6px; min-height:28px;
+  }
+  .badge--overdue{background:var(--red-deep); color:var(--white); border-color:var(--red-deep)}
+  .badge--today{background:var(--gold); color:var(--ink)}
+  .task--overdue{border-left:8px solid var(--red-deep)}
+  /* due reviews plate */
+  .reviews-plate{
+    border:2px solid var(--ink); background:var(--ink); color:var(--paper);
+    box-shadow:5px 5px 0 var(--ink); display:flex; align-items:center; gap:20px;
+    padding:16px 20px; clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);
+  }
+  .reviews-num{
+    font-family:var(--display); font-size:56px; line-height:.9; color:var(--white);
+    text-shadow:3px 3px 0 var(--red); transform:rotate(-2deg); flex:0 0 auto;
+  }
+  .reviews-text{flex:1; min-width:0}
+  .reviews-text strong{display:block; font-family:var(--display); font-size:20px; letter-spacing:.05em; text-transform:uppercase; color:var(--white)}
+  .reviews-text span{font-size:14px; color:var(--meta-on-ink)}
+  .reviews-text .mono{font-family:var(--mono); font-size:12px}
+  /* agenda */
+  .agenda{list-style:none; margin:0; padding:0; border-top:2px solid var(--ink)}
+  .agenda li{
+    display:flex; align-items:baseline; gap:16px; padding:10px 12px;
+    border-bottom:2px solid var(--ink); min-height:48px;
+  }
+  .agenda time{font-family:var(--mono); font-size:15px; font-weight:700; min-width:58px; flex:0 0 auto}
+  .agenda .ag-title{font-weight:600}
+  .agenda .ag-proj{font-family:var(--mono); font-size:12px; color:var(--meta-on-paper); text-transform:uppercase; margin-left:auto; text-align:right; flex:0 0 auto}
+  .ag-now{background:var(--white)}
+  .ag-now .ag-tag{
+    font-family:var(--mono); font-size:11px; font-weight:700; background:var(--red); color:var(--white);
+    padding:2px 7px; text-transform:uppercase; letter-spacing:.06em;
+  }
+  /* project stat plates */
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .stat-plate{
+    border:2px solid var(--ink); background:var(--white); box-shadow:4px 4px 0 var(--ink);
+    padding:14px 16px 16px; clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);
+    transition:transform .12s var(--ease),box-shadow .12s var(--ease); text-decoration:none; color:var(--ink); display:block;
+  }
+  .stat-plate:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink)}
+  .stat-name{font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--red-deep)}
+  .stat-big{font-family:var(--display); font-size:34px; line-height:1.05; margin:4px 0 2px; text-transform:uppercase}
+  .stat-fact{font-size:14px; margin:0}
+  .stat-fact .mono{font-family:var(--mono); font-size:12px; color:var(--meta-on-paper)}
+  /* inbox nudge */
+  .inbox-nudge{
+    border:2px dashed var(--ink); background:var(--paper); padding:14px 18px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .inbox-nudge p{margin:0; flex:1}
+  .inbox-nudge strong{display:block; font-family:var(--display); font-size:18px; letter-spacing:.04em; text-transform:uppercase}
+  .inbox-nudge span{font-size:14px; color:var(--meta-on-paper)}
+  /* ---------- Inspector ---------- */
+  .inspector{
+    grid-area:aside; background:var(--ink); color:var(--paper);
+    border-left:2px solid var(--paper); padding:20px 20px 96px; overflow-y:auto; min-height:0;
+  }
+  .music-toggle{
+    position:fixed; right:24px; bottom:24px; z-index:40; width:48px; height:48px;
+    display:grid; place-items:center; cursor:pointer; background:var(--ink); color:var(--paper);
+    border:2px solid var(--paper); box-shadow:4px 4px 0 var(--red);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);
+  }
+  .music-toggle[aria-pressed="true"]{background:var(--red); color:var(--white)}
+  .music-toggle .music-key{
+    position:absolute; right:4px; bottom:3px; font-family:var(--mono); font-size:10px; font-weight:700;
+    background:var(--paper); color:var(--ink); padding:0 4px; border:1px solid var(--ink); line-height:1.4;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .music-toggle.pop{animation:music-pop .24s var(--ease)}
+    @keyframes music-pop{0%{transform:scale(.94)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+  }
+  .music-status{
+    position:fixed; right:24px; bottom:84px; z-index:40; max-width:260px;
+    background:var(--paper); color:var(--ink); border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink);
+    font-family:var(--mono); font-size:12px; font-weight:700; padding:8px 12px; text-transform:uppercase;
+  }
+  .music-status[hidden]{display:none}
+  .inspector h2{
+    font-family:var(--display); font-size:22px; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--white); margin:0 0 4px; transform:rotate(-1deg); transform-origin:left center;
+    text-shadow:3px 3px 0 var(--red);
+  }
+  .inspector .insp-eyebrow{
+    font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--meta-on-ink); margin:0 0 10px;
+  }
+  .insp-group{margin-bottom:28px}
+  .insp-group > h3{
+    font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--cyan); margin:0 0 10px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .insp-group > h3::after{content:""; flex:1; height:2px; background:var(--paper); opacity:.35}
+  .deadline-list, .capture-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+  .deadline-item, .capture-item{
+    border:2px solid var(--paper); background:var(--ink); padding:10px 12px;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+  }
+  .insp-label{
+    display:block; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--meta-on-ink); margin-bottom:3px;
+  }
+  .insp-value{display:block; font-weight:600; line-height:1.4; color:var(--paper)}
+  .insp-meta{display:block; font-family:var(--mono); font-size:12px; color:var(--meta-on-ink); margin-top:3px}
+  .insp-link{color:var(--paper); text-decoration:none}
+  .insp-link:hover{color:var(--cyan); text-decoration:underline; text-underline-offset:3px}
+  .due-flag{
+    display:inline-block; font-family:var(--mono); font-size:11px; font-weight:700; text-transform:uppercase;
+    background:var(--gold); color:var(--ink); padding:1px 7px; margin-top:6px;
+  }
+  .backlink-snippet{
+    border:2px solid var(--paper); border-left:8px solid var(--red); padding:10px 12px; background:#141414;
+  }
+  .backlink-snippet p{margin:6px 0 0; font-size:14px; line-height:1.5; color:var(--meta-on-ink)}
+  .backlink-snippet p strong{color:var(--paper)}
+  .inspector-foot{
+    font-family:var(--mono); font-size:12px; color:var(--meta-on-ink); line-height:1.6;
+    border-top:2px solid var(--paper); padding-top:12px; margin-top:4px;
+  }
+  /* ---------- Dialog ---------- */
+  dialog{
+    border:2px solid var(--ink); padding:0; background:var(--paper); color:var(--ink);
+    width:min(520px,calc(100vw - 48px)); box-shadow:8px 8px 0 var(--red);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);
+  }
+  dialog::backdrop{background:rgba(10,10,10,.72)}
+  .dialog-head{background:var(--red); color:var(--white); padding:13px 20px; display:flex; align-items:center; gap:12px}
+  .dialog-head h2{
+    font-family:var(--display); font-size:24px; letter-spacing:.05em; text-transform:uppercase; margin:0;
+  }
+  .dialog-head .serif-cut{
+    font-family:var(--serif); font-style:italic; font-size:14px; margin-left:auto;
+  }
+  .dialog-body{padding:18px 20px 20px}
+  .field-label{
+    display:block; font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; margin-bottom:6px;
+  }
+  .dialog-body textarea{
+    width:100%; min-height:96px; resize:vertical; font:inherit; font-size:15px; line-height:1.5;
+    border:2px solid var(--ink); background:var(--white); padding:10px 12px; border-radius:2px;
+  }
+  .dialog-body textarea:focus-visible{outline:3px solid var(--cyan); outline-offset:2px; box-shadow:0 0 0 2px var(--ink)}
+  .hint{font-family:var(--mono); font-size:12px; color:var(--meta-on-paper); margin:6px 0 0}
+  .chip-row{border:0; margin:16px 0 0; padding:0}
+  .chip-row legend{font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; padding:0; margin-bottom:8px}
+  .chip-options{display:flex; flex-wrap:wrap; gap:8px}
+  .chip-toggle{
+    font:inherit; font-size:13px; font-weight:600; min-height:40px; padding:7px 13px; cursor:pointer;
+    border:2px solid var(--ink); background:var(--white); color:var(--ink); border-radius:2px;
+    transition:background .12s var(--ease),color .12s var(--ease);
+  }
+  .chip-toggle:hover{background:var(--gold)}
+  .chip-toggle[aria-pressed="true"]{background:var(--ink); color:var(--paper); box-shadow:3px 3px 0 var(--red)}
+  .dialog-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; align-items:center}
+  .dialog-close-note{font-family:var(--mono); font-size:12px; color:var(--meta-on-paper); margin-left:auto}
+  /* ---------- Motion / responsive ---------- */
+  @media (prefers-reduced-motion: no-preference){
+    .nav-link, .btn, .stat-plate, .chip-toggle{transition-duration:.2s}
+    .sheet{animation:sheet-in .32s var(--ease)}
+    @keyframes sheet-in{from{transform:translateY(8px) rotate(-.2deg); opacity:.4} to{transform:none; opacity:1}}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important; transition:none!important}
+  }
+  @media (max-width:1100px){
+    .shell{grid-template-columns:224px minmax(0,1fr); grid-template-areas:"rail top" "rail main" "aside aside"}
+    .inspector{border-left:0; border-top:2px solid var(--paper)}
+    .inspector .insp-columns{display:grid; grid-template-columns:1fr 1fr; gap:24px}
+  }
+  @media (max-width:760px){
+    .shell{grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto auto; grid-template-areas:"top" "rail" "main" "aside"}
+    .rail{border-right:0; border-bottom:2px solid var(--paper)}
+    .sheet{padding:20px 18px 24px}
+    h1.today-title{font-size:46px}
+    .stat-grid{grid-template-columns:1fr}
+    .inspector .insp-columns{grid-template-columns:1fr}
+    .sheet-head{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to Today content</a>
+
+<div class="shell" id="app-shell">
+
+  <!-- ===== Left rail ===== -->
+  <aside class="rail" id="workspace-rail" aria-label="Workspace">
+    <div class="rail-halftone" aria-hidden="true"></div>
+    <div class="wordmark">
+      <div class="wordmark-row">
+        <svg class="nav-star" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" focusable="false" style="width:26px;height:26px;margin-top:2px">
+          <polygon points="13,1 16,9 25,6 18,13 24,20 15,18 13,25 11,18 2,20 8,13 1,6 10,9" fill="#FFD23F" stroke="#F5F1E8" stroke-width="1.5"/>
+        </svg>
+        <h2>Mementos</h2>
+        <button class="sidebar-toggle" type="button" id="sidebar-toggle" aria-expanded="true" aria-label="Collapse sidebar" aria-controls="workspace-rail"><span class="toggle-label" id="sidebar-toggle-label">Collapse</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M9 2 L4 7 L9 12" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+      </div>
+      <p>notes · tickets · study</p>
+    </div>
+
+    <nav aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link nav-link--active" href="#main" aria-current="page" aria-label="Today" title="Today">
+          <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><polygon points="10,1 12,7 19,7 13.5,11 15.5,18 10,14 4.5,18 6.5,11 1,7 8,7" fill="currentColor"/></svg>
+          <span class="nav-label">Today</span></a></li>
+        <li><a class="nav-link" href="#inbox" aria-label="Inbox, 3 unprocessed" title="Inbox"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 5h16v11H2z M2 10h5l2 3h2l2-3h5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Inbox</span> <span class="count" aria-hidden="true">3</span></a></li>
+        <li><a class="nav-link" href="#reviews" aria-label="Notes" title="Notes"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 2h9l3 3v13H4z M13 2v3h3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Notes</span></a></li>
+        <li><a class="nav-link" href="#projects" aria-label="Projects" title="Projects"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 5h6l2 3h8v9H2z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Projects</span></a></li>
+        <li><a class="nav-link" href="#reviews" aria-label="Knowledge" title="Knowledge"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 3h12v14H4z M7 7h6 M7 10h6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Knowledge</span></a></li>
+        <li><a class="nav-link" href="#reviews" aria-label="Study, 12 cards due" title="Study"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v14 M10 5C8 3 5 3 3 4v11c2-1 5-1 7 1 2-2 5-2 7-1V4c-2-1-5-1-7 1z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Study</span> <span class="count" aria-hidden="true">12</span></a></li>
+        <li><a class="nav-link" href="#agenda" aria-label="Calendar" title="Calendar"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14v12H3z M3 9h14 M7 3v4 M13 3v4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Calendar</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="rail-group">
+      <h3 id="collections-h">Collections</h3>
+      <ul class="chip-list" aria-labelledby="collections-h">
+        <li><a href="#projects">Development</a></li>
+        <li><a href="#projects">Education</a></li>
+        <li><a href="#projects">Personal</a></li>
+      </ul>
+    </div>
+
+    <div class="rail-group">
+      <h3 id="proj-h">Projects</h3>
+      <ul class="proj-list" aria-labelledby="proj-h">
+        <li><a href="#projects"><span class="proj-dot" aria-hidden="true"></span>pi-review</a></li>
+        <li><a href="#projects"><span class="proj-dot proj-dot--gold" aria-hidden="true"></span>Thesis</a></li>
+      </ul>
+    </div>
+
+    <div class="rail-footer">
+      <p class="sync-state"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label">Synced 2 min ago</span></p>
+      <div class="account">
+        <span class="avatar" aria-hidden="true">AR</span>
+        <span class="account-text">
+          <span class="account-name">A. Rivera</span><br>
+          <span class="account-sub">Developer · Learner</span>
+        </span>
+        <a class="settings-link" href="#main">Settings</a>
+      </div>
+    </div>
+    <div class="sidebar-handle" id="sidebar-handle" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="208" aria-valuemax="320" aria-valuenow="244" aria-valuetext="244 pixels" tabindex="0"></div>
+  </aside>
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div class="search-plate" role="search">
+      <form action="#" method="get" id="search-form">
+        <div class="search-field">
+          <label for="global-search">Search</label>
+          <input id="global-search" name="q" type="search" autocomplete="off"
+                 placeholder="Notes, projects, cards…"
+                 aria-describedby="search-desc">
+          <span class="kbd-hint" aria-hidden="true">⌘K</span>
+          <span class="sr-only" id="search-desc">Press Command K to focus search in the full app.</span>
+        </div>
+      </form>
+    </div>
+    <div class="topbar-actions">
+      <span class="slash" aria-hidden="true"></span>
+      <button class="btn btn--primary" type="button" id="capture-open" aria-haspopup="dialog" aria-controls="capture-dialog">
+        <span>Capture <span class="capture-arrow" aria-hidden="true">→</span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== Center: Today sheet ===== -->
+  <div class="canvas">
+    <main id="main" class="sheet" tabindex="-1" aria-labelledby="today-heading">
+      <div class="sheet-head">
+        <div class="sheet-head-text">
+          <p class="eyebrow">Monday · Week 52</p>
+          <h1 class="today-title" id="today-heading">Today</h1>
+          <p class="today-sub"><strong>3 tasks due, 12 reviews waiting.</strong>
+             Start with the overdue pi-review fix, then the FSRS session before tonight’s study block.</p>
+        </div>
+        <div class="head-halftone" aria-hidden="true"></div>
+        <div class="date-stamp" role="img" aria-label="Monday, December 28, 2026">
+          <svg class="ds-star" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+            <polygon points="15,1 18,10 28,8 21,15 27,23 17,20 15,29 12,20 3,23 9,15 2,8 12,10" fill="#FFD23F" stroke="#0A0A0A" stroke-width="1.6"/>
+          </svg>
+          <span class="ds-num" aria-hidden="true">12/28</span>
+          <span class="ds-day" aria-hidden="true">MONDAY</span>
+        </div>
+      </div>
+      <div class="sheet-rule" aria-hidden="true"></div>
+
+      <!-- Due today -->
+      <section class="section" aria-labelledby="due-heading">
+        <div class="section-head">
+          <h2 id="due-heading">Due today</h2>
+          <span class="sec-meta">3 tasks · 1 overdue</span>
+          <span class="sec-action"><a class="text-link" href="#agenda">Full backlog</a></span>
+        </div>
+        <ul class="task-list">
+          <li class="task task--overdue">
+            <input type="checkbox" id="task-1">
+            <label for="task-1">
+              <span class="task-title">Fix stale-index banner on pi-review sync</span>
+              <span class="task-meta">09:00 · pi-review · P1</span>
+            </label>
+            <span class="badge badge--overdue">Overdue</span>
+            <span class="task-done">Done</span>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="task-2">
+            <label for="task-2">
+              <span class="task-title">Write incremental indexing notes — chunk 3</span>
+              <span class="task-meta">11:30 · pi-review · Notes</span>
+            </label>
+            <span class="badge badge--today">Due today</span>
+            <span class="task-done">Done</span>
+          </li>
+          <li class="task">
+            <input type="checkbox" id="task-3" checked>
+            <label for="task-3">
+              <span class="task-title">Outline Thesis §2.4 — related work</span>
+              <span class="task-meta">08:15 · Thesis · Done</span>
+            </label>
+            <span class="task-done">Done</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Due reviews -->
+      <section class="section" id="reviews" aria-labelledby="reviews-heading">
+        <div class="reviews-plate">
+          <span class="reviews-num" aria-hidden="true">12</span>
+          <div class="reviews-text">
+            <strong id="reviews-heading">Due reviews</strong>
+            <span><span class="mono">12 cards</span> due · mostly FSRS scheduler · ch. 3 — est. 9 min. Source: <span class="mono">Thesis / Study</span>.</span>
+          </div>
+          <a class="btn btn--primary" href="#agenda"><span>Start review <span class="capture-arrow" aria-hidden="true">→</span></span></a>
+        </div>
+      </section>
+
+      <!-- Agenda -->
+      <section class="section" id="agenda" aria-labelledby="agenda-heading">
+        <div class="section-head">
+          <h2 id="agenda-heading">Agenda</h2>
+          <span class="sec-meta">Mon 28 Dec</span>
+        </div>
+        <ul class="agenda">
+          <li class="ag-now">
+            <time datetime="10:00">10:00</time>
+            <span class="ag-title">Standup</span>
+            <span class="ag-tag">Now</span>
+            <span class="ag-proj">pi-review</span>
+          </li>
+          <li>
+            <time datetime="14:00">14:00</time>
+            <span class="ag-title">Study block — FSRS scheduler</span>
+            <span class="ag-proj">Thesis</span>
+          </li>
+          <li>
+            <time datetime="18:30">18:30</time>
+            <span class="ag-title">Review flashcards</span>
+            <span class="ag-proj">12 cards</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Projects -->
+      <section class="section" id="projects" aria-labelledby="projects-heading">
+        <div class="section-head">
+          <h2 id="projects-heading">Projects</h2>
+          <span class="sec-meta">Live counts</span>
+        </div>
+        <div class="stat-grid">
+          <a class="stat-plate" href="#agenda" aria-label="pi-review: 4 tasks in progress, work in progress 1 of 3">
+            <span class="stat-name">pi-review · Development</span>
+            <span class="stat-big">4 in progress</span>
+            <span class="stat-fact">WIP <span class="mono">1/3</span> on the board — one slot free before the next pickup.</span>
+          </a>
+          <a class="stat-plate" href="#reviews" aria-label="Thesis: 7 notes written this week">
+            <span class="stat-name">Thesis · Education</span>
+            <span class="stat-big">7 notes</span>
+            <span class="stat-fact">Written this week — latest: <span class="mono">incremental indexing §3</span>.</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Inbox nudge -->
+      <section class="section" id="inbox" aria-labelledby="inbox-heading">
+        <div class="inbox-nudge">
+          <svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true" focusable="false" style="flex:0 0 auto">
+            <polygon points="15,1 18,10 28,8 21,15 27,23 17,20 15,29 12,20 3,23 9,15 2,8 12,10" fill="#E60012" stroke="#0A0A0A" stroke-width="1.6"/>
+            <text x="15" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" font-family="monospace">3</text>
+          </svg>
+          <p>
+            <strong id="inbox-heading">Inbox — 3 unprocessed</strong>
+            <span>Captures from yesterday evening are waiting to be filed into Notes or Projects.</span>
+          </p>
+          <a class="btn btn--secondary" href="#inbox">Triage inbox</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== Right inspector ===== -->
+  <aside class="inspector" aria-labelledby="inspector-heading">
+    <p class="insp-eyebrow">Inspector · Mon 28 Dec</p>
+    <h2 id="inspector-heading">Next up</h2>
+    <div class="insp-columns">
+      <div class="insp-group">
+        <h3>Deadlines</h3>
+        <ul class="deadline-list">
+          <li class="deadline-item">
+            <span class="insp-label">Due today · 17:00</span>
+            <a class="insp-link insp-value" href="#projects">pi-review — index rebuild notes due</a>
+            <span class="insp-meta">Ticket P1 · pi-review</span>
+            <span class="due-flag">Today</span>
+          </li>
+          <li class="deadline-item">
+            <span class="insp-label">Wed 30 Dec</span>
+            <a class="insp-link insp-value" href="#projects">Thesis §2.4 draft to advisor</a>
+            <span class="insp-meta">Thesis · 2 days left</span>
+          </li>
+          <li class="deadline-item">
+            <span class="insp-label">Fri 01 Jan</span>
+            <a class="insp-link insp-value" href="#reviews">FSRS scheduler chapter summary</a>
+            <span class="insp-meta">Study · 12 cards queued</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="insp-group">
+        <h3>Recent captures</h3>
+        <ul class="capture-list">
+          <li class="capture-item">
+            <span class="insp-label">Capture · 09:42</span>
+            <a class="insp-link insp-value" href="#inbox">“Chunk overlap 200 tokens feels right for §3”</a>
+            <span class="insp-meta">To: pi-review notes</span>
+          </li>
+          <li class="capture-item">
+            <span class="insp-label">Capture · Yesterday 21:07</span>
+            <a class="insp-link insp-value" href="#inbox">FSRS retrievability — check the decay curve</a>
+            <span class="insp-meta">To: inbox · unfiled</span>
+          </li>
+          <li class="capture-item">
+            <span class="insp-label">Capture · Yesterday 18:15</span>
+            <a class="insp-link insp-value" href="#inbox">Standup: index before tickets, always</a>
+            <span class="insp-meta">To: pi-review</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="insp-group">
+        <h3>Linked note</h3>
+        <div class="backlink-snippet">
+          <span class="insp-label">Backlink · incremental indexing</span>
+          <p>Linked from <strong>Thesis §3</strong>: “chunk-then-embed keeps rebuilds under a second
+             on the pi-review corpus — see the 09:42 capture above.”</p>
+          <span class="insp-meta" style="margin-top:8px">3 backlinks · updated 2 min ago</span>
+        </div>
+      </div>
+    </div>
+    <p class="inspector-foot">All times local. Counts refresh after sync — last synced 2 min ago.</p>
+  </aside>
+</div>
+
+<p class="music-status" id="music-status" role="status" hidden>Background music off</p>
+<button class="music-toggle" type="button" id="music-toggle" aria-pressed="false" aria-label="Background music off. Press M to turn on" aria-describedby="music-status">
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V5l10-2v13" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="16.5" cy="16" r="2.8" fill="currentColor"/></svg>
+  <span class="music-key" aria-hidden="true">M</span>
+</button>
+
+<!-- ===== Quick capture dialog ===== -->
+<dialog id="capture-dialog" aria-labelledby="capture-title" aria-describedby="capture-desc">
+  <div class="dialog-head">
+    <h2 id="capture-title">Quick capture</h2>
+    <span class="serif-cut" aria-hidden="true">— get it out of your head</span>
+  </div>
+  <div class="dialog-body">
+    <p id="capture-desc" class="sr-only">Capture a thought now. Filing it later is fine — nothing is lost.</p>
+    <form id="capture-form" method="dialog">
+      <label class="field-label" for="capture-text">What’s on your mind?</label>
+      <textarea id="capture-text" name="capture" rows="4"
+                placeholder="e.g. Try 200-token overlap for the Thesis index…"></textarea>
+      <p class="hint">Saved to Inbox if you file later. <span aria-hidden="true">Esc</span> closes.</p>
+
+      <fieldset class="chip-row">
+        <legend>File into</legend>
+        <div class="chip-options">
+          <button class="chip-toggle" type="button" aria-pressed="true" data-chip>pi-review</button>
+          <button class="chip-toggle" type="button" aria-pressed="false" data-chip>Thesis</button>
+          <button class="chip-toggle" type="button" aria-pressed="false" data-chip>Development</button>
+          <button class="chip-toggle" type="button" aria-pressed="false" data-chip>Study</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="chip-row">
+        <legend>Tag</legend>
+        <div class="chip-options">
+          <button class="chip-toggle" type="button" aria-pressed="false" data-chip>idea</button>
+          <button class="chip-toggle" type="button" aria-pressed="true" data-chip>note</button>
+          <button class="chip-toggle" type="button" aria-pressed="false" data-chip>fsrs</button>
+        </div>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button class="btn btn--primary" type="submit" id="capture-submit"><span>Capture</span></button>
+        <button class="btn btn--secondary" type="button" id="capture-later">File to Inbox later</button>
+        <span class="dialog-close-note" aria-hidden="true">Esc to close</span>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+  var openBtn = document.getElementById("capture-open");
+  var dialog = document.getElementById("capture-dialog");
+  var form = document.getElementById("capture-form");
+  var textarea = document.getElementById("capture-text");
+  var laterBtn = document.getElementById("capture-later");
+  var submitBtn = document.getElementById("capture-submit");
+
+  function openDialog() {
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+    // Focus the safe default first; textarea is the primary field.
+    window.setTimeout(function () { textarea.focus(); }, 0);
+  }
+  function closeDialog() {
+    if (dialog.open) dialog.close();
+    // Native Esc / ::backdrop dismissal also lands here via "close".
+    window.setTimeout(function () { openBtn.focus(); }, 0);
+  }
+
+  openBtn.addEventListener("click", openDialog);
+
+  // Primary action: capture (safe default receives focus on open).
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    closeDialog();
+  });
+  // Secondary action: file later — same safe close, no data committed.
+  laterBtn.addEventListener("click", function () { closeDialog(); });
+
+  // Return focus to the trigger whenever the dialog closes (Esc included).
+  dialog.addEventListener("close", function () {
+    window.setTimeout(function () { openBtn.focus(); }, 0);
+  });
+
+  // Chip toggles (project / tag) with aria-pressed.
+  var chips = dialog.querySelectorAll("[data-chip]");
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var pressed = chip.getAttribute("aria-pressed") === "true";
+      chip.setAttribute("aria-pressed", pressed ? "false" : "true");
+    });
+  });
+
+  // Global search shortcut hint: Cmd/Ctrl+K focuses the search field.
+  var searchInput = document.getElementById("global-search");
+  document.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && (event.key === "k" || event.key === "K")) {
+      event.preventDefault();
+      if (searchInput) searchInput.focus();
+    }
+  });
+  var searchForm = document.getElementById("search-form");
+  searchForm.addEventListener("submit", function (event) { event.preventDefault(); });
+
+  /* ---- Collapsible / resizable sidebar (S7) ---- */
+  var shell=document.getElementById("app-shell");
+  var handle=document.getElementById("sidebar-handle");
+  var sideToggle=document.getElementById("sidebar-toggle");
+  var sideLabel=document.getElementById("sidebar-toggle-label");
+  var sidebarWidth=244, sidebarCompact=false;
+  function clampW(w){return Math.max(208,Math.min(320,w));}
+  function applyWidth(w){
+    sidebarWidth=clampW(Math.round(w));
+    if(!sidebarCompact) shell.style.setProperty("--rail-w",sidebarWidth+"px");
+    handle.setAttribute("aria-valuenow",sidebarCompact?72:sidebarWidth);
+    handle.setAttribute("aria-valuetext",(sidebarCompact?72:sidebarWidth)+" pixels");
+  }
+  function setCompact(compact){
+    sidebarCompact=compact;
+    shell.classList.toggle("shell--compact",compact);
+    if(compact){shell.style.removeProperty("--rail-w");}
+    else{shell.style.setProperty("--rail-w",sidebarWidth+"px");}
+    sideToggle.setAttribute("aria-expanded",compact?"false":"true");
+    sideToggle.setAttribute("aria-label",compact?"Expand sidebar":"Collapse sidebar");
+    sideLabel.textContent=compact?"Expand":"Collapse";
+    handle.setAttribute("aria-valuenow",compact?72:sidebarWidth);
+    handle.setAttribute("aria-valuetext",(compact?72:sidebarWidth)+" pixels");
+  }
+  sideToggle.addEventListener("click",function(){setCompact(!sidebarCompact);});
+  var dragState=null;
+  handle.addEventListener("pointerdown",function(e){
+    if(sidebarCompact) return;
+    dragState={x:e.clientX,w:sidebarWidth};
+    handle.setPointerCapture(e.pointerId);
+    shell.classList.add("is-dragging");
+    e.preventDefault();
+  });
+  handle.addEventListener("pointermove",function(e){
+    if(!dragState) return;
+    applyWidth(dragState.w+(e.clientX-dragState.x));
+  });
+  function endDrag(){dragState=null;shell.classList.remove("is-dragging");}
+  handle.addEventListener("pointerup",endDrag);
+  handle.addEventListener("pointercancel",endDrag);
+  handle.addEventListener("dblclick",function(){applyWidth(244);});
+  handle.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();applyWidth(244);}
+    else if(e.key==="ArrowLeft"){e.preventDefault();applyWidth(sidebarWidth-16);}
+    else if(e.key==="ArrowRight"){e.preventDefault();applyWidth(sidebarWidth+16);}
+  });
+  applyWidth(244);
+  /* ---- Floating music toggle (visual only, S11 pattern) ---- */
+  var musicBtn=document.getElementById("music-toggle");
+  var musicStatus=document.getElementById("music-status");
+  var musicOn=false, musicTimer=null;
+  function setMusic(on){
+    musicOn=on;
+    musicBtn.setAttribute("aria-pressed",on?"true":"false");
+    musicBtn.setAttribute("aria-label",on?"Background music on. Press M to mute":"Background music off. Press M to turn on");
+    musicStatus.textContent=on?"Background music on \u00b7 M to mute":"Background music off";
+    musicStatus.hidden=false;
+    musicBtn.classList.remove("pop");
+    void musicBtn.offsetWidth;
+    musicBtn.classList.add("pop");
+    if(musicTimer) window.clearTimeout(musicTimer);
+    musicTimer=window.setTimeout(function(){musicStatus.hidden=true;},2600);
+  }
+  musicBtn.addEventListener("click",function(){setMusic(!musicOn);});
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    if(e.key!=="m"&&e.key!=="M") return;
+    var t=e.target;
+    if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
+    setMusic(!musicOn);
+  });
+  // Task checkboxes: native toggle drives CSS :has() done state.
+  // Keep one example of the accessible name in sync for screen readers.
+  var tasks = document.querySelectorAll(".task input[type='checkbox']");
+  tasks.forEach(function (box) {
+    box.addEventListener("change", function () {
+      box.setAttribute("aria-checked", box.checked ? "true" : "false");
+    });
+    box.setAttribute("aria-checked", box.checked ? "true" : "false");
+  });
+})();
+</script>
+</body>
+</html>

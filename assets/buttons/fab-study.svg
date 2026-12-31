@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="Study FAB — gold plate with ink bolt">
+
+    <path d="M38 8L62 18L68 44L56 66L28 70L8 54L8 24Z" fill="#0a0a0a" transform="translate(3 4)"/>
+    <path d="M34 4L58 14L64 40L52 62L24 66L4 50L4 20Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+    <path d="M38 14L22 38H34L30 58L50 32H38Z" fill="#b00010" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="miter"/>
+</svg>

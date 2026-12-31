@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Speech bubble note">
+
+  <path d="M16 18L22 8H74L86 16L84 52L72 62H56L38 86L34 62H22L10 54L12 28Z" fill="#f5f1e8" transform="translate(5 5)"/>
+  <path d="M16 18L22 8H74L86 16L84 52L72 62H56L38 86L34 62H22L10 54L12 28Z" fill="#0a0a0a"/>
+  <path d="M54 16v22a8 8 0 11-6-7.6V20l14-4v20a8 8 0 11-6-7.6V23z" fill="#ffffff"/>
+</svg>

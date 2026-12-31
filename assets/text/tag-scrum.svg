@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="34" viewBox="0 0 96 34" role="img" aria-label="SCRUM">
+
+  <path d="M34 12H90L96 22L90 32H12L6 22Z" fill="#0a0a0a"/>
+  <path d="M30 7H86L92 17L86 27H8L2 17Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  
+  <g transform="translate(44 17) skewX(-8) translate(-44 -17)">
+    <text x="44" y="23.48" text-anchor="middle" font-family="'Courier New',monospace" font-size="18" font-weight="900" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="2" stroke-linejoin="miter" paint-order="stroke fill" letter-spacing="0.5">SCRUM</text>
+  </g>
+</svg>

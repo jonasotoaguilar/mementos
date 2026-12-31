@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64" role="img" aria-label="Primary skew plate — red, white text">
+
+    <path d="M26 11H228L216 63H14Z" fill="#0a0a0a"/>
+    <path d="M20 6H222L210 58H8Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+    <path d="M22 12H214" stroke="#f5f1e8" stroke-width="2" opacity=".55"/>
+</svg>

@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Icon v2 artboard</title>
+<style>
+  :root{
+    --ink:#0a0a0a; --paper:#f5f1e8; --white:#ffffff; --red:#e60012; --red-deep:#b00010;
+    --cyan:#35ddf0; --gold:#ffd23f; --meta-paper:#5a5752; --meta-ink:#b8b4ab;
+    --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:28px 40px 44px}
+  .head{display:flex;gap:18px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:16px}
+  .letter{flex:0 0 auto;width:74px;height:74px;display:grid;place-items:center;background:var(--red);color:var(--white);
+    border:3px solid var(--paper);box-shadow:5px 5px 0 var(--paper);font-family:var(--display);font-size:44px;line-height:1;transform:rotate(-4deg) skewX(-6deg)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 6px}
+  h1{font-family:var(--display);font-size:54px;line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white);text-shadow:3px 3px 0 var(--red)}
+  .intro{max-width:780px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+  .intro b{color:var(--white)}
+  .rule-note{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(1.2deg)}
+  .rule-note b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+  .rule-note p{margin:0;font-size:13px;line-height:1.45}
+  h2.sec{font-family:var(--display);font-size:24px;letter-spacing:.05em;text-transform:uppercase;margin:26px 0 12px;display:flex;align-items:center;gap:10px;color:var(--paper)}
+  h2.sec::after{content:"";flex:1;height:2px;background:var(--red);transform:skewX(-24deg)}
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+  .plate{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center}
+  .plate.dark{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:6px 6px 0 var(--gold)}
+  .plate svg.big{width:260px;height:260px}
+  .plate img.hero-img{width:260px;height:260px;object-fit:cover;border:2px solid var(--ink)}
+  .plate .cap{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-paper)}
+  .plate.dark .cap{color:var(--meta-ink)}
+  .lockups{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .lockup{display:flex;align-items:center;gap:12px;justify-content:center}
+  .lockup svg.mark{width:46px;height:46px;flex:0 0 auto}
+  .lockup .word{font-family:var(--display);font-size:34px;letter-spacing:.06em;text-transform:uppercase;line-height:1;transform:rotate(-2deg)}
+  .lockup .word em{font-family:var(--serif);font-style:italic;text-transform:none;font-size:.85em;color:var(--red-deep)}
+  .plate.dark .lockup .word{color:var(--white)}
+  .plate.dark .lockup .word em{color:var(--gold)}
+  .variants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:14px;display:flex;flex-direction:column;gap:10px}
+  .card:nth-child(2n){box-shadow:6px 6px 0 var(--gold)}
+  .card-top{display:flex;align-items:baseline;gap:8px}
+  .card-top .n{font-family:var(--display);font-size:24px;color:var(--red-deep);line-height:1}
+  .card-top h3{font-family:var(--display);font-size:19px;letter-spacing:.05em;text-transform:uppercase;margin:0;line-height:1}
+  .tag{margin-left:auto;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:3px 7px}
+  .tag.gold{background:var(--gold);color:var(--ink)}
+  .icon-stage{height:190px;display:grid;place-items:center;border:2px solid var(--ink);background:var(--ink);position:relative;overflow:hidden}
+  .icon-stage.light{background:var(--paper)}
+  .icon-stage svg.icon{width:140px;height:140px}
+  .card p{margin:0;font-size:13px;line-height:1.45}
+  .fav-row{display:flex;align-items:flex-end;gap:22px}
+  .fav-row .size span{display:block;text-align:center}
+  .safe-wrap{position:relative;width:150px;height:150px}
+  .safe-wrap svg{width:150px;height:150px;display:block}
+  .safe-zone{position:absolute;inset:10%;border:3px dashed var(--cyan);border-radius:50%;pointer-events:none}
+  .safe-zone::before,.safe-zone::after{content:"";position:absolute;background:var(--cyan)}
+  .safe-zone::before{left:50%;top:-6px;bottom:-6px;width:2px}
+  .safe-zone::after{top:50%;left:-6px;right:-6px;height:2px}
+  .sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:22px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:18px}
+  .size{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper)}
+  .size svg{display:block}
+  .surfaces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .tile{min-height:150px;border:2px solid var(--ink);padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--ink);background:var(--paper)}
+  .tile svg{width:64px;height:64px}
+  .tile .cap{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .tile.on-ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+  .tile.on-red{background:var(--red);color:var(--white)}
+  .tile.on-gold{background:var(--gold);color:var(--ink)}
+  .tile.on-subway{background:var(--ink);color:var(--paper);border-color:var(--paper);position:relative;overflow:hidden;padding:0;justify-content:flex-end}
+  .tile.on-subway img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  .tile.on-subway .scrim{position:absolute;inset:0;background:rgba(10,10,10,.45)}
+  .tile.on-subway svg,.tile.on-subway .cap{position:relative;z-index:1}
+  .tile.on-subway .cap{background:var(--ink);color:var(--paper);padding:3px 8px;margin-bottom:10px}
+  .mocks{display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:stretch}
+  .rail{width:72px;background:var(--ink);border:2px solid var(--paper);box-shadow:5px 5px 0 var(--red);display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0;color:var(--paper)}
+  .rail svg{width:40px;height:40px}
+  .rail .dot{width:10px;height:10px;background:var(--red-deep);transform:rotate(45deg)}
+  .rail .dot.on{background:var(--gold)}
+  .rail .cap{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--meta-ink);text-align:center;padding:0 4px}
+  .mobile{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--gold);display:flex;flex-direction:column}
+  .mobile-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:3px solid var(--ink)}
+  .mobile-head svg{width:36px;height:36px}
+  .mobile-head .word{font-family:var(--display);font-size:26px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+  .mobile-head .word em{font-family:var(--serif);font-style:italic;text-transform:none;font-size:.85em;color:var(--red-deep)}
+  .mobile-body{padding:14px 16px;font-size:13.5px}
+  .mobile-body b{font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--red-deep)}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rule{background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:14px}
+  .rule h3{font-family:var(--display);font-size:18px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px;color:var(--red-deep)}
+  .rule ul{margin:0;padding-left:18px;font-size:13.5px}
+  .rule li{margin-bottom:5px}
+  .foot{margin-top:24px;border-top:2px solid var(--red);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+  .sr-note{font-size:13px;color:var(--meta-ink)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="head">
+    <div class="letter" aria-hidden="true">M</div>
+    <div>
+      <p class="kicker">Mementos · Brand icon Mk II · 2026-12-31</p>
+      <h1>Mementos Mark, Mk II</h1>
+      <p class="intro">The evolved <b>M-Burst</b>: a <b>red cut-corner tile</b> with an <b>ink/red diagonal split</b>, a <b>halftone corner</b> and <b>concentric ring arcs</b> bleeding off the top-right edge. On it sits a chunky, slanted cream <b>M</b> with a hard ink offset shadow, and the <b>gold 4-point spark</b> between its legs — the memento spark. It reads as a letter at 16px, as a brand at 512px, and carries the sharp plate-plus-spark language without copying any game asset.</p>
+    </div>
+    <div class="rule-note">
+      <b>Primary mark</b>
+      <p>Primary Mk II on the red tile is the default. Minimum size 16px (32px for maskable); clear space = 25% of the tile on every side. The gold spark is the only gold element.</p>
+    </div>
+  </header>
+
+  <h2 class="sec">Primary lockups</h2>
+  <div class="hero">
+    <div class="plate">
+      <svg viewBox="0 0 512 512" class="big" role="img" aria-label="Mementos Mk II primary icon, vector">
+
+  <defs>
+    <clipPath id="v10-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v10-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v10-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v10-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+
+      <span class="cap">Vector primary · mementos-icon-v2.svg · 260px</span>
+    </div>
+    <div class="plate">
+      <img class="hero-img" src="../../assets/icon/mementos-icon-v2-hero-512.png" width="260" height="260" alt="Generated raster hero of the Mementos Mk II icon: red cut-corner tile, cream slanted M and gold spark">
+      <span class="cap">Raster hero · downsized from 1254px master · 512px</span>
+    </div>
+  </div>
+  <div class="lockups">
+    <div class="plate dark">
+      <div class="lockup"><svg viewBox="0 0 512 512" class="mark" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v11-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v11-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v11-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v11-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span class="word">Mementos<em>.</em></span></div>
+      <span class="cap">Horizontal lockup · on ink</span>
+    </div>
+    <div class="plate">
+      <div class="lockup"><svg viewBox="0 0 512 512" class="mark" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v12-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v12-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v12-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v12-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span class="word">Mementos<em>.</em></span></div>
+      <span class="cap">Horizontal lockup · on paper</span>
+    </div>
+  </div>
+
+  <h2 class="sec">Variants</h2>
+  <div class="variants">
+    <article class="card">
+      <div class="card-top"><span class="n">01</span><h3>Primary</h3><span class="tag gold">Default</span></div>
+      <div class="icon-stage"><svg viewBox="0 0 512 512" class="icon" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v13-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v13-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v13-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v13-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+</div>
+      <p>Red cut-corner tile, ink/red diagonal split, halftone corner, ring arcs, cream M with hard ink offset shadow and gold spark. Use everywhere: app icon, wordmark, mobile header, collapsed rail, favicon source.</p>
+    </article>
+    <article class="card">
+      <div class="card-top"><span class="n">02</span><h3>Ink</h3></div>
+      <div class="icon-stage"><svg viewBox="0 0 512 512" class="icon" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v14-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v14-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#f5f1e8"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#e60012"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v14-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#b00010"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v14-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#e60012" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#e60012" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#e60012" stroke="#e60012" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+</div>
+      <p>Ink tile with paper outline, red arcs and red shadow M under the cream letter. Use on dark photographic fields, red surfaces and large splash tiles where the red primary would clash.</p>
+    </article>
+    <article class="card">
+      <div class="card-top"><span class="n">03</span><h3>Paper</h3></div>
+      <div class="icon-stage light"><svg viewBox="0 0 512 512" class="icon" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v15-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v15-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#e60012"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v15-tile)">
+    <path d="M484 310V484H276Z" fill="#e60012"/>
+    
+    <path d="M28 28H204L28 238Z" fill="url(#v15-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#e60012" stroke="#e60012" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#e60012" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+</div>
+      <p>Paper tile with ink outline, red halftone dots and red shadow M. Use on light editorial surfaces, documents, stamps and print where a full-bleed red tile is too loud.</p>
+    </article>
+    <article class="card">
+      <div class="card-top"><span class="n">04</span><h3>Mono ink</h3></div>
+      <div class="icon-stage light"><svg viewBox="0 0 512 512" class="icon" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v16-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v16-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#f5f1e8"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#f5f1e8"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v16-tile)">
+    <path d="M484 310V484H276Z" fill="#0a0a0a"/>
+    
+    
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#f5f1e8" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#f5f1e8" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#f5f1e8" stroke="#f5f1e8" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+</div>
+      <p>Single-ink version: ink tile, paper ring arcs and halftone, white spark. Use for one-colour reproduction — fax/print, engraving, embossing and restricted brand partners.</p>
+    </article>
+    <article class="card">
+      <div class="card-top"><span class="n">05</span><h3>Favicon</h3><span class="tag">Simplified</span></div>
+      <div class="icon-stage light"><div class="fav-row"><div class="size"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true" focusable="false">
+
+  <path d="M56 56H12L4 48V4H48L56 12Z" fill="#0a0a0a"/>
+  <path d="M4 4H48L56 12V56H12L4 48Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <g clip-path="none">
+    <path d="M-2 48L40 16L60 20V30L26 60Z" fill="#0a0a0a"/>
+  </g>
+  <g transform="translate(12 5) scale(0.104) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="20" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M33 38L35 43L40 45L35 47L33 52L31 47L26 45L31 43Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="2"/>
+</svg>
+<span>16</span></div><div class="size"><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" focusable="false">
+
+  <path d="M56 56H12L4 48V4H48L56 12Z" fill="#0a0a0a"/>
+  <path d="M4 4H48L56 12V56H12L4 48Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <g clip-path="none">
+    <path d="M-2 48L40 16L60 20V30L26 60Z" fill="#0a0a0a"/>
+  </g>
+  <g transform="translate(12 5) scale(0.104) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="20" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M33 38L35 43L40 45L35 47L33 52L31 47L26 45L31 43Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="2"/>
+</svg>
+<span>32</span></div><div class="size"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+
+  <path d="M56 56H12L4 48V4H48L56 12Z" fill="#0a0a0a"/>
+  <path d="M4 4H48L56 12V56H12L4 48Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <g clip-path="none">
+    <path d="M-2 48L40 16L60 20V30L26 60Z" fill="#0a0a0a"/>
+  </g>
+  <g transform="translate(12 5) scale(0.104) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="20" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M33 38L35 43L40 45L35 47L33 52L31 47L26 45L31 43Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="2"/>
+</svg>
+<span>64</span></div></div></div>
+      <p>Simplified master redrawn for tiny sizes: bolder cuts, no halftone, spark kept. Shown at true 16 / 32 / 64px. Ships as PNG set plus favicon.ico (16 + 32 entries).</p>
+    </article>
+    <article class="card">
+      <div class="card-top"><span class="n">06</span><h3>Maskable</h3><span class="tag gold">Safe zone</span></div>
+      <div class="icon-stage"><div class="safe-wrap"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <rect width="512" height="512" fill="#0a0a0a"/>
+  <g clip-path="none">
+    <circle cx="256" cy="256" r="236" fill="none" stroke="#e60012" stroke-width="16"/>
+    <circle cx="256" cy="256" r="196" fill="none" stroke="#b00010" stroke-width="10"/>
+  </g>
+  <defs><pattern id="v17-mht" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="4" fill="#f5f1e8" opacity=".35"/></pattern></defs>
+  <rect x="0" y="392" width="512" height="120" fill="url(#v17-mht)" opacity=".6"/>
+  <g transform="translate(106 104) scale(0.615)">
+    <g>
+  <defs>
+    <clipPath id="v17-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v17-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v17-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v17-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/></g>
+  </g>
+</svg>
+<div class="safe-zone" aria-hidden="true"></div></div></div>
+      <p>Full-bleed ink background with the mark centred inside the dashed safe-zone circle (80% diameter). Android adaptive masks crop the corners — keep all critical art inside the circle; never below 32px.</p>
+    </article>
+  </div>
+
+  <h2 class="sec">Size ladder</h2>
+  <div class="sizes"><div class="size"><svg viewBox="0 0 512 512" width="16" height="16" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v1-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v1-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v1-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v1-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>16px</span></div>
+<div class="size"><svg viewBox="0 0 512 512" width="24" height="24" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v2-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v2-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v2-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v2-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>24px</span></div>
+<div class="size"><svg viewBox="0 0 512 512" width="32" height="32" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v3-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v3-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v3-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v3-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>32px</span></div>
+<div class="size"><svg viewBox="0 0 512 512" width="48" height="48" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v4-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v4-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v4-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v4-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>48px</span></div>
+<div class="size"><svg viewBox="0 0 512 512" width="64" height="64" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v5-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v5-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v5-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v5-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>64px</span></div>
+<div class="size"><svg viewBox="0 0 512 512" width="96" height="96" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v6-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v6-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v6-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v6-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>96px</span></div>
+<div class="size"><svg viewBox="0 0 512 512" width="128" height="128" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v7-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v7-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v7-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v7-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>128px</span></div>
+<div class="size"><svg viewBox="0 0 512 512" width="192" height="192" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v8-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v8-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v8-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v8-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>192px</span></div>
+<div class="size"><svg viewBox="0 0 512 512" width="256" height="256" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v9-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v9-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v9-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v9-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span>256px</span></div></div>
+  <p class="sr-note">Primary mark from 16px (browser tab) to 256px (install splash sources). Below 16px the mark stops reading as an M.</p>
+
+  <h2 class="sec">Surfaces &amp; in-context mocks</h2>
+  <div class="surfaces">
+    <div class="tile on-ink"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v21-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v21-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v21-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v21-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span class="cap">On ink · primary</span></div>
+    <div class="tile on-red"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v22-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v22-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#f5f1e8"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#e60012"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v22-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#b00010"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v22-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#e60012" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#e60012" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#e60012" stroke="#e60012" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span class="cap">On red · ink variant</span></div>
+    <div class="tile on-subway"><img class="bg" src="../../assets/backgrounds/bg-today-subway.png" alt="" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v23-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v23-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v23-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v23-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span class="cap">On subway photo · primary</span></div>
+    <div class="tile"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v24-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v24-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v24-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v24-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span class="cap">On paper · primary</span></div>
+    <div class="tile on-gold"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v25-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v25-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#f5f1e8"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#e60012"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v25-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#b00010"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v25-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#e60012" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#e60012" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#e60012" stroke="#e60012" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span class="cap">On gold · ink variant</span></div>
+  </div>
+  <div class="mocks" style="margin-top:18px">
+    <div class="rail" aria-label="Mock collapsed sidebar rail, 72 pixels wide">
+      <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v26-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v26-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v26-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v26-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+
+      <span class="dot on" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span>
+      <span class="cap">Rail · 72px</span>
+    </div>
+    <div class="mobile">
+      <div class="mobile-head"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="v27-tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="v27-ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#v27-tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#v27-ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+<span class="word">Mementos<em>.</em></span></div>
+      <div class="mobile-body"><b>Today</b> — mobile header lockup: 36px primary mark plus display wordmark on paper. The mark carries the header before any photo background loads, and stays legible over the subway artwork thanks to its ink outline and offset shadow.</div>
+    </div>
+  </div>
+
+  <h2 class="sec">Usage rules</h2>
+  <div class="rules">
+    <div class="rule">
+      <h3>Do</h3>
+      <ul>
+        <li>Keep clear space of <b>25% of the tile</b> on every side — nothing enters it.</li>
+        <li>Minimum size <b>16px</b> for the primary mark, <b>32px</b> for maskable.</li>
+        <li>Use the <b>ink variant on dark/photo surfaces</b> and the <b>paper variant on light surfaces</b> when the red tile fights the field.</li>
+        <li>Keep the <b>gold spark as the only gold element</b> — it is the memento spark, never a separate decoration.</li>
+      </ul>
+    </div>
+    <div class="rule">
+      <h3>Don&rsquo;t</h3>
+      <ul>
+        <li><b>Never stretch</b> the tile or the M; scale proportionally only.</li>
+        <li>Never place the <b>primary on red</b> without the ink outline doing the separation — on a red field use the ink variant instead.</li>
+        <li>Don&rsquo;t recolour the spark, drop the M&rsquo;s hard offset shadow, or remove the ink border on paper.</li>
+        <li>Don&rsquo;t use the spark/star alone as the brand — the M is the mark; the spark is only its accent.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Assets: assets/icon/mementos-icon-v2.svg · -ink.svg · -paper.svg · -mono.svg · -favicon.svg · -maskable.svg · PNG set + favicon.ico</span>
+    <span>Inline SVG/CSS · local images only · no external URLs · 2026-12-31</span>
+  </footer>
+</div>
+</body>
+</html>

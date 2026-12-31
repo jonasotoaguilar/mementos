@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Final design: Inbox</title>
+<style>
+  :root{--ink:#0A0A0A;--paper:#F5F1E8;--white:#fff;--red:#E60012;--red-deep:#B00010;--cyan:#35DDF0;--gold:#FFD23F;--meta-paper:#5A5752;--meta-ink:#B8B4AB;--display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:"Courier New",ui-monospace,monospace;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font:15px/1.5 var(--body)}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:24px 40px 40px}
+  .head{display:flex;gap:16px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:12px}
+  .badge{flex:0 0 auto;width:64px;height:64px;display:grid;place-items:center;background:var(--red);color:#fff;border:3px solid var(--paper);box-shadow:4px 4px 0 var(--paper);font:40px/1 var(--display);transform:rotate(-3deg)}
+  .kicker{font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 4px}
+  h1{font:clamp(30px,3.6vw,48px)/.95 var(--display);text-transform:uppercase;margin:0;color:#fff;text-shadow:3px 3px 0 var(--red)}
+  .intro{max-width:780px;margin:8px 0 0;color:var(--meta-ink);font-size:14px}.intro b{color:#fff}
+  .moves{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0}
+  .moves li{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:5px 10px;font:13px var(--display);letter-spacing:.05em;text-transform:uppercase}
+  .desk{position:relative;width:1360px;height:700px;margin:0 auto;background:var(--ink);border:2px solid var(--paper);box-shadow:8px 8px 0 var(--red);overflow:hidden}
+  .rings{position:absolute;inset:0;background:var(--ink);pointer-events:none;overflow:hidden}
+  .rings::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(24deg,transparent 0 28%,rgba(230,0,18,.75) 28% 30%,transparent 30% 100%),
+    linear-gradient(-38deg,transparent 0 52%,rgba(245,241,232,.5) 52% 53.2%,transparent 53.2% 100%),
+    linear-gradient(112deg,transparent 0 62%,rgba(230,0,18,.6) 62% 63.4%,transparent 63.4% 100%)}
+  .rings::after{content:"";position:absolute;right:-10px;bottom:-14px;width:200px;height:130px;color:var(--paper);opacity:.26;background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:8px 8px}
+  .phone .rings::after{width:150px;height:100px;opacity:.22}
+  .rail{position:absolute;left:0;top:0;bottom:0;width:220px;padding:16px 12px;background:var(--ink);z-index:4;display:flex;flex-direction:column}
+  .wm{font:22px var(--display);text-transform:uppercase;color:#fff;display:flex;gap:6px;align-items:center;margin:0 0 16px;transform:rotate(-2deg)}
+  .wm svg{width:26px;height:26px}
+  .rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rail a{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:6px 10px;color:var(--paper);text-decoration:none;font:21px var(--display);text-transform:uppercase;transform:rotate(-1.4deg)}
+  .rail a[aria-current]{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--paper);transform:rotate(-2.5deg) translateX(4px)}
+  .rail .n{font:12px var(--mono)}
+  .strip{position:absolute;left:236px;right:20px;top:14px;height:40px;background:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);display:flex;align-items:center;gap:12px;padding:0 12px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.5deg);z-index:5;white-space:nowrap;overflow:hidden}
+  .strip .lv{margin-left:auto;background:var(--gold);color:var(--ink);padding:2px 6px;font-weight:700}
+  .panel{position:absolute;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.5);padding:12px 14px;z-index:3;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .panel.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}.panel.red{background:var(--red-deep);color:#fff;border-color:var(--ink)}
+  .panel h2,.panel h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;margin:0}
+  .k{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red-deep);margin:0 0 4px}.panel.ink .k,.panel.red .k{color:var(--gold)}
+  .p-main{left:236px;top:66px;width:660px;height:404px;transform:rotate(-.6deg)}
+  .p-main h2{font-size:32px;line-height:.95}.p-main h2 em{font-family:var(--serif);font-style:italic;color:var(--red-deep)}
+  .p-main .sub{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);margin:4px 0 10px}
+  .cap-row{display:flex;align-items:center;gap:10px;background:var(--white);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:8px 10px;margin-bottom:8px;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+  .cap-row.sel{background:var(--red);color:#fff;border-color:var(--ink)}
+  .cap-row.sel .m,.cap-row.sel .src{color:#fff}.cap-row.sel .tag{background:var(--ink);color:var(--paper)}
+  .cap-row .body{min-width:0;flex:1}
+  .cap-row .t{margin:0;font-size:14px;font-weight:600;line-height:1.3}
+  .cap-row .m{font:10px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--meta-paper);margin:3px 0 0}
+  .cap-row .src{font:700 10px var(--mono);letter-spacing:.07em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:2px 6px;white-space:nowrap}
+  .cap-row .tag{font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);padding:2px 6px;white-space:nowrap}
+  .p-side{left:912px;top:66px;width:428px;height:300px;transform:rotate(.7deg)}
+  .p-side h3{font-size:20px;margin-bottom:6px}.p-side p{margin:0;font-size:13px;line-height:1.5}
+  .p-side .quote{margin:8px 0 0;font-size:14px;line-height:1.45}
+  .p-side .sug{border-top:2px solid rgba(245,241,232,.35);margin-top:10px;padding-top:8px;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--meta-ink)}
+  .p-side .sug b{color:var(--gold);font-weight:700}
+  .p-match{left:236px;top:486px;width:660px;height:192px;transform:rotate(.5deg)}
+  .p-match h3{font-size:18px;margin-bottom:6px}
+  .match-row{display:flex;justify-content:space-between;gap:10px;border-top:2px solid var(--ink);padding:7px 0;font-size:13px}
+  .match-row b{font-family:var(--display);font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+  .p-actions{left:912px;top:382px;width:428px;height:296px;transform:rotate(-.5deg)}
+  .p-actions h3{font-size:18px;margin-bottom:8px}
+  .act{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 13px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:14px var(--display);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+  .btn.red{background:var(--red);color:#fff}.btn.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+  .p-actions p{margin:10px 0 0;font-size:12px;color:var(--meta-paper);line-height:1.45}
+  .lower{display:flex;gap:22px;margin-top:22px;align-items:flex-start}
+  .phone{flex:0 0 auto;width:390px;height:640px;background:var(--ink);border:2px solid var(--paper);box-shadow:6px 6px 0 var(--red);position:relative;overflow:hidden;color:var(--paper)}
+  
+  .ph-strip{position:relative;z-index:2;margin:10px 12px 0;background:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);display:flex;align-items:center;gap:8px;padding:5px 8px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.6deg)}
+  .ph-strip .brand{display:flex;align-items:center;gap:5px;font:16px var(--display);color:#fff}.ph-strip .brand svg{width:20px;height:20px}
+  .ph-strip .cap-btn{margin-left:auto;width:44px;height:44px;background:var(--red);color:#fff;border:2px solid var(--paper);font:22px var(--display);display:grid;place-items:center}
+  .ph-strip .lv{margin-left:auto;background:var(--gold);color:var(--ink);padding:2px 5px;font-weight:700}
+  .ph-body{position:relative;z-index:2;padding:12px 12px 132px;height:calc(100% - 58px);overflow:hidden}
+  .ph-body h2{font:30px var(--display);text-transform:uppercase;margin:0 0 2px;color:#fff}.ph-body h2 em{font-family:var(--serif);font-style:italic;color:var(--gold)}
+  .ph-body .sub{font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--meta-ink);margin:0 0 8px}
+  .card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:9px 10px;margin-bottom:8px;transform:rotate(-.6deg)}
+  .card.sel{background:var(--red);color:#fff}
+  .card .t{margin:0;font-size:13px;font-weight:600;line-height:1.3}.card .m{font:10px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--meta-paper);margin:3px 0 0}
+  .card.sel .m{color:#fff}
+  .m-nav{position:absolute;left:0;right:0;bottom:0;height:80px;z-index:5;color:var(--ink);--fx:119px}
+  .m-nav::before{content:"";position:absolute;inset:0;background:var(--paper);border-radius:28px 28px 0 0;z-index:0;pointer-events:none;
+    -webkit-mask:radial-gradient(circle 34px at var(--fx) 0px,transparent 33.5px,#000 34px);
+    mask:radial-gradient(circle 36px at var(--fx) 0px,transparent 35.5px,#000 36px)}
+  .m-nav ul{list-style:none;margin:0;padding:0 6px;display:grid;height:100%;grid-template-columns:1fr 1fr 74px 1fr 1fr;position:relative;z-index:2}
+  .m-nav li{display:flex;position:relative}
+  .m-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);text-decoration:none;font:11px var(--display);letter-spacing:.06em;text-transform:uppercase;background:transparent;border:0;position:relative;min-height:48px}
+  .m-item svg{width:24px;height:24px;position:relative;z-index:4;color:var(--ink)}
+  .m-item .lbl{position:relative;z-index:4;background:var(--paper)}
+  .m-item .badge{position:absolute;top:10px;right:calc(50% - 30px);z-index:5;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;font-weight:700;padding:0 5px;line-height:1.5}
+  .m-item.is-focus{background:transparent}
+  .m-item.is-focus .lbl{color:var(--red-deep);background:var(--paper);padding:2px 4px;transform:translateY(14px);font-size:13px;font-weight:700;letter-spacing:.04em}
+  .m-item.is-focus svg{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:56px;height:56px;padding:16px;border-radius:50%;background:var(--red);color:#fff;border:0;box-shadow:none;z-index:5;box-sizing:border-box}
+  .notes{flex:1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:16px 18px}
+  .notes h2{font:22px var(--display);text-transform:uppercase;margin:0 0 4px}.notes p,.notes li{font-size:13px;line-height:1.5}
+  .notes ul{margin:0 0 10px;padding-left:18px}
+  .foot{margin-top:20px;border-top:2px solid var(--red);padding-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--meta-ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="brand-mark" viewBox="0 0 64 64"><path d="M6 6H48L58 16V58H16L6 48Z" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/><path d="M15 49V18h9l8 12 8-12h9v31h-9V31l-8 12-8-12v18z" fill="#F5F1E8"/><path d="M32 46.5l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#FFD23F" stroke="#0A0A0A" stroke-width="1.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.7 6.9 7.4.4-5.7 4.7 1.8 7.2L12 16.7l-6.2 4 1.8-7.2L1.9 8.8l7.4-.4z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 5h18v11h-6l-1.5-2.5h-3L9 16H3zM3 16v3h18v-3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 3.5h7V21H4zM13 3.5h7V21h-7zM11 3.5v17.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M5 3.5h10l4 4V20.5H5zM15 3.5v4h4M8.5 12h7M8.5 15.5h5"/></symbol>
+</defs></svg>
+<div class="sheet">
+  <header class="head">
+    <div class="badge" aria-hidden="true">IN</div>
+    <div>
+      <p class="kicker">Mementos · Final design — views · 2026-12-28</p>
+      <h1>Inbox</h1>
+      <p class="intro"><b>Capture first, organize later.</b> Titleless captures from web, PWA, CLI and agents land as tilted paper strips over the HUD canvas. Select a capture to preview it in the ink inspector, then file it into a project, tag or template — nothing forces a category at capture time.</p>
+    </div>
+  </header>
+  <ul class="moves"><li>Capture strips with source stamps</li><li>Selected strip turns red</li><li>Ink inspector previews full text</li><li>Mobile: Inbox focused in pill nav</li></ul>
+
+  <section class="desk" aria-label="Desktop Inbox mockup">
+    <div class="rings" aria-hidden="true"></div>
+    <aside class="rail" aria-label="Sidebar">
+      <p class="wm"><svg aria-hidden="true"><use href="#brand-mark"/></svg>Mementos</p>
+      <nav aria-label="Primary"><ul>
+        <li><a href="#today">Today <span class="n">3</span></a></li>
+        <li><a href="#inbox" aria-current="page">Inbox <span class="n">3</span></a></li>
+        <li><a href="#notes">Notes</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#study">Study <span class="n">12</span></a></li>
+        <li><a href="#calendar">Calendar</a></li>
+        <li><a href="#profile">Profile</a></li>
+      </ul></nav>
+    </aside>
+    <div class="strip" aria-hidden="true"><span>12/28 Monday</span><span>|</span><span>Inbox · 3 captures</span><span>|</span><span>Synced 2 min</span><span class="lv">LV 12 · Seeker</span></div>
+
+    <section class="panel p-main" aria-label="Inbox captures">
+      <p class="k">Inbox · 3 unprocessed</p>
+      <h2>Inbox<em>.</em></h2>
+      <p class="sub">Capture first — file it whenever</p>
+      <div class="cap-row sel">
+        <span class="src">CLI</span>
+        <div class="body"><p class="t">Chunk overlap 200 tokens feels right for §3</p><p class="m">09:42 · to pi-review notes</p></div>
+        <span class="tag">Selected</span>
+      </div>
+      <div class="cap-row">
+        <span class="src">Quick</span>
+        <div class="body"><p class="t">Ask Mesa about the FTS rebuild timeline</p><p class="m">09:12 · untitled · unfiled</p></div>
+        <span class="tag">Untitled</span>
+      </div>
+      <div class="cap-row">
+        <span class="src">Web</span>
+        <div class="body"><p class="t">Semantic diff for reviews — worth testing after lexical baseline?</p><p class="m">Yesterday 21:07 · #idea</p></div>
+        <span class="tag">Idea</span>
+      </div>
+    </section>
+
+    <aside class="panel ink p-side" aria-label="Selected capture">
+      <p class="k">Selected capture · CLI</p>
+      <h3>Preview</h3>
+      <p class="quote">“Chunk overlap 200 tokens feels right for §3 — measure the rebuild time before locking it.”</p>
+      <p class="sug">Suggested matches<br><b>pi-review</b> · Incremental indexing · Thesis §3<br>Captured 09:42 · local draft synced</p>
+    </aside>
+
+    <section class="panel p-match" aria-label="Suggested filing">
+      <h3>Where it could go</h3>
+      <div class="match-row"><b>Incremental indexing</b><span>pi-review · rev 14</span></div>
+      <div class="match-row"><b>Thesis §3 — related work</b><span>Education · note</span></div>
+      <div class="match-row"><b>New ticket</b><span>Promote to task / ticket</span></div>
+    </section>
+
+    <section class="panel p-actions" aria-label="Triage actions">
+      <h3>File this capture</h3>
+      <div class="act">
+        <button class="btn red" type="button">File to pi-review</button>
+        <button class="btn" type="button">Add tag</button>
+        <button class="btn ink" type="button">Apply template</button>
+        <button class="btn" type="button">Promote to ticket</button>
+        <button class="btn" type="button">Trash</button>
+      </div>
+      <p>Bulk selection shows an ink bar with a red count plate. Failed offline captures offer Retry or Delete local — never silent loss.</p>
+    </section>
+  </section>
+
+  <div class="lower">
+    <div class="phone" role="group" aria-label="Mobile Inbox mockup with the designed Mementos pill navbar, Inbox focused">
+      <div class="rings" aria-hidden="true"></div>
+      <div class="ph-strip"><span class="brand"><svg aria-hidden="true"><use href="#brand-mark"/></svg>Mementos<i>.</i></span><span class="lv">LV 12</span></div>
+      <div class="ph-body">
+        <h2>Inbox<em>.</em></h2>
+        <p class="sub">3 captures · synced 2 min</p>
+        <div class="card sel"><p class="t">Chunk overlap 200 tokens feels right for §3</p><p class="m">CLI · 09:42 · selected</p></div>
+        <div class="card"><p class="t">Ask Mesa about the FTS rebuild timeline</p><p class="m">Quick capture · 09:12</p></div>
+        <div class="card"><p class="t">Semantic diff for reviews — worth testing?</p><p class="m">Web · yesterday 21:07 · #idea</p></div>
+        <div class="card" style="box-shadow:3px 3px 0 var(--gold);transform:rotate(.6deg)"><p class="t">File selected → pi-review · Incremental indexing</p><p class="m">Tap to triage or swipe later</p></div>
+      </div>
+      <nav class="m-nav" aria-label="Primary">
+        <ul>
+          <li><a class="m-item" href="#today"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="lbl">Today</span></a></li>
+          <li><a class="m-item is-focus" href="#inbox" aria-current="page"><svg aria-hidden="true"><use href="#i-inbox"/></svg><span class="lbl">Inbox</span></a></li>
+          <li><button class="m-item" type="button" aria-label="Open sections menu"><svg aria-hidden="true"><use href="#i-grid"/></svg><span class="lbl">Menu</span></button></li>
+          <li><a class="m-item" href="#study"><svg aria-hidden="true"><use href="#i-book"/></svg><span class="lbl">Study</span></a></li>
+          <li><a class="m-item" href="#notes"><svg aria-hidden="true"><use href="#i-note"/></svg><span class="lbl">Notes</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <aside class="notes">
+      <h2>Options in this view</h2>
+      <ul>
+        <li><b>Capture sources:</b> web, PWA quick capture, CLI and agents all land here with a source stamp.</li>
+        <li><b>Triage actions:</b> file to project, add tag, apply template, promote to ticket (P2) or trash — single or bulk.</li>
+        <li><b>States:</b> Inbox zero, selection active, bulk action pending, offline capture failed with Retry / Delete local.</li>
+      </ul>
+      <h2>Accessibility</h2>
+      <p>Selected row is red with white text (4.80:1) and an explicit “Selected” label, never color alone. Buttons are ≥40px desktop; mobile targets ≥44px; nav labels sit on ink (17.56:1); reduced-motion respected.</p>
+    </aside>
+  </div>
+  <footer class="foot"><span>Mementos · Final design — Inbox</span><span>Desktop 1360×700 · Mobile 390×640 · 2026-12-28 Monday</span></footer>
+</div>
+</body>
+</html>

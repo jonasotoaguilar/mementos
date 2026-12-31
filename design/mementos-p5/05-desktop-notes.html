@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Notes · Incremental indexing · 28 Dec 2026</title>
+<style>
+:root{
+  --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF;
+  --red:#E60012; --red-deep:#B00010; --cyan:#35DDF0; --gold:#FFD23F;
+  --meta-on-paper:#5A5752; --meta-on-ink:#B8B4AB;
+  --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(0.2,0.9,0.25,1);
+  --rail-w:244px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--body);font-size:15px;line-height:1.6;color:var(--ink);background:var(--ink);min-height:100vh}
+::selection{background:var(--cyan);color:var(--ink)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:60;background:var(--paper);color:var(--ink);font-weight:700;padding:10px 16px;border:2px solid var(--ink);text-decoration:none}
+.skip-link:focus{top:12px}
+/* Shell */
+.shell{display:grid;min-height:100vh;grid-template-columns:var(--rail-w) minmax(0,1fr) 300px;grid-template-rows:60px minmax(0,1fr);grid-template-areas:"rail top top" "rail main aside";background:var(--ink);transition:grid-template-columns .2s var(--ease)}
+.shell.is-dragging{transition:none!important}
+.shell--compact{--rail-w:72px}
+/* Rail (same behaviour as 01-desktop-today.html) */
+.rail{grid-area:rail;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;min-height:0;border-right:2px solid var(--paper);overflow-y:auto;position:relative}
+.rail-halftone{position:absolute;right:0;top:88px;width:56px;height:56px;color:var(--red);opacity:.85;pointer-events:none;background-image:radial-gradient(circle,currentColor 1.3px,transparent 1.5px);background-size:7px 7px}
+.wordmark{padding:20px 20px 6px;position:relative}
+.wordmark-row{display:flex;align-items:flex-start;gap:8px}
+.wordmark h2{font-family:var(--display);font-size:31px;line-height:.95;letter-spacing:.02em;text-transform:uppercase;margin:0;color:var(--white);transform:rotate(-2deg);text-shadow:3px 3px 0 var(--red)}
+.wordmark p{margin:7px 0 0;font-family:var(--serif);font-style:italic;font-size:13px;color:var(--meta-on-ink)}
+.sidebar-toggle{margin-left:auto;flex:0 0 auto;min-height:36px;min-width:36px;padding:4px 8px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:var(--ink);color:var(--paper);border:2px solid var(--paper);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sidebar-toggle:hover{background:var(--paper);color:var(--ink)}
+.sidebar-handle{position:absolute;top:0;right:0;bottom:0;width:6px;z-index:5;cursor:ew-resize;touch-action:none;background:transparent}
+.sidebar-handle:hover,.sidebar-handle:focus-visible{background:var(--cyan)}
+.shell--compact .sidebar-handle{display:none}
+.shell--compact .nav-label,.shell--compact .nav-link .count,.shell--compact .rail-group,.shell--compact .wordmark p,.shell--compact .sync-label,.shell--compact .account-text,.shell--compact .settings-link,.shell--compact .rail-halftone{display:none}
+.shell--compact .wordmark{padding:20px 8px 6px}
+.shell--compact .wordmark-row{flex-direction:column;align-items:center;gap:10px}
+.shell--compact .wordmark h2{font-size:17px}
+.shell--compact .sidebar-toggle{margin-left:0;padding:4px}
+.shell--compact .sidebar-toggle .toggle-label{display:none}
+.shell--compact .rail nav{padding:14px 10px 0}
+.shell--compact .nav-link{justify-content:center;padding:8px 4px}
+.shell--compact .rail-footer{padding:16px 10px}
+.shell--compact .sync-state{justify-content:center;margin-bottom:10px}
+.shell--compact .account{justify-content:center}
+.rail nav{padding:14px 14px 0}
+.nav-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nav-link{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px 8px 16px;color:var(--paper);text-decoration:none;font-family:var(--display);font-size:18px;letter-spacing:.06em;text-transform:uppercase;position:relative;transition:background .12s var(--ease),transform .12s var(--ease)}
+.nav-link .count{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:700;border:2px solid var(--paper);padding:0 6px;line-height:1.6;background:var(--ink)}
+.nav-link:hover{background:var(--white);color:var(--ink);transform:translateX(2px)}
+.nav-link:hover .count{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.nav-link--active{background:var(--red);color:var(--white);transform:rotate(-1.5deg);box-shadow:4px 4px 0 var(--paper);margin:2px 4px 2px 0}
+.nav-link--active .count{background:var(--ink);border-color:var(--white);color:var(--white)}
+.nav-icon{width:20px;height:20px;flex:0 0 auto}
+.rail-group{padding:22px 20px 0}
+.rail-group h3{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-on-ink);margin:0 0 8px}
+.tree{list-style:none;margin:0;padding:0}
+.tree > li > a,.tree .tree-sub a{display:flex;align-items:center;gap:9px;min-height:40px;padding:6px 4px;color:var(--paper);text-decoration:none;font-family:var(--mono);font-size:14px}
+.tree a:hover{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.tree-sub{list-style:none;margin:0 0 0 20px;padding:0;border-left:2px solid var(--meta-on-ink)}
+.tree-sub a{padding-left:12px}
+.proj-dot{width:10px;height:10px;background:var(--red);flex:0 0 auto;transform:rotate(45deg)}
+.proj-dot--gold{background:var(--gold)}
+.rail-footer{margin-top:auto;padding:20px;border-top:2px solid var(--paper);position:relative}
+.sync-state{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;color:var(--meta-on-ink);margin:0 0 14px;text-transform:uppercase}
+.sync-dot{width:10px;height:10px;background:var(--cyan);flex:0 0 auto}
+.account{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;background:var(--paper);color:var(--ink);border:2px solid var(--paper);font-family:var(--display);font-size:17px;transform:rotate(-2deg)}
+.account-name{font-weight:700;color:var(--white);line-height:1.25}
+.account-sub{font-size:12px;color:var(--meta-on-ink);line-height:1.3}
+.settings-link{margin-left:auto;color:var(--paper);font-size:13px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--red);padding:4px 2px;min-height:36px;display:inline-flex;align-items:center}
+.settings-link:hover{color:var(--cyan)}
+/* Top bar */
+.topbar{grid-area:top;background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:16px;padding:8px 20px 8px 24px;border-bottom:2px solid var(--paper)}
+.search-plate{flex:1;max-width:560px}
+.search-plate form{margin:0}
+.search-field{display:flex;align-items:center;gap:10px;background:var(--paper);border:2px solid var(--paper);padding:0 6px 0 14px;min-height:44px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.search-field label{font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap}
+.search-field input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink)}
+.search-field input:focus{outline:none}
+.search-field:focus-within{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.search-field .sr-only{color:var(--ink)}
+.kbd-hint{font-family:var(--mono);font-size:12px;font-weight:700;background:var(--ink);color:var(--paper);padding:3px 8px;border:2px solid var(--ink);white-space:nowrap}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:14px}
+.slash{width:34px;height:14px;background:var(--red);transform:skewX(-24deg);flex:0 0 auto}
+.btn{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-size:17px;min-height:44px;padding:9px 20px;cursor:pointer;border:2px solid var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s var(--ease),box-shadow .12s var(--ease),background .12s var(--ease)}
+.btn--primary{background:var(--red);color:var(--white);transform:skewX(-6deg);box-shadow:4px 4px 0 var(--paper);border-color:var(--red)}
+.btn--primary > span{transform:skewX(6deg);display:inline-flex;align-items:center;gap:8px}
+.btn--primary:hover{background:var(--red-deep);transform:skewX(-6deg) translate(1px,1px);box-shadow:3px 3px 0 var(--paper)}
+.btn--secondary{background:var(--paper);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn--secondary:hover{background:var(--white);transform:translate(1px,1px);box-shadow:3px 3px 0 var(--ink)}
+.capture-arrow{color:var(--white);font-family:var(--mono);font-size:15px}
+/* Canvas */
+.canvas{grid-area:main;background:var(--ink);padding:22px 22px 26px;min-width:0;overflow-y:auto;background-image:radial-gradient(circle,var(--red) 1.1px,transparent 1.4px);background-size:26px 26px}
+/* Note tabs strip */
+.note-tabs{display:flex;align-items:flex-end;gap:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:6px 4px 0;max-width:1100px;margin:0 auto;scrollbar-width:thin}
+.note-tab{display:inline-flex;align-items:stretch;flex:0 0 auto;margin-right:-10px;transform:rotate(-1.6deg);transform-origin:bottom left;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.note-tab:nth-child(2){transform:rotate(1.2deg)}
+.note-tab:nth-child(3){transform:rotate(-.8deg)}
+.note-tab:nth-child(4){transform:rotate(1.6deg)}
+.note-tab--active{background:var(--red);color:var(--white);transform:rotate(-2deg)!important;z-index:2;box-shadow:4px 4px 0 var(--paper)}
+.tab-main{font:inherit;font-weight:700;font-size:13px;min-height:44px;padding:10px 6px 12px 18px;background:transparent;border:0;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tab-close{min-width:36px;min-height:44px;padding:6px 10px;background:transparent;border:0;color:inherit;cursor:pointer;font-family:var(--mono);font-size:15px;font-weight:700;line-height:1}
+.tab-close:hover{background:var(--ink);color:var(--paper)}
+.note-tab--active .tab-close:hover{background:var(--ink);color:var(--white)}
+.unsaved-dot{width:9px;height:9px;background:var(--gold);border:2px solid var(--ink);flex:0 0 auto;display:inline-block}
+.note-tab--active .unsaved-dot{border-color:var(--white)}
+.new-tab{flex:0 0 auto;margin-left:18px;margin-bottom:2px;min-height:44px;padding:8px 16px;font-family:var(--display);font-size:15px;letter-spacing:.05em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:2px dashed var(--paper);cursor:pointer}
+.new-tab:hover{background:var(--paper);color:var(--ink)}
+/* Paper sheet */
+.sheet{background:var(--paper);color:var(--ink);max-width:1100px;margin:0 auto;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);padding:22px 28px 28px;position:relative}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red-deep);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";height:2px;width:64px;background:var(--red);transform:skewX(-24deg)}
+.note-head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.note-head-text{flex:1;min-width:240px}
+h1.note-title{font-family:var(--display);font-size:44px;line-height:.98;letter-spacing:.01em;text-transform:uppercase;margin:0;transform:rotate(-1deg);transform-origin:left center}
+.meta-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.proj-chip{font-family:var(--mono);font-size:12px;font-weight:700;background:var(--gold);color:var(--ink);border:2px solid var(--ink);padding:2px 9px;text-transform:uppercase}
+.meta-mono{font-family:var(--mono);font-size:12px;color:var(--meta-on-paper);text-transform:uppercase}
+.saved-state{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink)}
+.saved-state .dot{color:var(--red-deep)}
+.icon-actions{display:flex;gap:10px;flex:0 0 auto}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;cursor:pointer;background:var(--white);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:18px}
+.icon-btn:hover{background:var(--gold)}
+.icon-btn[aria-pressed="true"]{background:var(--ink);color:var(--gold)}
+.icon-btn.small{width:40px;height:40px;font-size:15px}
+/* Segmented plates */
+.mode-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:3px solid var(--ink)}
+.mode-label{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-on-paper)}
+.segmented{display:inline-flex;flex-wrap:wrap;gap:0}
+.seg-btn{font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform:uppercase;min-height:44px;padding:9px 18px;cursor:pointer;background:var(--paper);color:var(--ink);border:2px solid var(--ink);margin-left:-2px;transform:skewX(-6deg);position:relative;transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)}
+.seg-btn:first-child{margin-left:0}
+.seg-btn > span{display:inline-block;transform:skewX(6deg)}
+.seg-btn:hover{background:var(--white)}
+.seg-btn[aria-selected="true"]{background:var(--red);color:var(--white);z-index:1;transform:skewX(-6deg) rotate(-1.2deg);box-shadow:3px 3px 0 var(--ink)}
+.mode-hint{font-family:var(--mono);font-size:12px;color:var(--meta-on-paper)}
+/* Editor area */
+.editor-region{margin-top:18px;border:2px solid var(--ink);background:var(--white);color:var(--ink);box-shadow:5px 5px 0 var(--ink);min-height:430px;position:relative}
+.panes{display:grid;grid-template-columns:1fr 1fr;min-height:430px}
+.panes.mode-source{grid-template-columns:1fr}
+.panes.mode-preview,.panes.mode-reading{grid-template-columns:1fr}
+.pane-source{background:#FBF9F4;color:var(--ink);border-right:2px solid var(--ink);display:flex;flex-direction:column;min-width:0}
+.panes.mode-source .pane-source,.panes.mode-preview .pane-preview,.panes.mode-reading .pane-preview{border-right:0}
+.panes.mode-source .pane-preview{display:none}
+.panes.mode-preview .pane-source,.panes.mode-reading .pane-source{display:none}
+.pane-head{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.pane-head .pane-file{margin-left:auto;color:var(--meta-on-ink);text-transform:none;letter-spacing:0}
+.source-text{font-family:var(--mono);font-size:13.5px;line-height:1.75;padding:16px 18px;margin:0;white-space:pre-wrap;word-break:break-word;color:var(--ink);flex:1;overflow:auto}
+.pane-preview{background:var(--white);color:var(--ink);min-width:0}
+.preview-body{padding:20px 26px 26px;max-width:68ch}
+.panes.mode-reading .preview-body,.panes.mode-preview .preview-body{margin:0 auto}
+.preview-body h2{font-family:var(--display);font-size:28px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 10px;line-height:1.05}
+.preview-body h3{font-family:var(--display);font-size:20px;text-transform:uppercase;letter-spacing:.04em;margin:22px 0 8px}
+.preview-body p{margin:0 0 12px;font-size:15px;line-height:1.65}
+.preview-body ul{margin:0 0 14px;padding-left:22px}
+.preview-body li{margin-bottom:7px;line-height:1.5}
+.preview-body code{font-family:var(--mono);font-size:13px;background:var(--paper);border:1px solid var(--ink);padding:0 5px;color:var(--ink)}
+.wiki-link{display:inline-flex;align-items:center;min-height:28px;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--red-deep);background:var(--paper);border:2px solid var(--ink);padding:1px 9px;text-decoration:none}
+.wiki-link:hover{background:var(--gold);color:var(--ink)}
+.callout{border:2px solid var(--ink);border-left:8px solid var(--red);background:var(--paper);color:var(--ink);padding:12px 16px;margin:0 0 16px}
+.callout strong{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--red-deep);margin-bottom:4px}
+.callout p{margin:0}
+.code-block{border:2px solid var(--ink);background:var(--ink);color:var(--paper);margin:0 0 16px;box-shadow:4px 4px 0 var(--red)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:2px solid var(--paper);font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.copy-btn{margin-left:auto;min-height:36px;padding:5px 12px;cursor:pointer;background:var(--paper);color:var(--ink);border:2px solid var(--paper);font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase}
+.copy-btn:hover{background:var(--cyan);color:var(--ink)}
+.code-block pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;color:var(--paper)}
+.check-list{list-style:none;margin:0 0 16px;padding:0;border-top:2px solid var(--ink)}
+.check-list li{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;border-bottom:2px solid var(--ink);font-size:15px}
+.check-list input{width:20px;height:20px;flex:0 0 auto;margin-top:2px;accent-color:var(--ink)}
+.check-list .done-text{text-decoration:line-through;color:var(--meta-on-paper)}
+.status-line{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--meta-on-paper);text-transform:uppercase}
+.reading-note{display:none;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--red-deep);text-transform:uppercase;margin-top:10px}
+.sheet:has(.panes.mode-reading) .reading-note{display:block}
+/* Skeleton */
+.skeleton{padding:22px 26px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.skeleton[hidden]{display:none}
+.skel-bar{height:22px;background:var(--ink);border:2px solid var(--ink)}
+.skel-bar--title{height:44px;grid-column:1/-1}
+.skel-bar--red{background:var(--red)}
+.skel-card{border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:16px;display:grid;gap:10px}
+.skel-card .skel-bar{background:var(--ink)}
+.skel-card .skel-bar--light{background:#CFC9B8;border-color:#CFC9B8}
+@media (prefers-reduced-motion: no-preference){
+  .shell .sheet{animation:sheet-in .32s var(--ease)}
+  @keyframes sheet-in{from{transform:translateY(8px);opacity:.5}to{transform:none;opacity:1}}
+  .content-swap{animation:swap-in .19s var(--ease)}
+  @keyframes swap-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+  .skeleton .skel-bar,.skeleton .skel-card{animation:skel-pulse 1.4s ease-in-out infinite}
+  @keyframes skel-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .music-toggle.pop{animation:music-pop .24s var(--ease)}
+  @keyframes music-pop{0%{transform:scale(.94)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+}
+/* Inspector */
+.inspector{grid-area:aside;background:var(--ink);color:var(--paper);border-left:2px solid var(--paper);padding:20px 20px 96px;overflow-y:auto;min-height:0}
+.inspector h2{font-family:var(--display);font-size:22px;letter-spacing:.05em;text-transform:uppercase;color:var(--white);margin:0 0 4px;transform:rotate(-1deg);transform-origin:left center;text-shadow:3px 3px 0 var(--red)}
+.insp-eyebrow{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-on-ink);margin:0 0 10px}
+.insp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.insp-tab{font-family:var(--display);font-size:14px;letter-spacing:.05em;text-transform:uppercase;min-height:40px;padding:7px 12px;cursor:pointer;background:var(--ink);color:var(--paper);border:2px solid var(--paper);transform:rotate(-1deg)}
+.insp-tab:hover{background:var(--white);color:var(--ink)}
+.insp-tab[aria-selected="true"]{background:var(--red);color:var(--white);border-color:var(--red);transform:rotate(-1.5deg);box-shadow:3px 3px 0 var(--paper)}
+.prop-list{margin:0;display:grid;gap:0}
+.prop-list dt{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--meta-on-ink);margin-top:14px}
+.prop-list dd{margin:3px 0 0;font-weight:600;color:var(--paper);line-height:1.45}
+.prop-list dd.mono{font-family:var(--mono);font-size:13px;font-weight:400}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag-chip{font-family:var(--mono);font-size:12px;border:2px solid var(--paper);padding:2px 8px;color:var(--paper)}
+.insp-panel h3{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin:0 0 10px}
+.insp-panel ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.insp-panel li{border:2px solid var(--paper);padding:10px 12px;background:var(--ink)}
+.insp-panel li a{color:var(--paper);font-weight:600;text-decoration:none}
+.insp-panel li a:hover{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.insp-meta{display:block;font-family:var(--mono);font-size:12px;color:var(--meta-on-ink);margin-top:3px}
+.outline-link{display:block;color:var(--paper);text-decoration:none;font-weight:600;padding:8px 4px;border-bottom:2px solid #2b2b2b;min-height:40px}
+.outline-link:hover{color:var(--cyan)}
+.outline-link.lvl2{padding-left:22px;font-weight:400;font-size:14px}
+.inspector-foot{font-family:var(--mono);font-size:12px;color:var(--meta-on-ink);line-height:1.6;border-top:2px solid var(--paper);padding-top:12px;margin-top:22px}
+/* Music toggle */
+.music-toggle{position:fixed;right:24px;bottom:24px;z-index:40;width:48px;height:48px;display:grid;place-items:center;cursor:pointer;background:var(--ink);color:var(--paper);border:2px solid var(--paper);box-shadow:4px 4px 0 var(--red);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.music-toggle[aria-pressed="true"]{background:var(--red);color:var(--white)}
+.music-toggle .music-key{position:absolute;right:4px;bottom:3px;font-family:var(--mono);font-size:10px;font-weight:700;background:var(--paper);color:var(--ink);padding:0 4px;border:1px solid var(--ink);line-height:1.4}
+.music-status{position:fixed;right:24px;bottom:84px;z-index:40;max-width:260px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:var(--mono);font-size:12px;font-weight:700;padding:8px 12px;text-transform:uppercase}
+.music-status[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media (max-width:1100px){
+  .shell{grid-template-columns:224px minmax(0,1fr);grid-template-areas:"rail top" "rail main" "aside aside"}
+  .inspector{border-left:0;border-top:2px solid var(--paper)}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to note editor</a>
+
+<div class="shell" id="app-shell">
+
+  <!-- ===== Left rail ===== -->
+  <aside class="rail" id="workspace-rail" aria-label="Workspace">
+    <div class="rail-halftone" aria-hidden="true"></div>
+    <div class="wordmark">
+      <div class="wordmark-row">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" focusable="false" style="width:26px;height:26px;margin-top:2px;flex:0 0 auto"><polygon points="13,1 16,9 25,6 18,13 24,20 15,18 13,25 11,18 2,20 8,13 1,6 10,9" fill="#FFD23F" stroke="#F5F1E8" stroke-width="1.5"/></svg>
+        <h2>Mementos</h2>
+        <button class="sidebar-toggle" type="button" id="sidebar-toggle" aria-expanded="true" aria-label="Collapse sidebar" aria-controls="workspace-rail"><span class="toggle-label" id="sidebar-toggle-label">Collapse</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M9 2 L4 7 L9 12" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+      </div>
+      <p>notes · tickets · study</p>
+    </div>
+
+    <nav aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#main" aria-label="Today" title="Today"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><polygon points="10,1 12,7 19,7 13.5,11 15.5,18 10,14 4.5,18 6.5,11 1,7 8,7" fill="currentColor"/></svg><span class="nav-label">Today</span></a></li>
+        <li><a class="nav-link" href="#main" aria-label="Inbox, 3 unprocessed" title="Inbox"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 5h16v11H2z M2 10h5l2 3h2l2-3h5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Inbox</span><span class="count" aria-hidden="true">3</span></a></li>
+        <li><a class="nav-link nav-link--active" href="#main" aria-current="page" aria-label="Notes" title="Notes"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 2h9l3 3v13H4z M13 2v3h3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Notes</span></a></li>
+        <li><a class="nav-link" href="#main" aria-label="Projects" title="Projects"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 5h6l2 3h8v9H2z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Projects</span></a></li>
+        <li><a class="nav-link" href="#main" aria-label="Knowledge" title="Knowledge"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 3h12v14H4z M7 7h6 M7 10h6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Knowledge</span></a></li>
+        <li><a class="nav-link" href="#main" aria-label="Study, 12 cards due" title="Study"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v14 M10 5C8 3 5 3 3 4v11c2-1 5-1 7 1 2-2 5-2 7-1V4c-2-1-5-1-7 1z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Study</span><span class="count" aria-hidden="true">12</span></a></li>
+        <li><a class="nav-link" href="#main" aria-label="Calendar" title="Calendar"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14v12H3z M3 9h14 M7 3v4 M13 3v4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">Calendar</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="rail-group">
+      <h3 id="collections-h">Collections</h3>
+      <ul class="tree" aria-labelledby="collections-h">
+        <li>
+          <a href="#main"><span class="proj-dot" aria-hidden="true"></span>Development</a>
+          <ul class="tree-sub">
+            <li><a href="#main">pi-review</a></li>
+            <li><a href="#main">Thesis</a></li>
+          </ul>
+        </li>
+        <li><a href="#main"><span class="proj-dot proj-dot--gold" aria-hidden="true"></span>Education</a></li>
+        <li><a href="#main"><span class="proj-dot" aria-hidden="true"></span>Personal</a></li>
+      </ul>
+    </div>
+
+    <div class="rail-footer">
+      <p class="sync-state"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label">Synced 2 min ago</span></p>
+      <div class="account">
+        <span class="avatar" aria-hidden="true">AR</span>
+        <span class="account-text"><span class="account-name">A. Rivera</span><br><span class="account-sub">Developer · Learner</span></span>
+        <a class="settings-link" href="#main">Settings</a>
+      </div>
+    </div>
+    <div class="sidebar-handle" id="sidebar-handle" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="208" aria-valuemax="320" aria-valuenow="244" aria-valuetext="244 pixels" tabindex="0"></div>
+  </aside>
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div class="search-plate" role="search">
+      <form action="#" method="get" id="search-form">
+        <div class="search-field">
+          <label for="global-search">Search</label>
+          <input id="global-search" name="q" type="search" autocomplete="off" placeholder="Notes, projects, cards…" aria-describedby="search-desc">
+          <span class="kbd-hint" aria-hidden="true">⌘K</span>
+          <span class="sr-only" id="search-desc">Press Command K to focus search in the full app.</span>
+        </div>
+      </form>
+    </div>
+    <div class="topbar-actions">
+      <span class="slash" aria-hidden="true"></span>
+      <button class="btn btn--primary" type="button" id="capture-btn"><span>Capture <span class="capture-arrow" aria-hidden="true">→</span></span></button>
+    </div>
+  </header>
+
+  <!-- ===== Center canvas ===== -->
+  <div class="canvas">
+    <main id="main" tabindex="-1" aria-labelledby="note-title">
+      <p class="eyebrow" style="max-width:1100px;margin:0 auto 8px;color:var(--paper)">Notes · Monday 28 Dec 2026</p>
+
+      <!-- Note tabs strip -->
+      <div class="note-tabs" role="tablist" aria-label="Open notes" id="note-tabs">
+        <!-- tabs rendered by JS; static fallback below is replaced -->
+        <div class="note-tab note-tab--active" data-tab="incremental">
+          <button class="tab-main" type="button" role="tab" aria-selected="true" data-note="incremental">Incremental indexing</button>
+          <button class="tab-close" type="button" aria-label="Close Incremental indexing tab" data-close="incremental">×</button>
+        </div>
+        <div class="note-tab" data-tab="fsrs">
+          <button class="tab-main" type="button" role="tab" aria-selected="false" data-note="fsrs"><span class="unsaved-dot" aria-hidden="true"></span>FSRS scheduler</button>
+          <button class="tab-close" type="button" aria-label="Close FSRS scheduler tab" data-close="fsrs">×</button>
+        </div>
+        <div class="note-tab" data-tab="restore">
+          <button class="tab-main" type="button" role="tab" aria-selected="false" data-note="restore">Restore checklist</button>
+          <button class="tab-close" type="button" aria-label="Close Restore checklist tab" data-close="restore">×</button>
+        </div>
+        <button class="new-tab" type="button" id="new-tab-btn" aria-label="Open a new note tab">+ New</button>
+      </div>
+
+      <!-- Paper sheet -->
+      <article class="sheet" aria-labelledby="note-title">
+        <div class="note-head">
+          <div class="note-head-text">
+            <h1 class="note-title" id="note-title">Incremental indexing</h1>
+            <div class="meta-line">
+              <span class="proj-chip" id="note-project">pi-review</span>
+              <span class="meta-mono" id="note-rev">REV 14</span>
+              <span class="saved-state" id="note-saved"><span class="dot" aria-hidden="true">●</span> Saved 14:02</span>
+              <span class="meta-mono" id="note-collection">Development / pi-review</span>
+            </div>
+          </div>
+          <div class="icon-actions">
+            <button class="icon-btn" type="button" id="reload-btn" aria-label="Reload note, show skeleton loading" title="Reload note (show skeleton)">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M17 10a7 7 0 1 1-2-4.9 M17 2v4h-4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+            </button>
+            <button class="icon-btn" type="button" id="fav-btn" aria-pressed="false" aria-label="Favorite this note">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><polygon points="10,1 12,7 19,7 13.5,11 15.5,18 10,14 4.5,18 6.5,11 1,7 8,7" fill="currentColor"/></svg>
+            </button>
+            <button class="icon-btn" type="button" id="note-menu-btn" aria-label="Note options: archive, export, move" aria-haspopup="menu">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="4" r="1.8" fill="currentColor"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/><circle cx="10" cy="16" r="1.8" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="sr-only" id="note-menu-status" role="status"></p>
+
+        <!-- Segmented mode plates -->
+        <div class="mode-row">
+          <span class="mode-label" id="mode-label">View</span>
+          <div class="segmented" role="tablist" aria-labelledby="mode-label" id="mode-tabs">
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="source" tabindex="-1"><span>Source</span></button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="true" data-mode="split" tabindex="0"><span>Split</span></button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="preview" tabindex="-1"><span>Preview</span></button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="reading" tabindex="-1"><span>Reading</span></button>
+          </div>
+          <span class="mode-hint">← → to switch · Split is default</span>
+        </div>
+
+        <!-- Editor region -->
+        <section class="editor-region" id="editor-region" aria-label="Note editor" aria-busy="false">
+          <p class="sr-only" role="status" id="editor-status"></p>
+
+          <div class="skeleton" id="skeleton" hidden aria-hidden="true">
+            <div class="skel-bar skel-bar--title"></div>
+            <div class="skel-bar"></div>
+            <div class="skel-bar skel-bar--red"></div>
+            <div class="skel-card"><div class="skel-bar"></div><div class="skel-bar skel-bar--light"></div><div class="skel-bar skel-bar--light"></div><div class="skel-bar"></div></div>
+            <div class="skel-card"><div class="skel-bar skel-bar--light"></div><div class="skel-bar"></div><div class="skel-bar skel-bar--light"></div></div>
+            <div class="skel-bar"></div>
+            <div class="skel-bar skel-bar--light"></div>
+          </div>
+
+          <div class="panes mode-split" id="panes">
+            <section class="pane-source" aria-label="Source editor">
+              <div class="pane-head">Source <span class="pane-file" id="source-file">incremental-indexing.md</span></div>
+              <pre class="source-text" id="source-text" tabindex="0" aria-label="Markdown source"># Incremental indexing
+
+## Why chunk-then-embed
+Rebuilds stay under a second on the
+pi-review corpus when we embed per chunk
+and only re-embed what changed.
+
+- [x] Hash every chunk before embedding
+- [ ] Backfill the 200-token overlap
+- [ ] Measure stale-index banner lag
+
+> Callout: never trust a full rebuild
+> in the sync path. See [[FSRS scheduler]].
+
+```ts
+const changed = chunks.filter(c =&gt; c.dirty);
+await embed(changed.map(c =&gt; c.text));
+```</pre>
+            </section>
+
+            <section class="pane-preview" aria-label="Rendered preview">
+              <div class="pane-head">Preview <span class="pane-file" id="preview-file">rendered · markdown</span></div>
+              <div class="preview-body" id="preview-body">
+                <h2>Why chunk-then-embed</h2>
+                <p>Rebuilds stay under a second on the pi-review corpus when we embed per chunk and only re-embed what changed. The index banner now refreshes from chunk hashes instead of a full scan.</p>
+                <div class="callout"><strong>Callout · sync path</strong><p>Never trust a full rebuild in the sync path — see the linked note <a class="wiki-link" href="#main">[[FSRS scheduler]]</a> for how review intervals stay honest when data is stale.</p></div>
+                <h3>Checklist</h3>
+                <ul class="check-list">
+                  <li><input type="checkbox" checked id="chk-1"><label for="chk-1"><span class="done-text">Hash every chunk before embedding</span></label></li>
+                  <li><input type="checkbox" id="chk-2"><label for="chk-2">Backfill the 200-token overlap for §3</label></li>
+                  <li><input type="checkbox" id="chk-3"><label for="chk-3">Measure stale-index banner lag after sync</label></li>
+                </ul>
+                <div class="code-block">
+                  <div class="code-head"><span>TypeScript</span><button class="copy-btn" type="button" data-copy="const changed = chunks.filter(c =&gt; c.dirty);&#10;await embed(changed.map(c =&gt; c.text));">Copy</button></div>
+                  <pre><code>const changed = chunks.filter(c =&gt; c.dirty);
+await embed(changed.map(c =&gt; c.text));</code></pre>
+                </div>
+                <div class="code-block">
+                  <div class="code-head"><span>SQL</span><button class="copy-btn" type="button" data-copy="SELECT id, hash FROM chunks WHERE dirty = 1 ORDER BY updated_at;">Copy</button></div>
+                  <pre><code>SELECT id, hash FROM chunks
+WHERE dirty = 1 ORDER BY updated_at;</code></pre>
+                </div>
+                <p>Next step: wire the dirty flag into the pi-review ticket <code>P1 · stale-index banner</code> and re-run the corpus timing capture.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+        <p class="reading-note">Reading mode — editor chrome hidden, rendered note full width.</p>
+
+        <div class="status-line" aria-label="Note status">
+          <span id="status-words">412 words</span>
+          <span id="status-rev">REV 14 · 2.4 KB</span>
+          <span id="status-updated">Updated 14:02 · Mon 28 Dec</span>
+          <span>Autosave on</span>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- ===== Inspector ===== -->
+  <aside class="inspector" aria-labelledby="inspector-heading">
+    <p class="insp-eyebrow">Inspector · incremental-indexing.md</p>
+    <h2 id="inspector-heading">Note context</h2>
+
+    <div class="insp-tabs" role="tablist" aria-label="Inspector sections" id="insp-tabs">
+      <button class="insp-tab" type="button" role="tab" aria-selected="true" data-panel="properties" id="tab-properties">Properties</button>
+      <button class="insp-tab" type="button" role="tab" aria-selected="false" data-panel="outline" id="tab-outline">Outline</button>
+      <button class="insp-tab" type="button" role="tab" aria-selected="false" data-panel="backlinks" id="tab-backlinks">Backlinks</button>
+      <button class="insp-tab" type="button" role="tab" aria-selected="false" data-panel="attachments" id="tab-attachments">Attachments</button>
+      <button class="insp-tab" type="button" role="tab" aria-selected="false" data-panel="history" id="tab-history">History</button>
+    </div>
+
+    <section class="insp-panel" data-panel-body="properties" aria-labelledby="tab-properties">
+      <h3>Properties</h3>
+      <dl class="prop-list">
+        <dt>Project</dt><dd id="prop-project">pi-review</dd>
+        <dt>Collection</dt><dd id="prop-collection">Development</dd>
+        <dt>Tags</dt><dd><span class="tag-row" id="prop-tags"><span class="tag-chip">indexing</span><span class="tag-chip">sync</span><span class="tag-chip">thesis §3</span></span></dd>
+        <dt>Template</dt><dd id="prop-template">Technical note</dd>
+        <dt>Created</dt><dd class="mono" id="prop-created">2026-12-18 · 09:41</dd>
+        <dt>Updated</dt><dd class="mono" id="prop-updated">2026-12-28 · 14:02</dd>
+        <dt>Revision</dt><dd class="mono" id="prop-rev">REV 14</dd>
+      </dl>
+    </section>
+
+    <section class="insp-panel" data-panel-body="outline" aria-labelledby="tab-outline" hidden>
+      <h3>Outline</h3>
+      <nav aria-label="Note outline">
+        <a class="outline-link" href="#main">Why chunk-then-embed</a>
+        <a class="outline-link lvl2" href="#main">Hashing strategy</a>
+        <a class="outline-link lvl2" href="#main">Overlap: 200 tokens</a>
+        <a class="outline-link" href="#main">Checklist</a>
+        <a class="outline-link" href="#main">Next step</a>
+      </nav>
+    </section>
+
+    <section class="insp-panel" data-panel-body="backlinks" aria-labelledby="tab-backlinks" hidden>
+      <h3>Backlinks · 3</h3>
+      <ul>
+        <li><a href="#main">Thesis §3 — indexing approach</a><span class="insp-meta">“chunk-then-embed keeps rebuilds under a second…”</span></li>
+        <li><a href="#main">FSRS scheduler</a><span class="insp-meta">Linked from the sync-path callout</span></li>
+        <li><a href="#main">Restore checklist</a><span class="insp-meta">Step 4 · verify index after restore</span></li>
+      </ul>
+    </section>
+
+    <section class="insp-panel" data-panel-body="attachments" aria-labelledby="tab-attachments" hidden>
+      <h3>Attachments · 2</h3>
+      <ul>
+        <li><a href="#main">index-timing-2026-12-27.png</a><span class="insp-meta">184 KB · screenshot · added 27 Dec</span></li>
+        <li><a href="#main">corpus-hash-sample.csv</a><span class="insp-meta">12 KB · CSV · added 18 Dec</span></li>
+      </ul>
+    </section>
+
+    <section class="insp-panel" data-panel-body="history" aria-labelledby="tab-history" hidden>
+      <h3>History</h3>
+      <ul>
+        <li><span class="insp-meta">REV 14 · 2026-12-28 14:02 · you</span><a href="#main">Added SQL dirty-chunk query</a></li>
+        <li><span class="insp-meta">REV 13 · 2026-12-28 11:47 · you</span><a href="#main">Overlap backfill moved to checklist</a></li>
+        <li><span class="insp-meta">REV 12 · 2026-12-27 21:20 · agent · CLI</span><a href="#main">Synced chunk hashes from pi-review</a></li>
+        <li><span class="insp-meta">REV 11 · 2026-12-18 09:41 · you</span><a href="#main">Created from Technical note template</a></li>
+      </ul>
+    </section>
+
+    <p class="inspector-foot">Properties update with the active tab. History restores never overwrite later revisions.</p>
+  </aside>
+</div>
+
+<p class="music-status" id="music-status" role="status" hidden>Background music off</p>
+<button class="music-toggle" type="button" id="music-toggle" aria-pressed="false" aria-label="Background music off. Press M to turn on" aria-describedby="music-status">
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18V5l10-2v13" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="16.5" cy="16" r="2.8" fill="currentColor"/></svg>
+  <span class="music-key" aria-hidden="true">M</span>
+</button>
+
+<script>
+(function(){
+"use strict";
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Sidebar: collapse + mouse resize ---------- */
+var shell=document.getElementById("app-shell");
+var handle=document.getElementById("sidebar-handle");
+var sideToggle=document.getElementById("sidebar-toggle");
+var sideLabel=document.getElementById("sidebar-toggle-label");
+var sidebarWidth=244, sidebarCompact=false;
+function clampW(w){return Math.max(208,Math.min(320,w));}
+function applyWidth(w){
+  sidebarWidth=clampW(Math.round(w));
+  if(!sidebarCompact) shell.style.setProperty("--rail-w",sidebarWidth+"px");
+  handle.setAttribute("aria-valuenow",sidebarCompact?72:sidebarWidth);
+  handle.setAttribute("aria-valuetext",(sidebarCompact?72:sidebarWidth)+" pixels");
+}
+function setCompact(c){
+  sidebarCompact=c;
+  shell.classList.toggle("shell--compact",c);
+  if(c){shell.style.removeProperty("--rail-w");}else{shell.style.setProperty("--rail-w",sidebarWidth+"px");}
+  sideToggle.setAttribute("aria-expanded",c?"false":"true");
+  sideToggle.setAttribute("aria-label",c?"Expand sidebar":"Collapse sidebar");
+  sideLabel.textContent=c?"Expand":"Collapse";
+  handle.setAttribute("aria-valuenow",c?72:sidebarWidth);
+  handle.setAttribute("aria-valuetext",(c?72:sidebarWidth)+" pixels");
+}
+sideToggle.addEventListener("click",function(){setCompact(!sidebarCompact);});
+var drag=null;
+handle.addEventListener("pointerdown",function(e){
+  if(sidebarCompact) return;
+  drag={x:e.clientX,w:sidebarWidth};
+  handle.setPointerCapture(e.pointerId);
+  shell.classList.add("is-dragging");
+  e.preventDefault();
+});
+handle.addEventListener("pointermove",function(e){if(drag) applyWidth(drag.w+(e.clientX-drag.x));});
+function endDrag(){drag=null;shell.classList.remove("is-dragging");}
+handle.addEventListener("pointerup",endDrag);
+handle.addEventListener("pointercancel",endDrag);
+handle.addEventListener("dblclick",function(){applyWidth(244);});
+handle.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();applyWidth(244);}
+  else if(e.key==="ArrowLeft"){e.preventDefault();applyWidth(sidebarWidth-16);}
+  else if(e.key==="ArrowRight"){e.preventDefault();applyWidth(sidebarWidth+16);}
+});
+applyWidth(244);
+
+/* ---------- Music toggle (visual only) ---------- */
+var musicBtn=document.getElementById("music-toggle");
+var musicStatus=document.getElementById("music-status");
+var musicOn=false,musicTimer=null;
+function setMusic(on){
+  musicOn=on;
+  musicBtn.setAttribute("aria-pressed",on?"true":"false");
+  musicBtn.setAttribute("aria-label",on?"Background music on. Press M to mute":"Background music off. Press M to turn on");
+  musicStatus.textContent=on?"Background music on \u00b7 M to mute":"Background music off";
+  musicStatus.hidden=false;
+  musicBtn.classList.remove("pop"); void musicBtn.offsetWidth; musicBtn.classList.add("pop");
+  if(musicTimer) window.clearTimeout(musicTimer);
+  musicTimer=window.setTimeout(function(){musicStatus.hidden=true;},2600);
+}
+musicBtn.addEventListener("click",function(){setMusic(!musicOn);});
+document.addEventListener("keydown",function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.key!=="m"&&e.key!=="M") return;
+  var t=e.target;
+  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
+  /* note tabs: [ and ] switch tabs (views-and-components keyboard map) */
+  setMusic(!musicOn);
+});
+
+/* ---------- Note data ---------- */
+var NOTES={
+  incremental:{
+    title:"Incremental indexing",project:"pi-review",collection:"Development / pi-review",collectionShort:"Development",
+    rev:"REV 14",saved:"Saved 14:02",unsaved:false,file:"incremental-indexing.md",
+    tags:["indexing","sync","thesis \u00a73"],template:"Technical note",created:"2026-12-18 \u00b7 09:41",updated:"2026-12-28 \u00b7 14:02",
+    words:"412 words",size:"REV 14 \u00b7 2.4 KB",updatedLine:"Updated 14:02 \u00b7 Mon 28 Dec",
+    fav:false,
+    source:"# Incremental indexing\n\n## Why chunk-then-embed\nRebuilds stay under a second on the\npi-review corpus when we embed per chunk\nand only re-embed what changed.\n\n- [x] Hash every chunk before embedding\n- [ ] Backfill the 200-token overlap\n- [ ] Measure stale-index banner lag\n\n> Callout: never trust a full rebuild\n> in the sync path. See [[FSRS scheduler]].\n\n```ts\nconst changed = chunks.filter(c => c.dirty);\nawait embed(changed.map(c => c.text));\n```",
+    preview:'<h2>Why chunk-then-embed</h2><p>Rebuilds stay under a second on the pi-review corpus when we embed per chunk and only re-embed what changed. The index banner now refreshes from chunk hashes instead of a full scan.</p><div class="callout"><strong>Callout \u00b7 sync path</strong><p>Never trust a full rebuild in the sync path \u2014 see the linked note <a class="wiki-link" href="#main">[[FSRS scheduler]]</a> for how review intervals stay honest when data is stale.</p></div><h3>Checklist</h3><ul class="check-list"><li><input type="checkbox" checked id="p-chk-1"><label for="p-chk-1"><span class="done-text">Hash every chunk before embedding</span></label></li><li><input type="checkbox" id="p-chk-2"><label for="p-chk-2">Backfill the 200-token overlap for \u00a73</label></li><li><input type="checkbox" id="p-chk-3"><label for="p-chk-3">Measure stale-index banner lag after sync</label></li></ul><div class="code-block"><div class="code-head"><span>TypeScript</span><button class="copy-btn" type="button" data-copy="const changed = chunks.filter(c =&gt; c.dirty);&amp;#10;await embed(changed.map(c =&gt; c.text));">Copy</button></div><pre><code>const changed = chunks.filter(c =&gt; c.dirty);\nawait embed(changed.map(c =&gt; c.text));</code></pre></div><div class="code-block"><div class="code-head"><span>SQL</span><button class="copy-btn" type="button" data-copy="SELECT id, hash FROM chunks WHERE dirty = 1 ORDER BY updated_at;">Copy</button></div><pre><code>SELECT id, hash FROM chunks\nWHERE dirty = 1 ORDER BY updated_at;</code></pre></div><p>Next step: wire the dirty flag into the pi-review ticket <code>P1 \u00b7 stale-index banner</code> and re-run the corpus timing capture.</p>'
+  },
+  fsrs:{
+    title:"FSRS scheduler",project:"Thesis",collection:"Education / Thesis",collectionShort:"Education",
+    rev:"REV 9",saved:"Unsaved changes",unsaved:true,file:"fsrs-scheduler.md",
+    tags:["fsrs","study","retrievability"],template:"Research note",created:"2026-12-10 \u00b7 20:15",updated:"2026-12-28 \u00b7 13:48",
+    words:"638 words",size:"REV 9 \u00b7 3.1 KB",updatedLine:"Updated 13:48 \u00b7 Mon 28 Dec",
+    fav:true,
+    source:"# FSRS scheduler\n\n## Retrievability decay\nR(t) falls as difficulty rises; the\nscheduler re-times reviews before the\ncurve crosses 0.85.\n\n- [x] Plot decay for 12 due cards\n- [ ] Compare Again vs Hard intervals\n\nSee [[Incremental indexing]] for the\nstale-index caveat.\n\n```ts\nconst next = fsrs.next(card, elapsedDays);\n```",
+    preview:'<h2>Retrievability decay</h2><p>R(t) falls as difficulty rises; the scheduler re-times reviews before the curve crosses 0.85, so the 12 due cards tonight should hold above threshold after one Good rating each.</p><div class="callout"><strong>Callout \u00b7 study block</strong><p>Keep the 14:00 block to FSRS only \u2014 see <a class="wiki-link" href="#main">[[Incremental indexing]]</a> for why stale data must never drive intervals.</p></div><h3>Checklist</h3><ul class="check-list"><li><input type="checkbox" checked id="f-chk-1"><label for="f-chk-1"><span class="done-text">Plot decay for the 12 due cards</span></label></li><li><input type="checkbox" id="f-chk-2"><label for="f-chk-2">Compare Again vs Hard intervals on ch. 3</label></li></ul><div class="code-block"><div class="code-head"><span>TypeScript</span><button class="copy-btn" type="button" data-copy="const next = fsrs.next(card, elapsedDays);">Copy</button></div><pre><code>const next = fsrs.next(card, elapsedDays);</code></pre></div><p>Source: <code>Thesis / Study \u00b7 ch. 3</code> \u2014 est. 9 min for tonight\u2019s session.</p>'
+  },
+  restore:{
+    title:"Restore checklist",project:"pi-review",collection:"Development / pi-review",collectionShort:"Development",
+    rev:"REV 6",saved:"Saved 09:58",unsaved:false,file:"restore-checklist.md",
+    tags:["recovery","sync","ops"],template:"Checklist",created:"2026-12-05 \u00b7 16:30",updated:"2026-12-28 \u00b7 09:58",
+    words:"210 words",size:"REV 6 \u00b7 1.3 KB",updatedLine:"Updated 09:58 \u00b7 Mon 28 Dec",
+    fav:false,
+    source:"# Restore checklist\n\n## After a bad sync\n1. Confirm the last clean backup.\n2. Restore, then rebuild the index.\n3. Verify [[Incremental indexing]].\n\n- [ ] Backup timestamp checked\n- [ ] Index rebuilt and sampled\n\n```sql\nSELECT count(*) FROM chunks;\n```",
+    preview:'<h2>After a bad sync</h2><p>Restore in order and verify before writing anything new. The index rebuild is the step most often skipped \u2014 check it against <a class="wiki-link" href="#main">[[Incremental indexing]]</a>.</p><h3>Checklist</h3><ul class="check-list"><li><input type="checkbox" id="r-chk-1"><label for="r-chk-1">Backup timestamp checked (last clean: 08:40)</label></li><li><input type="checkbox" id="r-chk-2"><label for="r-chk-2">Index rebuilt and chunk count sampled</label></li><li><input type="checkbox" checked id="r-chk-3"><label for="r-chk-3"><span class="done-text">Sync queue drained on this device</span></label></li></ul><div class="code-block"><div class="code-head"><span>SQL</span><button class="copy-btn" type="button" data-copy="SELECT count(*) FROM chunks;">Copy</button></div><pre><code>SELECT count(*) FROM chunks;</code></pre></div><p>Owner: pi-review ops \u00b7 last rehearsed 05 Dec.</p>'
+  }
+};
+var newCounter=0;
+function makeUntitled(){
+  newCounter+=1;
+  var id="untitled-"+newCounter;
+  NOTES[id]={title:"Untitled note "+newCounter,project:"Inbox",collection:"Personal",collectionShort:"Personal",
+    rev:"REV 1",saved:"Unsaved changes",unsaved:true,file:"untitled-"+newCounter+".md",
+    tags:["draft"],template:"General",created:"2026-12-28 \u00b7 14:05",updated:"2026-12-28 \u00b7 14:05",
+    words:"0 words",size:"REV 1 \u00b7 0.1 KB",updatedLine:"Updated 14:05 \u00b7 Mon 28 Dec",fav:false,
+    source:"# Untitled note "+newCounter+"\n\nStart writing\u2026",
+    preview:'<h2>Untitled note '+newCounter+'</h2><p>New draft \u2014 nothing written yet. Switch to Source to start, or type in the full app editor.</p>'};
+  return id;
+}
+var activeNote="incremental";
+var tabsWrap=document.getElementById("note-tabs");
+var newTabBtn=document.getElementById("new-tab-btn");
+
+function el(id){return document.getElementById(id);}
+function swapAnim(node){
+  if(reduced) return;
+  node.classList.remove("content-swap"); void node.offsetWidth; node.classList.add("content-swap");
+}
+function renderNote(id){
+  var n=NOTES[id]; if(!n) return;
+  activeNote=id;
+  document.title="Mementos \u2014 Notes \u00b7 "+n.title+" \u00b7 28 Dec 2026";
+  el("note-title").textContent=n.title;
+  el("note-project").textContent=n.project;
+  el("note-rev").textContent=n.rev;
+  el("note-saved").innerHTML=n.unsaved?'<span class="dot" aria-hidden="true">\u25cf</span> Unsaved changes':'<span class="dot" aria-hidden="true">\u25cf</span> '+n.saved.replace("Saved ","Saved ");
+  el("note-collection").textContent=n.collection;
+  el("source-file").textContent=n.file;
+  el("source-text").textContent=n.source;
+  el("preview-body").innerHTML=n.preview;
+  el("status-words").textContent=n.words;
+  el("status-rev").textContent=n.size;
+  el("status-updated").textContent=n.updatedLine;
+  el("fav-btn").setAttribute("aria-pressed",n.fav?"true":"false");
+  el("fav-btn").setAttribute("aria-label",n.fav?"Remove favorite from this note":"Favorite this note");
+  el("prop-project").textContent=n.project;
+  el("prop-collection").textContent=n.collectionShort;
+  el("prop-template").textContent=n.template;
+  el("prop-created").textContent=n.created;
+  el("prop-updated").textContent=n.updated;
+  el("prop-rev").textContent=n.rev;
+  el("prop-tags").innerHTML=n.tags.map(function(t){return '<span class="tag-chip">'+t+'</span>';}).join("");
+  tabsWrap.querySelectorAll(".note-tab").forEach(function(tab){
+    var on=tab.getAttribute("data-tab")===id;
+    tab.classList.toggle("note-tab--active",on);
+    var main=tab.querySelector(".tab-main");
+    if(main) main.setAttribute("aria-selected",on?"true":"false");
+  });
+  swapAnim(el("panes"));
+}
+function activateTab(id){renderNote(id);}
+tabsWrap.addEventListener("click",function(e){
+  var closeBtn=e.target.closest("[data-close]");
+  if(closeBtn){
+    var id=closeBtn.getAttribute("data-close");
+    var tabs=tabsWrap.querySelectorAll(".note-tab");
+    if(tabs.length<=1) return;
+    var idx=Array.prototype.findIndex.call(tabs,function(t){return t.getAttribute("data-tab")===id;});
+    var wasActive=id===activeNote;
+    var tab=tabs[idx]; if(tab) tab.remove();
+    if(wasActive){
+      var remaining=tabsWrap.querySelectorAll(".note-tab");
+      var next=remaining[Math.min(idx,remaining.length-1)];
+      if(next) activateTab(next.getAttribute("data-tab"));
+    }
+    return;
+  }
+  var main=e.target.closest("[data-note]");
+  if(main) activateTab(main.getAttribute("data-note"));
+});
+el("new-tab-btn").addEventListener("click",function(){
+  var id=makeUntitled();
+  var n=NOTES[id];
+  var div=document.createElement("div");
+  div.className="note-tab"; div.setAttribute("data-tab",id);
+  div.innerHTML='<button class="tab-main" type="button" role="tab" aria-selected="false" data-note="'+id+'"><span class="unsaved-dot" aria-hidden="true"></span>'+n.title+'</button><button class="tab-close" type="button" aria-label="Close '+n.title+' tab" data-close="'+id+'">\u00d7</button>';
+  tabsWrap.insertBefore(div,newTabBtn);
+  activateTab(id);
+});
+/* [ ] switch note tabs */
+document.addEventListener("keydown",function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.key!=="["&&e.key!=="]") return;
+  var t=e.target;
+  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
+  var tabs=Array.prototype.slice.call(tabsWrap.querySelectorAll(".note-tab"));
+  if(tabs.length<2) return;
+  var i=tabs.findIndex(function(x){return x.getAttribute("data-tab")===activeNote;});
+  var j=e.key==="]"?(i+1)%tabs.length:(i-1+tabs.length)%tabs.length;
+  activateTab(tabs[j].getAttribute("data-tab"));
+});
+
+/* ---------- Segmented modes: Source / Split / Preview / Reading ---------- */
+var modeBtns=Array.prototype.slice.call(document.querySelectorAll("#mode-tabs .seg-btn"));
+var panes=el("panes");
+function setMode(mode,focus){
+  modeBtns.forEach(function(b){
+    var on=b.getAttribute("data-mode")===mode;
+    b.setAttribute("aria-selected",on?"true":"false");
+    b.tabIndex=on?0:-1;
+    if(on&&focus) b.focus();
+  });
+  panes.className="panes mode-"+mode;
+  swapAnim(panes);
+}
+modeBtns.forEach(function(b,i){
+  b.addEventListener("click",function(){setMode(b.getAttribute("data-mode"),false);});
+  b.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return;
+    e.preventDefault();
+    var j=e.key==="ArrowRight"?(i+1)%modeBtns.length:(i-1+modeBtns.length)%modeBtns.length;
+    setMode(modeBtns[j].getAttribute("data-mode"),true);
+  });
+});
+
+/* ---------- Skeleton loading + scale-fade reveal ---------- */
+var region=el("editor-region"), skeleton=el("skeleton"), editorStatus=el("editor-status");
+el("reload-btn").addEventListener("click",function(){
+  region.setAttribute("aria-busy","true");
+  editorStatus.textContent="Loading note\u2026";
+  skeleton.hidden=false;
+  panes.style.visibility="hidden";
+  window.setTimeout(function(){
+    skeleton.hidden=true;
+    panes.style.visibility="";
+    region.setAttribute("aria-busy","false");
+    editorStatus.textContent="Note loaded";
+    swapAnim(panes);
+  },reduced?60:820);
+});
+
+/* ---------- Favorite / menu (visual affordances) ---------- */
+el("fav-btn").addEventListener("click",function(){
+  var n=NOTES[activeNote]; if(!n) return;
+  n.fav=!n.fav;
+  el("fav-btn").setAttribute("aria-pressed",n.fav?"true":"false");
+  el("fav-btn").setAttribute("aria-label",n.fav?"Remove favorite from this note":"Favorite this note");
+  swapAnim(el("fav-btn"));
+});
+el("note-menu-btn").addEventListener("click",function(){
+  el("note-menu-status").textContent="Note options: archive, export, or move \u2014 available in the full app menu.";
+});
+
+/* ---------- Inspector tabs ---------- */
+var inspBtns=Array.prototype.slice.call(document.querySelectorAll("#insp-tabs .insp-tab"));
+inspBtns.forEach(function(b){
+  b.addEventListener("click",function(){
+    inspBtns.forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+    document.querySelectorAll("[data-panel-body]").forEach(function(p){
+      p.hidden=p.getAttribute("data-panel-body")!==b.getAttribute("data-panel");
+    });
+  });
+});
+
+/* ---------- Copy buttons (preview code) ---------- */
+document.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-copy]");
+  if(!btn) return;
+  var text=btn.getAttribute("data-copy")||"";
+  function done(){var old=btn.textContent;btn.textContent="Copied";window.setTimeout(function(){btn.textContent=old;},1400);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,done);}
+  else done();
+});
+
+/* ---------- Top bar ---------- */
+el("search-form").addEventListener("submit",function(e){e.preventDefault();});
+document.addEventListener("keydown",function(e){
+  if((e.metaKey||e.ctrlKey)&&(e.key==="k"||e.key==="K")){e.preventDefault();el("global-search").focus();}
+});
+el("capture-btn").addEventListener("click",function(){el("global-search").focus();});
+
+renderNote("incremental");
+})();
+</script>
+</body>
+</html>

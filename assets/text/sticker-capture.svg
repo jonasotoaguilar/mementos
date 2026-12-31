@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="205" height="60" viewBox="0 0 205 60" role="img" aria-label="CAPTURE">
+
+  <path d="M34 12H199L205 35L199 58H12L6 35Z" fill="#0a0a0a"/>
+  <path d="M30 7H195L201 30L195 53H8L2 30Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M171 7L195 7L201 30L179 34Z" fill="#ffd23f" opacity=".95"/><path d="M30 48L145 12" stroke="#ffd23f" stroke-width="3" opacity=".75"/>
+  <g transform="translate(98.5 30) skewX(-8) translate(-98.5 -30)">
+    <text x="98.5" y="40.8" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="30" font-weight="900" fill="#ffffff" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="miter" paint-order="stroke fill" letter-spacing="0.5">CAPTURE</text>
+  </g>
+</svg>

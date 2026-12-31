@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Background proposals (Persona 5–inspired)</title>
+<style>
+  :root{
+    --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF; --red:#E60012; --red-deep:#B00010;
+    --cyan:#35DDF0; --gold:#FFD23F; --meta-paper:#5A5752; --meta-ink:#B8B4AB;
+    --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:28px 40px 44px}
+  .head{display:flex;gap:18px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:16px}
+  .letter{flex:0 0 auto;width:70px;height:70px;display:grid;place-items:center;background:var(--red);color:var(--white);
+    border:3px solid var(--paper);box-shadow:5px 5px 0 var(--paper);font-family:var(--display);font-size:42px;line-height:1;transform:rotate(-4deg) skewX(-6deg)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 6px}
+  h1{font-family:var(--display);font-size:clamp(34px,4.2vw,54px);line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white);text-shadow:3px 3px 0 var(--red)}
+  .intro{max-width:780px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+  .intro b{color:var(--white)}
+  .rule-note{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(1.2deg)}
+  .rule-note b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+  .rule-note p{margin:0;font-size:13px;line-height:1.45}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+  .card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:12px;display:flex;flex-direction:column;gap:10px}
+  .card:nth-child(2n){box-shadow:6px 6px 0 var(--gold)}
+  .card-top{display:flex;align-items:baseline;gap:8px}
+  .card-top .n{font-family:var(--display);font-size:26px;color:var(--red-deep);line-height:1}
+  .card-top h2{font-family:var(--display);font-size:20px;letter-spacing:.05em;text-transform:uppercase;margin:0;line-height:1}
+  .tag{margin-left:auto;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:3px 7px;white-space:nowrap}
+  .tag.gold{background:var(--gold);color:var(--ink)}
+  .preview{position:relative;height:206px;overflow:hidden;border:2px solid var(--ink);background:var(--ink)}
+  .preview .pat{position:absolute;inset:0;pointer-events:none}
+  .sample{position:absolute;left:14px;top:14px;width:calc(100% - 28px);display:flex;flex-direction:column;gap:8px;z-index:2}
+  .mini-panel{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.45);padding:9px 11px}
+  .mini-panel .k{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red-deep);margin:0 0 3px}
+  .mini-panel .t{font-family:var(--display);font-size:19px;letter-spacing:.04em;text-transform:uppercase;line-height:1;margin:0}
+  .mini-panel .s{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);margin:4px 0 0}
+  .mini-strip{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);padding:6px 9px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+  .mini-strip .lv{margin-left:auto;background:var(--gold);color:var(--ink);padding:1px 6px;font-weight:700}
+  .mini-due{background:var(--red-deep);color:var(--white);border:2px solid var(--ink);padding:8px 10px;display:flex;align-items:center;gap:8px;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+  .mini-due b{font-family:var(--display);font-size:28px;line-height:.85}
+  .mini-due span{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+  .desc{margin:0;font-size:13.5px;line-height:1.45}
+  .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  .meta-row span{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;border:1.5px solid var(--ink);padding:2px 6px;background:var(--white)}
+  .meta-row .warn{background:var(--gold)}
+  .recipe{font-family:var(--mono);font-size:11px;line-height:1.45;color:var(--meta-paper);margin:0;border-top:1.5px solid var(--ink);padding-top:8px;overflow-wrap:anywhere}
+  /* --- 01 red rings on ink (current final proposal) --- */
+  .pat-rings{background:repeating-radial-gradient(circle at 66% 46%,transparent 0 30px,rgba(230,0,18,.62) 30px 37px,transparent 37px 68px)}
+  /* --- 02 halftone diagonal split --- */
+  .pat-split{background:var(--ink)}
+  .pat-split::before{content:"";position:absolute;inset:0;background:linear-gradient(104deg,transparent 0 20%,var(--red) 20% 66%,transparent 66% 100%)}
+  .pat-split::after{content:"";position:absolute;right:-20px;top:-20px;width:180px;height:120px;color:var(--paper);opacity:.35;
+    background-image:radial-gradient(circle,currentColor 1.5px,transparent 1.8px);background-size:8px 8px}
+  /* --- 03 mementos depth contours --- */
+  .pat-depth{background:var(--ink)}
+  .pat-depth::before{content:"";position:absolute;inset:-30%;background:
+    repeating-radial-gradient(circle at 52% 56%,transparent 0 44px,rgba(230,0,18,.5) 44px 48px,transparent 48px 88px)}
+  .pat-depth::after{content:"";position:absolute;inset:0;background:
+    repeating-linear-gradient(45deg,transparent 0 26px,rgba(245,241,232,.09) 26px 28px,transparent 28px 54px),
+    radial-gradient(circle at 52% 56%,rgba(230,0,18,.22) 0 90px,transparent 130px)}
+  /* --- 04 p5 chevron corners --- */
+  .pat-chevron{background:var(--ink)}
+  .pat-chevron::before,.pat-chevron::after{content:"";position:absolute;width:150px;height:110px;
+    background:repeating-linear-gradient(135deg,var(--red) 0 14px,var(--ink) 14px 28px)}
+  .pat-chevron::before{right:0;top:0;clip-path:polygon(30% 0,100% 0,100% 100%)}
+  .pat-chevron::after{left:0;bottom:0;clip-path:polygon(0 0,70% 100%,0 100%);background:repeating-linear-gradient(135deg,var(--paper) 0 14px,var(--ink) 14px 28px);opacity:.9}
+  /* --- 05 starfield / halftone sky --- */
+  .pat-stars{background:var(--ink)}
+  .pat-stars::before{content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 78% 22%,var(--gold) 0 2.5px,transparent 3.2px),
+      radial-gradient(circle at 88% 44%,var(--red) 0 2px,transparent 2.8px),
+      radial-gradient(circle at 64% 12%,var(--paper) 0 1.6px,transparent 2.4px),
+      radial-gradient(circle at 90% 70%,var(--gold) 0 1.8px,transparent 2.6px),
+      radial-gradient(circle at 70% 62%,var(--paper) 0 1.4px,transparent 2.2px),
+      radial-gradient(circle at 82% 84%,var(--red) 0 1.6px,transparent 2.4px)}
+  .pat-stars::after{content:"";position:absolute;right:-10px;bottom:-16px;width:200px;height:130px;color:var(--red);opacity:.5;
+    background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:8px 8px}
+  /* --- 06 warm paper editorial --- */
+  .pat-paper{background:var(--paper)}
+  .pat-paper::before{content:"";position:absolute;right:-20px;top:-20px;width:190px;height:120px;color:var(--red);opacity:.28;
+    background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:8px 8px}
+  .pat-paper::after{content:"";position:absolute;left:0;right:0;bottom:28px;height:6px;background:var(--red);transform:skewX(-30deg) scaleX(1.1)}
+  .pat-paper .mini-panel{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .pat-paper .mini-strip{background:var(--ink);border-color:var(--ink)}
+  .foot{margin-top:24px;border-top:2px solid var(--red);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="head">
+    <div class="letter" aria-hidden="true">BG</div>
+    <div>
+      <p class="kicker">Mementos · Background proposals · 2026-12-28</p>
+      <h1>Persona 5 Backgrounds</h1>
+      <p class="intro"><b>Six background directions</b> for the final Split Command × Tactical HUD proposal. Every pattern is a decorative, <b>aria-hidden</b> layer behind opaque panels: copy always sits on paper or ink (ink on paper 17.56:1, paper on ink 17.56:1, white on red-deep 7.36:1). Pick one to replace or keep the current rings.</p>
+    </div>
+    <div class="rule-note">
+      <b>Contrast rule</b>
+      <p>No text directly on a pattern. Panels stay opaque; patterns live at the edges, in gaps and behind floating HUD cards. Red rings/bands are decorative only.</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <article class="card">
+      <div class="card-top"><span class="n">01</span><h2>Red Rings on Ink</h2><span class="tag">Earlier</span></div>
+      <div class="preview"><div class="pat pat-rings" aria-hidden="true"></div>
+        <div class="sample">
+          <div class="mini-panel"><p class="k">Today · Mon 28 Dec</p><p class="t">Today.</p><p class="s">3 tasks · 12 due reviews</p></div>
+          <div class="mini-strip">12/28 MON <span class="lv">LV 12</span></div>
+        </div>
+      </div>
+      <p class="desc">The current final-proposal canvas: ink field with red concentric rings radiating from a focal point, like the Tactical HUD mock. Panels float above it and the rings only show in gaps and margins.</p>
+      <div class="meta-row"><span>High energy</span><span>Focal rings</span><span>Panels opaque</span></div>
+      <p class="recipe">background: repeating-radial-gradient(circle at 66% 46%, transparent 0 30px, rgba(230,0,18,.62) 30px 37px, transparent 37px 68px)</p>
+    </article>
+
+    <article class="card">
+      <div class="card-top"><span class="n">02</span><h2>Halftone Split</h2></div>
+      <div class="preview"><div class="pat pat-split" aria-hidden="true"></div>
+        <div class="sample">
+          <div class="mini-panel"><p class="k">Today · Mon 28 Dec</p><p class="t">Today.</p><p class="s">3 tasks · 12 due reviews</p></div>
+          <div class="mini-due"><b>12</b><span>Flashcards waiting</span></div>
+        </div>
+      </div>
+      <p class="desc">A single diagonal red slab cutting through ink, with a halftone dot corner — Split Command's diagonal energy without the full red field. Reads calm behind paper panels and keeps the sidebar silhouette strong.</p>
+      <div class="meta-row"><span>Diagonal</span><span>Halftone corner</span><span>Split identity</span></div>
+      <p class="recipe">background: linear-gradient(104deg, transparent 0 20%, #E60012 20% 66%, transparent 66%); halftone: radial dots in a corner</p>
+    </article>
+
+    <article class="card">
+      <div class="card-top"><span class="n">03</span><h2>Mementos Depth</h2></div>
+      <div class="preview"><div class="pat pat-depth" aria-hidden="true"></div>
+        <div class="sample">
+          <div class="mini-panel"><p class="k">Depth · Path of Qimranut</p><p class="t">Today.</p><p class="s">3 tasks · 12 due reviews</p></div>
+          <div class="mini-strip">12/28 MON <span class="lv">LV 12</span></div>
+        </div>
+      </div>
+      <p class="desc">Tighter contour rings with a faint diagonal chain/rail texture and a soft red glow at the center — closest to descending into Mementos. Needs panels to cover the center so the rings stay a frame.</p>
+      <div class="meta-row"><span>Dungeon map</span><span>Contours + rails</span><span>Most atmospheric</span></div>
+      <p class="recipe">two layers: repeating-radial-gradient rings + repeating-linear-gradient(45deg) rails, low-opacity paper lines</p>
+    </article>
+
+    <article class="card">
+      <div class="card-top"><span class="n">04</span><h2>Chevron Corners</h2></div>
+      <div class="preview"><div class="pat pat-chevron" aria-hidden="true"></div>
+        <div class="sample">
+          <div class="mini-panel"><p class="k">Today · Mon 28 Dec</p><p class="t">Today.</p><p class="s">3 tasks · 12 due reviews</p></div>
+          <div class="mini-strip">12/28 MON <span class="lv">LV 12</span></div>
+        </div>
+      </div>
+      <p class="desc">Red and paper chevron stripes locked into the top-right and bottom-left corners (the P5 menu-chevron motif), leaving the center pure ink. Lowest visual load of the patterned options.</p>
+      <div class="meta-row"><span>Quiet center</span><span>Corner collage</span><span>Low noise</span></div>
+      <p class="recipe">two pseudo-elements with repeating-linear-gradient(135deg, red/ink stripes) clipped to corner triangles</p>
+    </article>
+
+    <article class="card">
+      <div class="card-top"><span class="n">05</span><h2>Starfield Sky</h2></div>
+      <div class="preview"><div class="pat pat-stars" aria-hidden="true"></div>
+        <div class="sample">
+          <div class="mini-panel"><p class="k">Today · Mon 28 Dec</p><p class="t">Today.</p><p class="s">3 tasks · 12 due reviews</p></div>
+          <div class="mini-due"><b>12</b><span>Flashcards waiting</span></div>
+        </div>
+      </div>
+      <p class="desc">Ink night sky with sparse gold, red and paper stars and a red halftone cluster in the corner — a nod to the Mementos items screen. Calm and spacious; stars never sit behind copy.</p>
+      <div class="meta-row"><span>Sparse stars</span><span>Gold on ink</span><span>Calm</span></div>
+      <p class="recipe">several radial-gradient(circle at x y, gold/red/paper dot) layers + corner halftone block</p>
+    </article>
+
+    <article class="card">
+      <div class="card-top"><span class="n">06</span><h2>Warm Paper Rules</h2></div>
+      <div class="preview"><div class="pat pat-paper" aria-hidden="true"></div>
+        <div class="sample">
+          <div class="mini-panel"><p class="k">Today · Mon 28 Dec</p><p class="t">Today.</p><p class="s">3 tasks · 12 due reviews</p></div>
+          <div class="mini-strip">12/28 MON <span class="lv">LV 12</span></div>
+        </div>
+      </div>
+      <p class="desc">A light variant: warm paper canvas with a faint red halftone corner and one skewed red rule. Highest contrast and calmest for long reading, with ink HUD panels floating on top.</p>
+      <div class="meta-row"><span>Light</span><span>Best readability</span><span>Least P5 chaos</span></div>
+      <p class="recipe">background: paper; corner halftone dots; skewed red rule via linear-gradient / transform skewX(-30deg)</p>
+    </article>
+  </div>
+
+  <footer class="foot">
+    <span>Mementos · Background proposals for the final Split Command × Tactical HUD direction</span>
+    <span>All patterns aria-hidden · opaque panels keep contrast AA · 2026-12-28</span>
+  </footer>
+</div>
+</body>
+</html>

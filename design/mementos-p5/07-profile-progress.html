@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Profile &amp; progress · 28 Dec 2026</title>
+<!-- T16 · S8,S9 · Profile/Progression artboard. Self-contained: no external assets. -->
+<style>
+  :root{
+    --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF;
+    --red:#E60012; --red-deep:#B00010; --cyan:#35DDF0; --gold:#FFD23F;
+    --meta-on-paper:#5A5752; --meta-on-ink:#B8B4AB;
+    --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --ease:cubic-bezier(.2,.9,.25,1);
+    --spring:cubic-bezier(.34,1.56,.64,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--body);font-size:15px;line-height:1.6;color:var(--ink);background:var(--ink);min-height:100vh}
+  ::selection{background:var(--cyan);color:var(--ink)}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .skip-link{position:absolute;left:12px;top:-60px;z-index:80;background:var(--paper);color:var(--ink);font-weight:700;padding:10px 16px;border:2px solid var(--ink);text-decoration:none}
+  .skip-link:focus{top:12px}
+  .mono{font-family:var(--mono)}
+  /* ---------- Shell ---------- */
+  .shell{display:grid;min-height:100vh;grid-template-columns:244px minmax(0,1fr) 300px;grid-template-rows:60px minmax(0,1fr);grid-template-areas:"rail top top" "rail main aside";background:var(--ink)}
+  /* ---------- Left rail ---------- */
+  .rail{grid-area:rail;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;min-height:0;border-right:2px solid var(--paper);overflow-y:auto;position:relative}
+  .rail-halftone{position:absolute;right:0;top:88px;width:56px;height:56px;color:var(--red);opacity:.85;pointer-events:none;background-image:radial-gradient(circle,currentColor 1.3px,transparent 1.5px);background-size:7px 7px}
+  .wordmark{padding:20px 20px 6px;position:relative}
+  .wordmark-row{display:flex;align-items:flex-start;gap:8px}
+  .wordmark h2{font-family:var(--display);font-size:31px;line-height:.95;letter-spacing:.02em;text-transform:uppercase;margin:0;color:var(--white);transform:rotate(-2deg);text-shadow:3px 3px 0 var(--red)}
+  .wordmark p{margin:7px 0 0;font-family:var(--serif);font-style:italic;font-size:13px;color:var(--meta-on-ink)}
+  .rail nav{padding:14px 14px 0}
+  .nav-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .nav-link{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px 8px 16px;color:var(--paper);text-decoration:none;font-family:var(--display);font-size:18px;letter-spacing:.06em;text-transform:uppercase;position:relative;transition:background .12s var(--ease),transform .12s var(--ease)}
+  .nav-link .count{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:700;border:2px solid var(--paper);padding:0 6px;line-height:1.6;background:var(--ink)}
+  .nav-link:hover{background:var(--white);color:var(--ink);transform:translateX(2px)}
+  .nav-link:hover .count{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+  .nav-link--active{background:var(--red);color:var(--white);transform:rotate(-1.5deg);box-shadow:4px 4px 0 var(--paper);margin:2px 4px 2px 0}
+  .nav-link--active .count{background:var(--ink);border-color:var(--white);color:var(--white)}
+  .nav-star{flex:0 0 auto;width:14px;height:14px}
+  .rail-group{padding:22px 20px 0}
+  .rail-group h3{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-on-ink);margin:0 0 8px}
+  .chip-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chip-list a{display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border:2px solid var(--paper);color:var(--paper);text-decoration:none;font-size:13px;font-weight:600;border-radius:2px;background:transparent}
+  .chip-list a:hover{background:var(--paper);color:var(--ink)}
+  .proj-list{list-style:none;margin:0;padding:0}
+  .proj-list a{display:flex;align-items:center;gap:9px;min-height:40px;padding:6px 4px;color:var(--paper);text-decoration:none;font-family:var(--mono);font-size:14px}
+  .proj-list a:hover{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+  .proj-dot{width:10px;height:10px;background:var(--red);flex:0 0 auto;transform:rotate(45deg)}
+  .proj-dot--gold{background:var(--gold)}
+  .rail-footer{margin-top:auto;padding:20px;border-top:2px solid var(--paper);position:relative}
+  .sync-state{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;color:var(--meta-on-ink);margin:0 0 14px;text-transform:uppercase}
+  .sync-dot{width:10px;height:10px;background:var(--cyan);flex:0 0 auto}
+  .account{display:flex;align-items:center;gap:10px}
+  .avatar{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;background:var(--paper);color:var(--ink);border:2px solid var(--paper);font-family:var(--display);font-size:17px;transform:rotate(-2deg)}
+  .account-name{font-weight:700;color:var(--white);line-height:1.25}
+  .account-sub{font-size:12px;color:var(--meta-on-ink);line-height:1.3}
+  .settings-link{margin-left:auto;color:var(--paper);font-size:13px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--red);padding:4px 2px;min-height:36px;display:inline-flex;align-items:center}
+  .settings-link:hover{color:var(--cyan)}
+  /* ---------- Top bar ---------- */
+  .topbar{grid-area:top;background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:16px;padding:8px 20px 8px 24px;border-bottom:2px solid var(--paper)}
+  .search-plate{flex:1;max-width:560px;position:relative}
+  .search-plate form{margin:0}
+  .search-field{display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);border:2px solid var(--paper);padding:0 6px 0 14px;min-height:44px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+  .search-field label{font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap}
+  .search-field input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink)}
+  .search-field input:focus{outline:none}
+  .search-field:focus-within{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .kbd-hint{font-family:var(--mono);font-size:12px;font-weight:700;background:var(--ink);color:var(--paper);padding:3px 8px;border:2px solid var(--ink);white-space:nowrap}
+  .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .slash{width:34px;height:14px;background:var(--red);transform:skewX(-24deg);flex:0 0 auto}
+  .btn{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-size:17px;min-height:44px;padding:9px 20px;cursor:pointer;border:2px solid var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);transition:transform .12s var(--ease),box-shadow .12s var(--ease),background .12s var(--ease)}
+  .btn--primary{background:var(--red);color:var(--white);transform:skewX(-6deg);box-shadow:4px 4px 0 var(--paper);border-color:var(--red)}
+  .btn--primary>span{transform:skewX(6deg);display:inline-flex;align-items:center;gap:8px}
+  .btn--primary:hover{background:var(--red-deep);transform:skewX(-6deg) translate(1px,1px);box-shadow:3px 3px 0 var(--paper)}
+  .btn--secondary{background:var(--paper);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+  .btn--secondary:hover{background:var(--white);transform:translate(1px,1px);box-shadow:3px 3px 0 var(--ink)}
+  .btn--ink{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:4px 4px 0 var(--red)}
+  .btn--ink:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--red);background:#1c1c1c}
+  .capture-arrow{color:var(--white);font-family:var(--mono);font-size:15px}
+  /* ---------- Center canvas + paper sheet ---------- */
+  .canvas{grid-area:main;background:var(--ink);padding:22px 22px 26px;min-width:0;overflow-y:auto;background-image:radial-gradient(circle,var(--red) 1.1px,transparent 1.4px);background-size:26px 26px}
+  .sheet{background:var(--paper);color:var(--ink);max-width:900px;margin:0 auto;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);padding:26px 32px 30px;position:relative}
+  .eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red-deep);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  .eyebrow::after{content:"";height:2px;width:64px;background:var(--red);transform:skewX(-24deg)}
+  /* Profile header */
+  .profile-head{display:flex;gap:24px;align-items:flex-start}
+  .profile-head-main{flex:1;min-width:0}
+  h1{font-family:var(--display);font-size:64px;line-height:.95;letter-spacing:.01em;text-transform:uppercase;margin:0;transform:rotate(-1.5deg);transform-origin:left center;text-shadow:4px 4px 0 var(--gold);color:var(--ink)}
+  .who-line{margin:14px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}
+  .who-name{font-family:var(--display);font-size:30px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);transform:rotate(-1deg)}
+  .who-rank{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--ink);background:var(--white);border:2px solid var(--ink);padding:1px 9px}
+  .who-sub{margin:6px 0 0;font-size:14px;color:var(--ink)}
+  .level-anchor{flex:0 0 auto;text-align:center;position:relative;margin-top:2px}
+  .level-plate{background:var(--ink);color:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 20px 10px;transform:rotate(2deg);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+  .level-plate .lv-kicker{display:block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--meta-on-ink);text-transform:uppercase}
+  .level-plate .lv-num{display:block;font-family:var(--display);font-size:62px;line-height:.95;color:var(--white);text-shadow:3px 3px 0 var(--red)}
+  .level-plate .lv-rank{display:block;font-family:var(--display);font-size:16px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+  .starburst-badge{position:absolute;top:-22px;right:-18px;width:74px;height:74px;transform:rotate(10deg)}
+  .starburst-badge svg{width:100%;height:100%;display:block}
+  .starburst-badge .sb-word{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:10.5px;letter-spacing:.04em;color:var(--ink);text-transform:uppercase;text-align:center;line-height:1.05;padding:0 14px}
+  /* XP bar */
+  .xp-block{margin-top:22px;background:var(--white);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:14px 18px 16px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+  .xp-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  .xp-top strong{font-family:var(--display);font-size:21px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+  .xp-nums{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink)}
+  .xp-nums .to-next{color:var(--red-deep)}
+  .xp-track{height:20px;border:2px solid var(--ink);background:var(--paper);margin-top:8px;position:relative}
+  .xp-fill{height:100%;background:var(--red);width:57.6%}
+  .xp-note{margin:9px 0 0;font-size:13.5px;color:var(--ink)}
+  .xp-note .mono{font-size:12px;color:var(--meta-on-paper)}
+  .head-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:center}
+  .text-link{color:var(--red-deep);font-weight:700;font-size:14px;text-decoration:none;border-bottom:2px solid var(--red);padding:2px 1px;display:inline-flex;align-items:center;min-height:36px;background:transparent}
+  .text-link:hover{color:var(--ink);background:var(--gold)}
+  .sheet-rule{height:3px;background:var(--ink);margin:24px 0 0;position:relative}
+  .sheet-rule::after{content:"";position:absolute;right:0;top:0;width:120px;height:3px;background:var(--red);transform:skewX(-24deg)}
+  /* Sections */
+  .section{margin-top:28px}
+  .section-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .section-head h2{font-family:var(--display);font-size:25px;letter-spacing:.04em;text-transform:uppercase;margin:0;transform:rotate(-1deg);transform-origin:left center;color:var(--ink)}
+  .section-head .sec-meta{font-family:var(--mono);font-size:12px;color:var(--meta-on-paper);text-transform:uppercase}
+  .section-head .sec-action{margin-left:auto}
+  .sec-intro{margin:-4px 0 12px;font-size:14px;color:var(--ink);max-width:72ch}
+  /* Attribute plates */
+  .attr-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .attr{background:var(--white);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:13px 16px 14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+  .attr--wide{grid-column:1/-1}
+  .attr-top{display:flex;align-items:baseline;gap:10px}
+  .attr-name{font-family:var(--display);font-size:23px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+  .attr-rank-text{margin-left:auto;font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--red-deep)}
+  .stars{display:flex;gap:4px;margin:7px 0 4px;align-items:center}
+  .stars svg{width:24px;height:24px;display:block}
+  .attr-desc{margin:2px 0 0;font-size:13.5px;color:var(--ink);line-height:1.45}
+  .attr-bar-row{display:flex;align-items:center;gap:12px;margin-top:9px}
+  .attr-track{flex:1;height:13px;border:2px solid var(--ink);background:var(--paper)}
+  .attr-fill{height:100%;background:var(--red)}
+  .attr-fill--ink{background:var(--ink)}
+  .attr-nums{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+  /* Challenge cards */
+  .challenge-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .challenge{background:var(--ink);color:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:15px 17px 16px;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+  .challenge--red{background:var(--red-deep);color:var(--white);border-color:var(--red-deep);box-shadow:5px 5px 0 var(--ink)}
+  .challenge h3{font-family:var(--display);font-size:21px;letter-spacing:.04em;text-transform:uppercase;margin:0 44px 4px 0;color:var(--white);line-height:1.1}
+  .challenge p{margin:0;font-size:13.5px;color:var(--paper);line-height:1.5}
+  .challenge--red p{color:var(--white)}
+  .challenge .ch-meta{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;margin-top:7px;display:block}
+  .challenge--red .ch-meta{color:var(--gold)}
+  .ch-track{height:14px;border:2px solid var(--paper);background:var(--ink);margin-top:10px}
+  .challenge--red .ch-track{background:var(--red-deep)}
+  .ch-fill{height:100%;background:var(--gold)}
+  .ch-count{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--white);margin-top:6px;display:block}
+  .ch-dismiss{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:36px;display:grid;place-items:center;background:var(--paper);color:var(--ink);border:2px solid var(--paper);font-family:var(--mono);font-size:16px;font-weight:700;cursor:pointer;line-height:1}
+  .ch-dismiss:hover{background:var(--gold);color:var(--ink)}
+  .ch-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .ch-optin{min-height:40px;padding:7px 14px;font-family:var(--display);font-size:15px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border:2px solid var(--paper);background:var(--gold);color:var(--ink)}
+  .ch-optin:hover{background:var(--white)}
+  .ch-why{background:transparent;border:0;color:var(--cyan);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:6px 8px;cursor:pointer}
+  .ch-why:hover{color:var(--white)}
+  .ch-why-text{margin:10px 0 0;font-size:13px;color:var(--paper);border-left:4px solid var(--cyan);padding-left:10px;line-height:1.5}
+  .challenge--red .ch-why-text{border-left-color:var(--white);color:var(--white)}
+  .challenge--red .ch-why{color:var(--white)}
+  .challenge--red .ch-why:hover{color:var(--paper)}
+  .skip-note{margin:12px 0 0;font-size:13.5px;color:var(--ink);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .hide-all-btn{min-height:40px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+  .hide-all-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .status-line{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--red-deep);min-height:1.4em;margin:8px 0 0}
+  /* Medals */
+  .medal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .medal{background:var(--white);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 13px 13px;text-align:center;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+  .medal svg.seal{width:52px;height:52px;display:block;margin:0 auto 7px}
+  .medal-name{font-family:var(--display);font-size:16.5px;letter-spacing:.04em;text-transform:uppercase;line-height:1.12;color:var(--ink);margin:0}
+  .medal-date{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--red-deep);text-transform:uppercase;margin:5px 0 0;display:block}
+  .medal-state{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:inline-block;margin-top:7px;padding:2px 8px;background:var(--ink);color:var(--gold)}
+  .medal--locked{background:var(--paper);color:var(--meta-on-paper);border:2px dashed var(--meta-on-paper);box-shadow:none}
+  .medal--locked .medal-name{color:var(--meta-on-paper)}
+  .medal--locked .medal-date{color:var(--meta-on-paper)}
+  .medal--locked .medal-state{background:transparent;color:var(--meta-on-paper);border:2px solid var(--meta-on-paper)}
+  .medal-prog{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);display:block;margin-top:6px}
+  .medal--locked .medal-prog{color:var(--meta-on-paper)}
+  .medal-note{margin:12px 0 0;font-size:13px;color:var(--meta-on-paper)}
+  /* Ledger */
+  .ledger{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);background:var(--white);color:var(--ink);border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+  .ledger li{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:2px solid var(--ink);min-height:52px;flex-wrap:wrap}
+  .ledger time{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--meta-on-paper);min-width:118px;flex:0 0 auto;text-transform:uppercase}
+  .ledger .lg-src{flex:1;min-width:220px;font-weight:600;font-size:14.5px;color:var(--ink);line-height:1.4}
+  .ledger .lg-src .lg-sub{display:block;font-family:var(--mono);font-size:11.5px;font-weight:400;color:var(--meta-on-paper);text-transform:uppercase;margin-top:1px}
+  .skill-chip{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:3px 10px;flex:0 0 auto}
+  .skill-chip--red{background:var(--red-deep);border-color:var(--red-deep);color:var(--white)}
+  .lg-xp{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--red-deep);min-width:64px;text-align:right;flex:0 0 auto}
+  .lg-xp--zero{color:var(--meta-on-paper)}
+  .ledger-note{margin:10px 0 0;font-size:13px;color:var(--meta-on-paper)}
+  .ledger-note strong{color:var(--ink)}
+  /* ---------- Inspector ---------- */
+  .inspector{grid-area:aside;background:var(--ink);color:var(--paper);border-left:2px solid var(--paper);padding:20px 20px 24px;overflow-y:auto;min-height:0}
+  .inspector h2{font-family:var(--display);font-size:23px;letter-spacing:.05em;text-transform:uppercase;color:var(--white);margin:0 0 4px;transform:rotate(-1deg);transform-origin:left center;text-shadow:3px 3px 0 var(--red)}
+  .insp-eyebrow{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-on-ink);margin:0 0 10px}
+  .insp-group{margin-bottom:24px}
+  .insp-group>h3{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+  .insp-group>h3::after{content:"";flex:1;height:2px;background:var(--paper);opacity:.35}
+  .insp-plate{border:2px solid var(--paper);background:var(--ink);color:var(--paper);padding:11px 13px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+  .insp-label{display:block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--meta-on-ink);margin-bottom:3px}
+  .insp-value{display:block;font-weight:600;line-height:1.45;color:var(--paper);font-size:14px}
+  .insp-meta{display:block;font-family:var(--mono);font-size:12px;color:var(--meta-on-ink);margin-top:3px;line-height:1.5}
+  .curve-nums{display:flex;gap:10px;align-items:baseline;margin:2px 0 6px}
+  .curve-nums .from{font-family:var(--display);font-size:26px;color:var(--white)}
+  .curve-nums .arrow{font-family:var(--mono);font-weight:700;color:var(--cyan)}
+  .curve-nums .to{font-family:var(--display);font-size:26px;color:var(--gold)}
+  .mini-track{height:12px;border:2px solid var(--paper);background:var(--ink)}
+  .mini-fill{height:100%;background:var(--red);width:57.6%}
+  .week-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+  .week-list li{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid #2b2b2b;font-size:13.5px;color:var(--paper)}
+  .week-list li:last-child{border-bottom:0}
+  .week-list .w-num{font-family:var(--mono);font-weight:700;color:var(--white);white-space:nowrap}
+  .insp-link{color:var(--paper);text-decoration:none;font-weight:600}
+  .insp-link:hover{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+  .insp-btn-link{display:inline-flex;align-items:center;min-height:40px;background:transparent;border:0;border-bottom:2px solid var(--red);color:var(--paper);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:4px 2px;text-decoration:none}
+  .insp-btn-link:hover{color:var(--cyan)}
+  .insp-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:transparent;border:2px solid var(--paper);color:var(--paper);font:inherit;font-size:13.5px;font-weight:700;padding:8px 12px;cursor:pointer;text-align:left}
+  .insp-toggle .tgl-state{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 8px;border:2px solid var(--paper);color:var(--gold);text-transform:uppercase}
+  .insp-toggle[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+  .insp-toggle[aria-pressed="true"] .tgl-state{border-color:var(--ink);color:var(--ink)}
+  /* static level-up sample plate in inspector */
+  .sample-splash{background:var(--red-deep);color:var(--white);border:2px solid var(--paper);padding:14px 14px 12px;text-align:center;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+  .sample-splash .ss-kicker{font-family:var(--display);font-size:30px;letter-spacing:.03em;color:var(--gold);text-transform:uppercase;line-height:1;text-shadow:2px 2px 0 var(--ink);transform:rotate(-2deg);display:block}
+  .sample-splash .ss-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:9px}
+  .ss-chip{font-family:var(--display);font-size:15px;background:var(--ink);color:var(--white);border:2px solid var(--white);padding:3px 10px}
+  .ss-chip--to{background:var(--white);color:var(--ink);border-color:var(--white)}
+  .sample-splash .ss-arrow{font-family:var(--mono);font-weight:700;color:var(--white)}
+  .sample-splash p{margin:8px 0 0;font-size:12.5px;color:var(--white);line-height:1.5}
+  .sample-splash .ss-star{position:absolute;top:-10px;right:-8px;width:40px;height:40px}
+  .inspector-foot{font-family:var(--mono);font-size:12px;color:var(--meta-on-ink);line-height:1.6;border-top:2px solid var(--paper);padding-top:12px;margin-top:4px}
+  /* ---------- Dialogs ---------- */
+  dialog{border:2px solid var(--ink);padding:0;background:var(--paper);color:var(--ink);width:min(520px,calc(100vw - 48px));box-shadow:8px 8px 0 var(--red);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+  dialog::backdrop{background:rgba(10,10,10,.78)}
+  .dialog-head{background:var(--red);color:var(--white);padding:13px 20px;display:flex;align-items:center;gap:12px}
+  .dialog-head h2{font-family:var(--display);font-size:24px;letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--white)}
+  .dialog-body{padding:18px 20px 20px;background:var(--paper);color:var(--ink)}
+  .field-label{display:block;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px;color:var(--ink)}
+  .dialog-body textarea{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:15px;line-height:1.5;border:2px solid var(--ink);background:var(--white);color:var(--ink);padding:10px 12px;border-radius:2px}
+  .hint{font-family:var(--mono);font-size:12px;color:var(--meta-on-paper);margin:6px 0 0}
+  .dialog-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;align-items:center}
+  /* Level-up splash */
+  dialog.splash{width:min(760px,calc(100vw - 48px));background:var(--ink);color:var(--paper);border:2px solid var(--paper);box-shadow:10px 10px 0 var(--red)}
+  dialog.splash::backdrop{background:rgba(10,10,10,.88)}
+  .splash-inner{background:var(--ink);color:var(--paper);padding:38px 40px 30px;text-align:center;position:relative;overflow:hidden}
+  .splash-halftone{position:absolute;inset:auto -20px -30px auto;width:180px;height:120px;color:var(--red);opacity:.7;background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:8px 8px;pointer-events:none}
+  .splash-star{width:110px;height:110px;margin:0 auto 4px;position:relative}
+  .splash-star svg{width:100%;height:100%;display:block}
+  .splash-star .ss-word{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:13px;letter-spacing:.06em;color:var(--ink);text-transform:uppercase;text-align:center;padding:0 22px;line-height:1.1}
+  .splash h2{font-family:var(--display);font-size:clamp(56px,9vw,92px);line-height:.95;text-transform:uppercase;margin:6px 0 0;color:var(--gold);text-shadow:5px 5px 0 var(--red);transform:rotate(-2deg)}
+  .splash-sub{font-family:var(--serif);font-style:italic;color:var(--meta-on-ink);font-size:16px;margin:10px auto 0;max-width:44ch}
+  .lv-plates{display:flex;justify-content:center;align-items:stretch;gap:16px;margin:26px auto 0;flex-wrap:wrap}
+  .lv-plate{background:var(--paper);color:var(--ink);border:2px solid var(--paper);box-shadow:5px 5px 0 var(--red);padding:12px 22px 10px;min-width:132px}
+  .lv-plate .lvp-k{display:block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-on-paper)}
+  .lv-plate .lvp-num{display:block;font-family:var(--display);font-size:44px;line-height:1;color:var(--ink)}
+  .lv-plate--to{background:var(--white);color:var(--ink);transform:rotate(1.5deg)}
+  .lv-arrow{display:grid;place-items:center;font-family:var(--display);font-size:34px;color:var(--gold)}
+  .splash-gains{margin:22px auto 0;display:flex;flex-direction:column;gap:6px;color:var(--paper);font-size:15px}
+  .splash-gains .gain-xp{font-family:var(--mono);font-weight:700;color:var(--white);font-size:17px}
+  .splash-gains .gain-medal{color:var(--gold);font-weight:700}
+  .splash-actions{display:flex;justify-content:center;gap:14px;margin-top:26px;flex-wrap:wrap;position:relative;z-index:1}
+  .splash-note{font-family:var(--mono);font-size:12px;color:var(--meta-on-ink);margin-top:16px}
+  /* ---------- Music toggle + toast ---------- */
+  .music-toggle{position:fixed;right:24px;bottom:24px;width:48px;height:48px;min-width:48px;min-height:48px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);box-shadow:4px 4px 0 var(--red);cursor:pointer;display:grid;place-items:center;z-index:70;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);padding:0}
+  .music-toggle .mt-note{font-size:20px;line-height:1;color:var(--paper)}
+  .music-toggle .mt-key{position:absolute;right:3px;bottom:3px;font-family:var(--mono);font-size:9px;font-weight:700;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:0 3px;line-height:1.4}
+  .music-toggle[aria-pressed="true"]{background:var(--red-deep);color:var(--white)}
+  .music-toggle[aria-pressed="true"] .mt-note{color:var(--gold)}
+  .toast{position:fixed;right:24px;bottom:84px;z-index:71;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 14px;font-family:var(--mono);font-size:12.5px;font-weight:700;text-transform:uppercase;max-width:300px}
+  .toast[hidden]{display:none}
+  /* ---------- Motion / responsive ---------- */
+  @media (prefers-reduced-motion: no-preference){
+    .nav-link,.btn,.attr,.medal,.hide-all-btn,.insp-toggle{transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)}
+    .sheet{animation:sheet-in .32s var(--ease)}
+    @keyframes sheet-in{from{transform:translateY(8px);opacity:.5}to{transform:none;opacity:1}}
+    .btn:active,.ch-optin:active,.music-toggle:active{animation:spring-pop .24s var(--spring)}
+    .music-toggle[aria-pressed="true"]{animation:spring-pop .24s var(--spring)}
+    @keyframes spring-pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+    dialog.splash .splash-inner{animation:splash-in .26s var(--ease)}
+    @keyframes splash-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+    .medal,.attr{animation:card-in .2s var(--ease) both}
+    @keyframes card-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+  @media (max-width:1100px){
+    .shell{grid-template-columns:224px minmax(0,1fr);grid-template-areas:"rail top" "rail main" "aside aside"}
+    .inspector{border-left:0;border-top:2px solid var(--paper)}
+  }
+  @media (max-width:760px){
+    .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;grid-template-areas:"top" "rail" "main" "aside"}
+    .rail{border-right:0;border-bottom:2px solid var(--paper)}
+    .sheet{padding:20px 18px 24px}
+    h1{font-size:46px}
+    .attr-grid,.challenge-grid{grid-template-columns:1fr}
+    .medal-grid{grid-template-columns:1fr 1fr}
+    .profile-head{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to profile content</a>
+
+<div class="shell">
+
+  <!-- ===== Left rail ===== -->
+  <aside class="rail" aria-label="Workspace">
+    <div class="rail-halftone" aria-hidden="true"></div>
+    <div class="wordmark">
+      <div class="wordmark-row">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" focusable="false" style="margin-top:2px"><polygon points="13,1 16,9 25,6 18,13 24,20 15,18 13,25 11,18 2,20 8,13 1,6 10,9" fill="#FFD23F" stroke="#F5F1E8" stroke-width="1.5"/></svg>
+        <h2>Mementos</h2>
+      </div>
+      <p>notes · tickets · study</p>
+    </div>
+    <nav aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#main"><svg class="nav-star" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><polygon points="7,0 8.6,5 14,5 9.6,8.2 11,13.5 7,10.4 3,13.5 4.4,8.2 0,5 5.4,5" fill="#FFFFFF"/></svg>Today</a></li>
+        <li><a class="nav-link" href="#ledger">Inbox <span class="count" aria-label="3 unprocessed">3</span></a></li>
+        <li><a class="nav-link" href="#skills">Notes</a></li>
+        <li><a class="nav-link" href="#skills">Projects</a></li>
+        <li><a class="nav-link" href="#skills">Knowledge</a></li>
+        <li><a class="nav-link" href="#ledger">Study <span class="count" aria-label="12 cards due">12</span></a></li>
+        <li><a class="nav-link" href="#ledger">Calendar</a></li>
+        <li><a class="nav-link nav-link--active" href="#main" aria-current="page"><svg class="nav-star" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><polygon points="7,0 8.6,5 14,5 9.6,8.2 11,13.5 7,10.4 3,13.5 4.4,8.2 0,5 5.4,5" fill="#FFFFFF"/></svg>Profile</a></li>
+      </ul>
+    </nav>
+    <div class="rail-group">
+      <h3 id="collections-h">Collections</h3>
+      <ul class="chip-list" aria-labelledby="collections-h">
+        <li><a href="#skills">Development</a></li>
+        <li><a href="#skills">Education</a></li>
+        <li><a href="#skills">Personal</a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <h3 id="proj-h">Projects</h3>
+      <ul class="proj-list" aria-labelledby="proj-h">
+        <li><a href="#ledger"><span class="proj-dot" aria-hidden="true"></span>pi-review</a></li>
+        <li><a href="#ledger"><span class="proj-dot proj-dot--gold" aria-hidden="true"></span>Thesis</a></li>
+      </ul>
+    </div>
+    <div class="rail-footer">
+      <p class="sync-state"><span class="sync-dot" aria-hidden="true"></span>Synced 2 min ago</p>
+      <div class="account">
+        <span class="avatar" aria-hidden="true">AR</span>
+        <span><span class="account-name">A. Rivera</span><br><span class="account-sub">Developer · Learner</span></span>
+        <a class="settings-link" href="#inspector">Settings</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div class="search-plate" role="search">
+      <form action="#" method="get" id="search-form">
+        <div class="search-field">
+          <label for="global-search">Search</label>
+          <input id="global-search" name="q" type="search" autocomplete="off" placeholder="Notes, projects, cards…" aria-describedby="search-hint">
+          <span class="kbd-hint" id="search-hint" aria-hidden="true">⌘K</span>
+          <span class="sr-only">Press Command K to focus search.</span>
+        </div>
+      </form>
+    </div>
+    <div class="topbar-actions">
+      <span class="slash" aria-hidden="true"></span>
+      <button class="btn btn--primary" type="button" id="capture-open" aria-haspopup="dialog" aria-controls="capture-dialog"><span>Capture <span class="capture-arrow" aria-hidden="true">→</span></span></button>
+    </div>
+  </header>
+
+  <!-- ===== Center: Profile sheet ===== -->
+  <div class="canvas">
+    <main id="main" class="sheet" tabindex="-1" aria-labelledby="profile-heading">
+      <p class="eyebrow">Monday 28 Dec 2026 · Profile</p>
+
+      <div class="profile-head">
+        <div class="profile-head-main">
+          <h1 id="profile-heading">Your progress</h1>
+          <p class="who-line">
+            <span class="who-name">A. Rivera</span>
+            <span class="who-rank">Seeker</span>
+          </p>
+          <p class="who-sub">Level 12 · Seeker — built from real reviews, finished sessions and shipped tickets. Nothing here is bought, lost, or ranked against anyone else.</p>
+        </div>
+        <div class="level-anchor">
+          <div class="starburst-badge" aria-hidden="true">
+            <svg viewBox="0 0 100 100" focusable="false"><polygon points="50,2 60,22 82,12 76,34 98,36 82,50 98,64 76,66 82,88 60,78 50,98 40,78 18,88 24,66 2,64 18,50 2,36 24,34 18,12 40,22" fill="#FFD23F" stroke="#0A0A0A" stroke-width="3"/></svg>
+            <span class="sb-word">Seeker</span>
+          </div>
+          <div class="level-plate" role="img" aria-label="Level 12, rank Seeker">
+            <span class="lv-kicker" aria-hidden="true">Level</span>
+            <span class="lv-num" aria-hidden="true">12</span>
+            <span class="lv-rank" aria-hidden="true">Seeker</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall XP -->
+      <div class="xp-block">
+        <div class="xp-top">
+          <strong>Experience</strong>
+          <span class="xp-nums"><span class="mono" id="xp-nums-text">720 / 1,250 XP</span> · <span class="to-next">NEXT LEVEL 1,250</span></span>
+        </div>
+        <div class="xp-track" role="progressbar" aria-label="Experience toward level 13" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="720" aria-valuetext="720 of 1,250 XP toward level 13">
+          <div class="xp-fill" aria-hidden="true"></div>
+        </div>
+        <p class="xp-note"><span class="mono">530 XP</span> to Level 13. <strong>18 active days in 30 · 4-day rhythm</strong> — steady beats intense, and quiet weeks cost nothing. <a class="text-link" href="#how-xp">How XP works</a> · <a class="text-link" href="#inspector">Turn progression off in Settings</a></p>
+      </div>
+
+      <div class="head-actions">
+        <button class="btn btn--ink" type="button" id="levelup-open" aria-haspopup="dialog" aria-controls="levelup-dialog"><span>Preview level up</span></button>
+        <span class="sec-meta mono" style="font-size:12px;color:var(--meta-on-paper);text-transform:uppercase">See the celebration without earning it yet</span>
+      </div>
+
+      <div class="sheet-rule" aria-hidden="true"></div>
+
+      <!-- Skill attributes -->
+      <section class="section" id="skills" aria-labelledby="skills-heading">
+        <div class="section-head">
+          <h2 id="skills-heading">Skill attributes</h2>
+          <span class="sec-meta">5 skills · XP for real work only</span>
+        </div>
+        <p class="sec-intro">Each skill grows from the work that actually uses it: studying earns XP by skill, finishing a session feeds Consistency and Practice, and shipping a ticket feeds Craft. Stars always sit next to their rank number — never colour alone.</p>
+        <div class="attr-grid">
+
+          <article class="attr">
+            <div class="attr-top"><span class="attr-name">Knowledge</span><span class="attr-rank-text">Rank 3 · ★★★☆☆</span></div>
+            <div class="stars" role="img" aria-label="Knowledge rank 3 of 5 stars">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+            </div>
+            <p class="attr-desc">Reading notes and connecting ideas across the Thesis corpus.</p>
+            <div class="attr-bar-row">
+              <div class="attr-track" role="progressbar" aria-label="Knowledge XP, 340 of 500 to rank 4" aria-valuemin="0" aria-valuemax="500" aria-valuenow="340"><div class="attr-fill" style="width:68%"></div></div>
+              <span class="attr-nums">340 / 500 XP</span>
+            </div>
+          </article>
+
+          <article class="attr">
+            <div class="attr-top"><span class="attr-name">Recall</span><span class="attr-rank-text">Rank 4 · ★★★★☆</span></div>
+            <div class="stars" role="img" aria-label="Recall rank 4 of 5 stars">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+            </div>
+            <p class="attr-desc">Flashcard reviews: Again 0 · Hard 4 · Good 8 · Easy 12 — first review of the day only.</p>
+            <div class="attr-bar-row">
+              <div class="attr-track" role="progressbar" aria-label="Recall XP, 610 of 800 to rank 5" aria-valuemin="0" aria-valuemax="800" aria-valuenow="610"><div class="attr-fill" style="width:76%"></div></div>
+              <span class="attr-nums">610 / 800 XP</span>
+            </div>
+          </article>
+
+          <article class="attr">
+            <div class="attr-top"><span class="attr-name">Practice</span><span class="attr-rank-text">Rank 2 · ★★☆☆☆</span></div>
+            <div class="stars" role="img" aria-label="Practice rank 2 of 5 stars">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+            </div>
+            <p class="attr-desc">+10 Practice every completed study session, whatever the topic.</p>
+            <div class="attr-bar-row">
+              <div class="attr-track" role="progressbar" aria-label="Practice XP, 180 of 300 to rank 3" aria-valuemin="0" aria-valuemax="300" aria-valuenow="180"><div class="attr-fill attr-fill--ink" style="width:60%"></div></div>
+              <span class="attr-nums">180 / 300 XP</span>
+            </div>
+          </article>
+
+          <article class="attr">
+            <div class="attr-top"><span class="attr-name">Craft</span><span class="attr-rank-text">Rank 3 · ★★★☆☆</span></div>
+            <div class="stars" role="img" aria-label="Craft rank 3 of 5 stars">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+            </div>
+            <p class="attr-desc">Tickets moved to Done: <span class="mono">S 15 · M 30 · L 50</span> Craft XP, first time only.</p>
+            <div class="attr-bar-row">
+              <div class="attr-track" role="progressbar" aria-label="Craft XP, 290 of 500 to rank 4" aria-valuemin="0" aria-valuemax="500" aria-valuenow="290"><div class="attr-fill" style="width:58%"></div></div>
+              <span class="attr-nums">290 / 500 XP</span>
+            </div>
+          </article>
+
+          <article class="attr attr--wide">
+            <div class="attr-top"><span class="attr-name">Consistency</span><span class="attr-rank-text">Rank 2 · ★★☆☆☆</span></div>
+            <div class="stars" role="img" aria-label="Consistency rank 2 of 5 stars">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="#0A0A0A"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.8,8.6 23,8.8 16.4,13.6 18.8,21.5 12,16.8 5.2,21.5 7.6,13.6 1,8.8 9.2,8.6" fill="none" stroke="#0A0A0A" stroke-width="1.8"/></svg>
+            </div>
+            <p class="attr-desc">+20 Consistency per completed session. Showing up counts; missing days never take anything away — no streaks, no decay, no guilt.</p>
+            <div class="attr-bar-row">
+              <div class="attr-track" role="progressbar" aria-label="Consistency XP, 220 of 300 to rank 3" aria-valuemin="0" aria-valuemax="300" aria-valuenow="220"><div class="attr-fill attr-fill--ink" style="width:73%"></div></div>
+              <span class="attr-nums">220 / 300 XP</span>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Challenges -->
+      <section class="section" id="challenges" aria-labelledby="challenges-heading">
+        <div class="section-head">
+          <h2 id="challenges-heading">Challenges</h2>
+          <span class="sec-meta">Opt-in · Weekly · Capped</span>
+        </div>
+        <p class="sec-intro">Optional weekly goals you choose. Finishing one is a small confirmation; skipping one changes nothing.</p>
+        <div class="challenge-grid" id="challenge-grid">
+          <article class="challenge" data-challenge>
+            <button class="ch-dismiss" type="button" data-dismiss="Clear 30 due cards" aria-label="Dismiss challenge: Clear 30 due cards this week">×</button>
+            <h3>Clear 30 due cards this week</h3>
+            <p>Finish due reviews at your own pace — they are already in your Study queue.</p>
+            <span class="ch-meta">Weekly · Recall</span>
+            <div class="ch-track" role="progressbar" aria-label="Challenge progress: 18 of 30 due cards cleared" aria-valuemin="0" aria-valuemax="30" aria-valuenow="18"><div class="ch-fill" style="width:60%"></div></div>
+            <span class="ch-count">18 / 30</span>
+            <div class="ch-actions">
+              <button class="ch-optin" type="button" aria-pressed="true" data-optin>Opted in</button>
+              <button class="ch-why" type="button" aria-expanded="false" data-why aria-controls="why-1">Why this?</button>
+            </div>
+            <p class="ch-why-text" id="why-1" hidden>You chose a weekly target near your recent review pace, so it stays reachable without cramming. Weekly XP from challenges is capped, so grinding past it earns nothing extra.</p>
+          </article>
+
+          <article class="challenge challenge--red" data-challenge>
+            <button class="ch-dismiss" type="button" data-dismiss="Ship 2 tickets" aria-label="Dismiss challenge: Ship 2 tickets on pi-review">×</button>
+            <h3>Ship 2 tickets on pi-review</h3>
+            <p>Move two pi-review tickets to Done. Size counts as tagged: S, M or L.</p>
+            <span class="ch-meta">Weekly · Craft</span>
+            <div class="ch-track" role="progressbar" aria-label="Challenge progress: 1 of 2 tickets shipped" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1"><div class="ch-fill" style="width:50%"></div></div>
+            <span class="ch-count">1 / 2</span>
+            <div class="ch-actions">
+              <button class="ch-optin" type="button" aria-pressed="false" data-optin>Opt in</button>
+              <button class="ch-why" type="button" aria-expanded="false" data-why aria-controls="why-2">Why this?</button>
+            </div>
+            <p class="ch-why-text" id="why-2" hidden>Suggested because pi-review is your active project and two of its tickets were already in progress. Leaving costs nothing — the tickets still earn Craft XP when you finish them.</p>
+          </article>
+        </div>
+        <p class="skip-note">
+          <span><strong>No penalty if you skip</strong> — challenges are opt-in and weekly. </span>
+          <button class="hide-all-btn" type="button" id="hide-all" aria-pressed="false">Hide all challenges</button>
+        </p>
+        <p class="status-line" id="challenge-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Medals -->
+      <section class="section" id="medals" aria-labelledby="medals-heading">
+        <div class="section-head">
+          <h2 id="medals-heading">Medals</h2>
+          <span class="sec-meta">5 earned · 3 in progress</span>
+        </div>
+        <p class="sec-intro">Milestones for work you already did. Once earned, a medal stays earned — medals are additive and never revoked.</p>
+        <div class="medal-grid">
+
+          <article class="medal">
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Medal seal: First 100 reviews"><polygon points="50,3 60,23 82,13 76,35 98,37 82,50 98,63 76,65 82,87 60,77 50,97 40,77 18,87 24,65 2,63 18,50 2,37 24,35 18,13 40,23" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF" font-family="monospace">100</text></svg>
+            <h3 class="medal-name">First 100 reviews</h3>
+            <span class="medal-date">Earned 2026-11-04</span>
+            <span class="medal-state">Earned</span>
+          </article>
+
+          <article class="medal">
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Medal seal: First ticket shipped"><polygon points="50,3 60,23 82,13 76,35 98,37 82,50 98,63 76,65 82,87 60,77 50,97 40,77 18,87 24,65 2,63 18,50 2,37 24,35 18,13 40,23" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="19" font-weight="700" fill="#FFD23F" font-family="monospace">1st</text></svg>
+            <h3 class="medal-name">First ticket shipped</h3>
+            <span class="medal-date">Earned 2026-10-19</span>
+            <span class="medal-state">Earned</span>
+          </article>
+
+          <article class="medal">
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Medal seal: Recall after 30 days"><polygon points="50,3 60,23 82,13 76,35 98,37 82,50 98,63 76,65 82,87 60,77 50,97 40,77 18,87 24,65 2,63 18,50 2,37 24,35 18,13 40,23" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF" font-family="monospace">30d</text></svg>
+            <h3 class="medal-name">Recall after 30 days</h3>
+            <span class="medal-date">Earned 2026-12-12</span>
+            <span class="medal-state">Earned</span>
+          </article>
+
+          <article class="medal">
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Medal seal: 7 active days in 14"><polygon points="50,3 60,23 82,13 76,35 98,37 82,50 98,63 76,65 82,87 60,77 50,97 40,77 18,87 24,65 2,63 18,50 2,37 24,35 18,13 40,23" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="19" font-weight="700" fill="#FFD23F" font-family="monospace">7/14</text></svg>
+            <h3 class="medal-name">7 active days in 14</h3>
+            <span class="medal-date">Earned 2026-12-20</span>
+            <span class="medal-state">Earned</span>
+          </article>
+
+          <article class="medal">
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Medal seal: Craft rank 3"><polygon points="50,3 60,23 82,13 76,35 98,37 82,50 98,63 76,65 82,87 60,77 50,97 40,77 18,87 24,65 2,63 18,50 2,37 24,35 18,13 40,23" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="19" font-weight="700" fill="#FFFFFF" font-family="monospace">R3</text></svg>
+            <h3 class="medal-name">Craft rank 3</h3>
+            <span class="medal-date">Earned 2026-12-24</span>
+            <span class="medal-state">Earned</span>
+          </article>
+
+          <article class="medal medal--locked">
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Locked medal: 10 tickets shipped, 3 of 10 done"><polygon points="50,3 60,23 82,13 76,35 98,37 82,50 98,63 76,65 82,87 60,77 50,97 40,77 18,87 24,65 2,63 18,50 2,37 24,35 18,13 40,23" fill="none" stroke="#5A5752" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="17" font-weight="700" fill="#5A5752" font-family="monospace">10</text></svg>
+            <h3 class="medal-name">10 tickets shipped</h3>
+            <span class="medal-prog">3 / 10</span>
+            <span class="medal-state">In progress</span>
+          </article>
+
+          <article class="medal medal--locked">
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Locked medal: 500 reviews, 412 of 500 done"><polygon points="50,3 60,23 82,13 76,35 98,37 82,50 98,63 76,65 82,87 60,77 50,97 40,77 18,87 24,65 2,63 18,50 2,37 24,35 18,13 40,23" fill="none" stroke="#5A5752" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="17" font-weight="700" fill="#5A5752" font-family="monospace">500</text></svg>
+            <h3 class="medal-name">500 reviews</h3>
+            <span class="medal-prog">412 / 500</span>
+            <span class="medal-state">In progress</span>
+          </article>
+
+          <article class="medal medal--locked">
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Locked medal: Recall rank 5, currently rank 4"><polygon points="50,3 60,23 82,13 76,35 98,37 82,50 98,63 76,65 82,87 60,77 50,97 40,77 18,87 24,65 2,63 18,50 2,37 24,35 18,13 40,23" fill="none" stroke="#5A5752" stroke-width="3"/><text x="50" y="57" text-anchor="middle" font-size="17" font-weight="700" fill="#5A5752" font-family="monospace">R5</text></svg>
+            <h3 class="medal-name">Recall rank 5</h3>
+            <span class="medal-prog">Rank 4 now</span>
+            <span class="medal-state">In progress</span>
+          </article>
+
+        </div>
+        <p class="medal-note">Locked medals are calm outlines with their progress beside them — no countdowns, no teasing animation, and nothing to lose if life gets busy.</p>
+      </section>
+
+      <!-- Activity ledger -->
+      <section class="section" id="ledger" aria-labelledby="ledger-heading">
+        <div class="section-head">
+          <h2 id="ledger-heading">Activity ledger</h2>
+          <span class="sec-meta">Append-only · Newest first</span>
+        </div>
+        <ul class="ledger">
+          <li>
+            <time datetime="2026-12-28T16:40">28 Dec · 16:40</time>
+            <span class="lg-src">Flashcard Good — FSRS scheduler ch. 3<span class="lg-sub">First review today · interval 12d</span></span>
+            <span class="skill-chip">Recall</span>
+            <span class="lg-xp">+8 XP</span>
+          </li>
+          <li>
+            <time datetime="2026-12-28T16:12">28 Dec · 16:12</time>
+            <span class="lg-src">Session complete — Mixed review, 20 cards<span class="lg-sub">Session finished</span></span>
+            <span class="skill-chip skill-chip--red">Consistency</span>
+            <span class="skill-chip">Practice</span>
+            <span class="lg-xp">+20 +10</span>
+          </li>
+          <li>
+            <time datetime="2026-12-27T18:03">27 Dec · 18:03</time>
+            <span class="lg-src">Ticket PF-142 → Done (M)<span class="lg-sub">pi-review · first transition to Done</span></span>
+            <span class="skill-chip">Craft</span>
+            <span class="lg-xp">+30 XP</span>
+          </li>
+          <li>
+            <time datetime="2026-12-27T09:15">27 Dec · 09:15</time>
+            <span class="lg-src">Flashcard Again — Search ranking §2<span class="lg-sub">First review today · interval 3d</span></span>
+            <span class="skill-chip">Recall</span>
+            <span class="lg-xp lg-xp--zero">+0 XP</span>
+          </li>
+          <li>
+            <time datetime="2026-12-26T21:48">26 Dec · 21:48</time>
+            <span class="lg-src">Flashcard Easy — FSRS scheduler ch. 3<span class="lg-sub">First review today · interval 34d · long-recall bonus</span></span>
+            <span class="skill-chip">Recall</span>
+            <span class="lg-xp">+12 XP</span>
+          </li>
+          <li>
+            <time datetime="2026-12-26T20:05">26 Dec · 20:05</time>
+            <span class="lg-src">Session complete — Thesis notes, 14 cards<span class="lg-sub">Session finished</span></span>
+            <span class="skill-chip skill-chip--red">Consistency</span>
+            <span class="skill-chip">Practice</span>
+            <span class="lg-xp">+20 +10</span>
+          </li>
+        </ul>
+        <p class="ledger-note"><strong>XP only for real work</strong> — never for time spent, opening notes, creating cards, or anything an agent does. Ratings pay Recall (Again 0 · Hard 4 · Good 8 · Easy 12, first review per card and day-part; interval ≥30d adds a bonus), sessions pay Consistency and Practice, and a ticket’s first move to Done pays Craft. The ledger is append-only: entries are never edited or removed, and XP is never taken away.</p>
+      </section>
+
+      <!-- How XP works -->
+      <section class="section" id="how-xp" aria-labelledby="how-heading">
+        <div class="section-head">
+          <h2 id="how-heading">How XP works</h2>
+          <span class="sec-meta">The short version</span>
+        </div>
+        <p class="sec-intro" style="margin-top:0">XP is feedback on things you actually finished — a review you rated, a session you completed, a ticket you shipped. It is not payment, not a score to defend, and not purchasable. Studying earns XP by skill; challenges are opt-in with weekly caps so extra grinding pays nothing extra. There is no XP loss, no streak punishment, no leaderboard and no loot box. Agents never award themselves XP. If the whole layer gets in your way, <strong>turn progression off in Settings</strong> — your notes, cards and tickets are untouched.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== Right inspector ===== -->
+  <aside class="inspector" id="inspector" aria-labelledby="inspector-heading">
+    <p class="insp-eyebrow">Inspector · Mon 28 Dec</p>
+    <h2 id="inspector-heading">Progression</h2>
+
+    <div class="insp-group">
+      <h3>Level curve</h3>
+      <div class="insp-plate">
+        <span class="insp-label">Overall level</span>
+        <div class="curve-nums"><span class="from" aria-hidden="true">LV 12</span><span class="arrow" aria-hidden="true">→</span><span class="to" aria-hidden="true">LV 13</span><span class="sr-only">Level 12 toward level 13</span></div>
+        <div class="mini-track" role="progressbar" aria-label="Level curve progress: 720 of 1,250 XP toward level 13" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="720"><div class="mini-fill"></div></div>
+        <span class="insp-meta">720 / 1,250 XP · 530 to go<br>Each level needs the previous total plus 250 XP.</span>
+      </div>
+    </div>
+
+    <div class="insp-group">
+      <h3>This week</h3>
+      <div class="insp-plate">
+        <ul class="week-list">
+          <li><span>Reviews rated</span><span class="w-num">86</span></li>
+          <li><span>Sessions completed</span><span class="w-num">6</span></li>
+          <li><span>Tickets shipped</span><span class="w-num">3</span></li>
+          <li><span>XP earned</span><span class="w-num">+212</span></li>
+          <li><span>Active days</span><span class="w-num">5 / 7</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="insp-group">
+      <h3>Level-up moment</h3>
+      <div class="sample-splash" aria-hidden="true">
+        <svg class="ss-star" viewBox="0 0 100 100" focusable="false"><polygon points="50,2 60,22 82,12 76,34 98,36 82,50 98,64 76,66 82,88 60,78 50,98 40,78 18,88 24,66 2,64 18,50 2,36 24,34 18,12 40,22" fill="#FFD23F" stroke="#0A0A0A" stroke-width="3"/></svg>
+        <span class="ss-kicker">Level up!</span>
+        <div class="ss-row"><span class="ss-chip">LV 12</span><span class="ss-arrow">→</span><span class="ss-chip ss-chip--to">LV 13</span></div>
+        <p>+1,250 XP banked · new medal unlocked. A static sample — open “Preview level up” on the profile to see the full splash.</p>
+      </div>
+      <p style="margin:10px 0 0"><button class="insp-btn-link" type="button" id="inspector-levelup-open" aria-haspopup="dialog" aria-controls="levelup-dialog">Preview level up →</button></p>
+    </div>
+
+    <div class="insp-group">
+      <h3>Settings</h3>
+      <div class="insp-plate">
+        <span class="insp-label">How XP works</span>
+        <p style="margin:0 0 10px"><a class="insp-link" href="#how-xp">Read the explainer</a><br><span class="insp-meta">Exactly which actions pay, and which never do.</span></p>
+        <span class="insp-label" id="prog-toggle-label">Progression in this workspace</span>
+        <button class="insp-toggle" type="button" id="progression-toggle" aria-pressed="false" aria-describedby="prog-toggle-desc prog-toggle-status">
+          <span>Progression</span><span class="tgl-state" id="prog-toggle-state">On</span>
+        </button>
+        <span class="insp-meta" id="prog-toggle-desc">Off hides levels, XP, medals and challenges. Your work is unaffected.</span>
+        <span class="insp-meta" id="prog-toggle-status" role="status" aria-live="polite">Progression is on.</span>
+      </div>
+    </div>
+
+    <div class="insp-group">
+      <h3>Privacy</h3>
+      <div class="insp-plate">
+        <span class="insp-value">Progression stays in your workspace.</span>
+        <span class="insp-meta">Export includes the ledger. Nothing here is shared, ranked, or visible to other people.</span>
+      </div>
+    </div>
+
+    <p class="inspector-foot">All times local. XP is calculated from the ledger — last synced 2 min ago.</p>
+  </aside>
+</div>
+
+<!-- ===== Quick capture dialog ===== -->
+<dialog id="capture-dialog" aria-labelledby="capture-title">
+  <div class="dialog-head">
+    <h2 id="capture-title">Quick capture</h2>
+  </div>
+  <div class="dialog-body">
+    <form id="capture-form" method="dialog">
+      <label class="field-label" for="capture-text">What’s on your mind?</label>
+      <textarea id="capture-text" name="capture" rows="4" placeholder="e.g. Try 200-token overlap for the Thesis index…"></textarea>
+      <p class="hint">Saved to Inbox if you file later. Esc closes. Captures earn no XP — only real work does.</p>
+      <div class="dialog-actions">
+        <button class="btn btn--primary" type="submit" id="capture-submit"><span>Capture</span></button>
+        <button class="btn btn--secondary" type="button" id="capture-later">File to Inbox later</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ===== Level-up splash ===== -->
+<dialog class="splash" id="levelup-dialog" aria-labelledby="levelup-title" aria-describedby="levelup-desc">
+  <div class="splash-inner">
+    <div class="splash-halftone" aria-hidden="true"></div>
+    <div class="splash-star" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false"><polygon points="50,2 60,22 82,12 76,34 98,36 82,50 98,64 76,66 82,88 60,78 50,98 40,78 18,88 24,66 2,64 18,50 2,36 24,34 18,12 40,22" fill="#FFD23F" stroke="#F5F1E8" stroke-width="2.5"/></svg>
+      <span class="ss-word">New rank</span>
+    </div>
+    <h2 id="levelup-title"><span class="sr-only">Level up: Level 12 to 13. </span><span aria-hidden="true">Level up!</span></h2>
+    <p class="splash-sub" id="levelup-desc">Twelve levels of reviews finished, sessions kept and tickets shipped — all of it banked, none of it taken back.</p>
+    <div class="lv-plates">
+      <div class="lv-plate"><span class="lvp-k">Before · Level 12</span><span class="lvp-num">LV 12</span><span class="lvp-k">Seeker</span></div>
+      <div class="lv-arrow" aria-hidden="true">→</div>
+      <div class="lv-plate lv-plate--to"><span class="lvp-k">After · Level 13</span><span class="lvp-num">LV 13</span><span class="lvp-k">Seeker</span></div>
+    </div>
+    <p class="splash-gains">
+      <span class="gain-xp">+1,250 XP banked toward Level 13</span>
+      <span class="gain-medal">★ New medal: Craft rank 3 → kept forever</span>
+    </p>
+    <div class="splash-actions">
+      <button class="btn btn--primary" type="button" id="levelup-continue"><span>Continue</span></button>
+      <button class="btn btn--secondary" type="button" id="levelup-view">View profile</button>
+    </div>
+    <p class="splash-note">Esc or Enter closes · focus returns to the button that opened this</p>
+  </div>
+</dialog>
+
+<!-- ===== Floating music toggle + toast ===== -->
+<button class="music-toggle" type="button" id="music-toggle" aria-pressed="false" aria-label="Toggle background music (shortcut M)">
+  <span class="mt-note" aria-hidden="true">♪</span>
+  <span class="mt-key" aria-hidden="true">M</span>
+</button>
+<p class="toast" id="music-toast" role="status" aria-live="polite" hidden>Music off</p>
+
+<script>
+(function () {
+  "use strict";
+  function on(id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); return el; }
+
+  /* --- Quick capture dialog --- */
+  var captureOpen = document.getElementById("capture-open");
+  var captureDialog = document.getElementById("capture-dialog");
+  var captureText = document.getElementById("capture-text");
+  function openDialog(dlg, focusEl) {
+    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute("open", "");
+    window.setTimeout(function () { if (focusEl) focusEl.focus(); }, 0);
+  }
+  function closeDialog(dlg, backTo) {
+    if (dlg.open) dlg.close();
+    window.setTimeout(function () { if (backTo) backTo.focus(); }, 0);
+  }
+  if (captureOpen && captureDialog) {
+    captureOpen.addEventListener("click", function () { openDialog(captureDialog, captureText); });
+    on("capture-form", "submit", function (e) { e.preventDefault(); closeDialog(captureDialog, captureOpen); });
+    on("capture-later", "click", function () { closeDialog(captureDialog, captureOpen); });
+    captureDialog.addEventListener("close", function () { window.setTimeout(function () { captureOpen.focus(); }, 0); });
+  }
+
+  /* --- Level-up splash: focus to Continue, Esc/Enter close, focus returns to trigger --- */
+  var splash = document.getElementById("levelup-dialog");
+  var continueBtn = document.getElementById("levelup-continue");
+  var viewBtn = document.getElementById("levelup-view");
+  var splashTrigger = null;
+  ["levelup-open", "inspector-levelup-open"].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      splashTrigger = btn;
+      openDialog(splash, continueBtn); // initial focus on Continue (safe action)
+    });
+  });
+  function closeSplash() { closeDialog(splash, splashTrigger || document.getElementById("levelup-open")); }
+  if (continueBtn) continueBtn.addEventListener("click", closeSplash); // Enter/Space on focused button closes
+  if (viewBtn) viewBtn.addEventListener("click", function () {
+    closeSplash();
+    window.setTimeout(function () { var m = document.getElementById("main"); if (m) m.focus(); }, 30);
+  });
+  if (splash) splash.addEventListener("close", function () {
+    window.setTimeout(function () { if (splashTrigger) splashTrigger.focus(); }, 0);
+  });
+
+  /* --- Global search: Cmd/Ctrl+K --- */
+  var searchInput = document.getElementById("global-search");
+  on("search-form", "submit", function (e) { e.preventDefault(); });
+  document.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && (event.key === "k" || event.key === "K")) {
+      event.preventDefault();
+      if (searchInput) searchInput.focus();
+    }
+  });
+
+  /* --- Challenges: opt-in toggles, why-this expanders, dismiss, hide-all --- */
+  var challengeStatus = document.getElementById("challenge-status");
+  function sayChallenge(msg) { if (challengeStatus) challengeStatus.textContent = msg; }
+  document.querySelectorAll("[data-optin]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var onState = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", onState ? "false" : "true");
+      btn.textContent = onState ? "Opt in" : "Opted in";
+      sayChallenge(onState ? "Left the challenge. No penalty — it simply stops tracking." : "Opted in. Weekly caps apply; skipping later costs nothing.");
+    });
+  });
+  document.querySelectorAll("[data-why]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var panel = document.getElementById(btn.getAttribute("aria-controls"));
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      if (panel) panel.hidden = open;
+    });
+  });
+  document.querySelectorAll("[data-dismiss]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var card = btn.closest("[data-challenge]");
+      var name = btn.getAttribute("data-dismiss") || "Challenge";
+      if (card) card.hidden = true;
+      sayChallenge("Dismissed “" + name + "”. You can re-enable challenges below any time.");
+    });
+  });
+  var hideAll = document.getElementById("hide-all");
+  var challengeGrid = document.getElementById("challenge-grid");
+  if (hideAll && challengeGrid) {
+    hideAll.addEventListener("click", function () {
+      var hiddenNow = hideAll.getAttribute("aria-pressed") === "true";
+      hideAll.setAttribute("aria-pressed", hiddenNow ? "false" : "true");
+      hideAll.textContent = hiddenNow ? "Hide all challenges" : "Show challenges";
+      challengeGrid.hidden = !hiddenNow;
+      sayChallenge(hiddenNow ? "Challenges shown again." : "All challenges hidden. No penalty — your XP and medals are untouched.");
+    });
+  }
+
+  /* --- Inspector: progression on/off toggle --- */
+  var progToggle = document.getElementById("progression-toggle");
+  var progState = document.getElementById("prog-toggle-state");
+  var progStatus = document.getElementById("prog-toggle-status");
+  if (progToggle) {
+    progToggle.addEventListener("click", function () {
+      var off = progToggle.getAttribute("aria-pressed") === "true";
+      progToggle.setAttribute("aria-pressed", off ? "false" : "true");
+      if (progState) progState.textContent = off ? "On" : "Off";
+      if (progStatus) progStatus.textContent = off ? "Progression is on." : "Progression is off — levels, XP, medals and challenges are hidden. Your work is unaffected.";
+    });
+  }
+
+  /* --- Floating music toggle: 48px, aria-pressed, M key (outside inputs/modifiers), toast, default off --- */
+  var musicBtn = document.getElementById("music-toggle");
+  var toast = document.getElementById("music-toast");
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.hidden = false;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toast.hidden = true; }, 2600);
+  }
+  function toggleMusic() {
+    if (!musicBtn) return;
+    var onState = musicBtn.getAttribute("aria-pressed") === "true";
+    musicBtn.setAttribute("aria-pressed", onState ? "false" : "true");
+    showToast(onState ? "Music off" : "Music on — visual demo only, no audio plays");
+  }
+  if (musicBtn) musicBtn.addEventListener("click", toggleMusic);
+  document.addEventListener("keydown", function (event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if ((event.key === "m" || event.key === "M")) {
+      var t = event.target;
+      var tag = t && t.tagName ? t.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
+      toggleMusic();
+    }
+  });
+})();
+</script>
+</body>
+</html>

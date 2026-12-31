@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="220" viewBox="0 0 200 220" role="img" aria-label="zap-shard.svg">
+
+  <path d="M160 12L92 92L128 102L28 208L112 122L84 108Z" fill="#0a0a0a" transform="translate(8 8)"/>
+  <path d="M160 12L92 92L128 102L28 208L112 122L84 108Z" fill="#e60012" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="miter"/>
+</svg>

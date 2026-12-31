@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="76" viewBox="0 0 340 76" role="img" aria-label="Status ribbon">
+
+  <path d="M18 20H330L318 64H6Z" fill="#0a0a0a" transform="translate(4 4)"/>
+  <path d="M14 16H322L310 60H2Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M22 60L2 76V56Z" fill="#b00010" stroke="#0a0a0a" stroke-width="4"/>
+  <path d="M310 16L340 10V24Z" fill="#b00010" stroke="#0a0a0a" stroke-width="4"/>
+</svg>

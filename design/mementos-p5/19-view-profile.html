@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Final design: Profile</title>
+<style>
+  :root{--ink:#0A0A0A;--paper:#F5F1E8;--white:#fff;--red:#E60012;--red-deep:#B00010;--cyan:#35DDF0;--gold:#FFD23F;--meta-paper:#5A5752;--meta-ink:#B8B4AB;--display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:"Courier New",ui-monospace,monospace;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font:15px/1.5 var(--body)}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:24px 40px 40px}
+  .head{display:flex;gap:16px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:12px}
+  .badge{flex:0 0 auto;width:64px;height:64px;display:grid;place-items:center;background:var(--red);color:#fff;border:3px solid var(--paper);box-shadow:4px 4px 0 var(--paper);font:40px/1 var(--display);transform:rotate(-3deg)}
+  .kicker{font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 4px}
+  h1{font:clamp(30px,3.6vw,48px)/.95 var(--display);text-transform:uppercase;margin:0;color:#fff;text-shadow:3px 3px 0 var(--red)}
+  .intro{max-width:800px;margin:8px 0 0;color:var(--meta-ink);font-size:14px}.intro b{color:#fff}
+  .moves{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0}
+  .moves li{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:5px 10px;font:13px var(--display);letter-spacing:.05em;text-transform:uppercase}
+  .desk{position:relative;width:1360px;height:700px;margin:0 auto;background:var(--ink);border:2px solid var(--paper);box-shadow:8px 8px 0 var(--red);overflow:hidden}
+  .rings{position:absolute;inset:0;background:var(--ink);pointer-events:none;overflow:hidden}
+  .rings::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(24deg,transparent 0 28%,rgba(230,0,18,.75) 28% 30%,transparent 30% 100%),
+    linear-gradient(-38deg,transparent 0 52%,rgba(245,241,232,.5) 52% 53.2%,transparent 53.2% 100%),
+    linear-gradient(112deg,transparent 0 62%,rgba(230,0,18,.6) 62% 63.4%,transparent 63.4% 100%)}
+  .rings::after{content:"";position:absolute;right:-10px;bottom:-14px;width:200px;height:130px;color:var(--paper);opacity:.26;background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:8px 8px}
+  .phone .rings::after{width:150px;height:100px;opacity:.22}
+  .rail{position:absolute;left:0;top:0;bottom:0;width:220px;padding:16px 12px;background:var(--ink);z-index:4;display:flex;flex-direction:column}
+  .wm{font:22px var(--display);text-transform:uppercase;color:#fff;display:flex;gap:6px;align-items:center;margin:0 0 16px;transform:rotate(-2deg)}.wm svg{width:26px;height:26px}
+  .rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rail a{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:6px 10px;color:var(--paper);text-decoration:none;font:21px var(--display);text-transform:uppercase;transform:rotate(-1.4deg)}
+  .rail a[aria-current]{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--paper);transform:rotate(-2.5deg) translateX(4px)}
+  .rail .n{font:12px var(--mono)}
+  .strip{position:absolute;left:236px;right:20px;top:14px;height:40px;background:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);display:flex;align-items:center;gap:12px;padding:0 12px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.5deg);z-index:5;white-space:nowrap;overflow:hidden}
+  .strip .lv{margin-left:auto;background:var(--gold);color:var(--ink);padding:2px 6px;font-weight:700}
+  .panel{position:absolute;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.5);padding:12px 14px;z-index:3;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .panel.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}.panel.red{background:var(--red-deep);color:#fff;border-color:var(--ink)}
+  .panel h2,.panel h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;margin:0}
+  .k{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red-deep);margin:0 0 4px}.panel.ink .k,.panel.red .k{color:var(--gold)}
+  .p-id{left:236px;top:66px;width:660px;height:214px;transform:rotate(-.5deg)}
+  .id-row{display:flex;align-items:center;gap:18px}
+  .lv-num{font:86px/.82 var(--display);line-height:.82;color:var(--ink);text-shadow:4px 4px 0 var(--gold)}
+  .lv-num small{display:block;font:700 11px var(--mono);letter-spacing:.1em;color:var(--red-deep);text-shadow:none;margin-bottom:2px}
+  .id-info h2{font-size:30px;line-height:1;margin-bottom:2px}
+  .id-info h2 em{font-family:var(--serif);font-style:italic;color:var(--red-deep);text-transform:none}
+  .rank{font:13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--red-deep);margin:0 0 6px}
+  .xpbar{height:16px;border:2px solid var(--ink);background:var(--white);position:relative;margin:6px 0 3px}
+  .xpbar i{position:absolute;left:0;top:0;bottom:0;width:58%;background:var(--red)}
+  .xp-meta{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);margin:0}
+  .p-curve{left:912px;top:66px;width:428px;height:214px;transform:rotate(.5deg)}
+  .p-curve h3{font-size:18px;margin-bottom:6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+  .grid2 div{border-top:2px solid rgba(245,241,232,.3);padding-top:5px;font-size:12px;display:flex;justify-content:space-between;gap:8px}
+  .grid2 b{font:700 11px var(--mono);letter-spacing:.05em;color:var(--gold)}
+  .p-skills{left:236px;top:292px;width:660px;height:220px;transform:rotate(.5deg)}
+  .p-skills h3{font-size:18px;margin-bottom:8px}
+  .skills{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .skill{border:2px solid var(--ink);background:var(--white);box-shadow:2px 2px 0 var(--ink);padding:7px 8px}
+  .skill b{display:block;font:13px var(--display);letter-spacing:.04em;text-transform:uppercase;line-height:1.05}
+  .skill .st{display:block;color:var(--red-deep);font-size:11px;letter-spacing:1px;margin:3px 0 1px}
+  .skill .rk{display:block;font:700 10px var(--mono);letter-spacing:.05em;color:var(--ink);margin-bottom:4px}
+  .bar{height:8px;border:1.5px solid var(--ink);background:var(--paper);position:relative}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--red-deep)}
+  .skill small{display:block;font:10px var(--mono);color:var(--meta-paper);margin-top:3px}
+  .p-chal{left:912px;top:292px;width:428px;height:220px;transform:rotate(-.6deg)}
+  .p-chal h3{font-size:18px;margin-bottom:6px}
+  .ch{border:2px solid var(--paper);padding:7px 9px;margin-bottom:7px}
+  .ch b{display:block;font:15px var(--display);letter-spacing:.04em;text-transform:uppercase}
+  .ch p{margin:3px 0 0;font-size:11px;color:#fff}
+  .ch .bar{border-color:var(--paper);background:rgba(245,241,232,.15);margin-top:5px}
+  .ch .bar i{background:var(--gold)}
+  .p-medals{left:236px;top:528px;width:660px;height:154px;transform:rotate(-.4deg)}
+  .p-medals h3{font-size:16px;margin-bottom:6px}
+  .medals{display:flex;gap:7px;flex-wrap:wrap}
+  .medal{border:2px solid var(--ink);background:var(--white);box-shadow:2px 2px 0 var(--ink);padding:5px 7px;text-align:center;width:118px}
+  .medal .s{font-size:18px;color:var(--red-deep);line-height:1}
+  .medal b{display:block;font:11px var(--display);letter-spacing:.03em;text-transform:uppercase;line-height:1.1;margin:2px 0}
+  .medal small{font:9px var(--mono);letter-spacing:.03em;color:var(--meta-paper)}
+  .medal.locked{border-style:dashed;background:var(--paper);box-shadow:none}
+  .medal.locked .s{color:var(--meta-paper)}
+  .p-ledger{left:912px;top:528px;width:428px;height:154px;transform:rotate(.5deg)}
+  .p-ledger h3{font-size:16px;margin-bottom:4px}
+  .lrow{display:flex;align-items:center;gap:8px;border-top:2px solid rgba(245,241,232,.3);padding:4px 0;font-size:11px}
+  .lrow .dt{flex:0 0 54px;font:700 9px var(--mono);letter-spacing:.04em;color:var(--meta-ink)}
+  .lrow .src{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lrow .xp{font:700 10px var(--mono);color:var(--gold);white-space:nowrap}
+  .lrow .sk{font:700 9px var(--mono);letter-spacing:.04em;text-transform:uppercase;border:1.5px solid var(--paper);padding:1px 4px;white-space:nowrap}
+  .lower{display:flex;gap:22px;margin-top:22px;align-items:flex-start}
+  .phone{flex:0 0 auto;width:390px;height:640px;background:var(--ink);border:2px solid var(--paper);box-shadow:6px 6px 0 var(--red);position:relative;overflow:hidden;color:var(--paper)}
+  
+  .ph-strip{position:relative;z-index:2;margin:10px 12px 0;background:var(--ink);border:2px solid var(--paper);box-shadow:3px 3px 0 var(--red);display:flex;align-items:center;gap:8px;padding:5px 8px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.6deg)}
+  .ph-strip .brand{display:flex;align-items:center;gap:5px;font:16px var(--display);color:#fff}.ph-strip .brand svg{width:20px;height:20px}
+  .ph-strip .cap-btn{margin-left:auto;width:44px;height:44px;background:var(--red);color:#fff;border:2px solid var(--paper);font:22px var(--display);display:grid;place-items:center}
+  .ph-strip .lv{background:var(--gold);color:var(--ink);padding:2px 5px;font-weight:700}
+  .ph-body{position:relative;z-index:2;padding:12px 12px 132px;height:calc(100% - 58px);overflow:hidden}
+  .ph-body h2{font:30px var(--display);text-transform:uppercase;margin:0 0 2px;color:#fff}.ph-body h2 em{font-family:var(--serif);font-style:italic;color:var(--gold)}
+  .ph-body .sub{font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--meta-ink);margin:0 0 8px}
+  .card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:9px 10px;margin-bottom:8px;transform:rotate(-.6deg)}
+  .card h3{font:16px var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px}
+  .card p{margin:0;font-size:12px;line-height:1.45}.card .meta{font:10px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--meta-paper);margin:0 0 4px}
+  .card.red{background:var(--red-deep);color:#fff;box-shadow:3px 3px 0 var(--gold);transform:rotate(.5deg)}
+  .card.red .meta{color:#fff}
+  .ph-lv{display:flex;align-items:center;gap:12px}
+  .ph-lv b{font:52px/.85 var(--display);text-shadow:3px 3px 0 var(--gold)}
+  .ph-lv div{flex:1}.ph-lv .bar{border-color:var(--ink);background:var(--white)}
+  .m-nav{position:absolute;left:0;right:0;bottom:0;height:80px;z-index:5;color:var(--ink);background:var(--paper);border-radius:20px 20px 0 0;--fx:193px}
+  .m-nav::before{content:"";position:absolute;left:calc(var(--fx) - 34px);top:-34px;width:68px;height:68px;border-radius:50%;background:var(--ink);z-index:1;pointer-events:none}
+  .m-nav ul{list-style:none;margin:0;padding:0 6px;display:grid;height:100%;grid-template-columns:1fr 1fr 74px 1fr 1fr;position:relative;z-index:2}
+  .m-nav li{display:flex;position:relative}
+  .m-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);text-decoration:none;font:11px var(--display);letter-spacing:.06em;text-transform:uppercase;background:transparent;border:0;position:relative;min-height:48px}
+  .m-item svg{width:24px;height:24px;position:relative;z-index:4;color:var(--ink)}
+  .m-item .lbl{position:relative;z-index:4;background:var(--paper)}
+  .m-item .badge{position:absolute;top:10px;right:calc(50% - 30px);z-index:5;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;font-weight:700;padding:0 5px;line-height:1.5}
+  .m-item.is-focus{background:transparent}
+  .m-item.is-focus .lbl{color:var(--red-deep);background:var(--paper);padding:2px 4px;transform:translateY(14px)}
+  .m-item.is-focus svg{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:56px;height:56px;padding:16px;border-radius:50%;background:var(--red);color:#fff;border:0;box-shadow:none;z-index:5;box-sizing:border-box}
+  .notes{flex:1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:16px 18px}
+  .notes h2{font:22px var(--display);text-transform:uppercase;margin:0 0 4px}.notes p,.notes li{font-size:13px;line-height:1.5}
+  .notes ul{margin:0 0 10px;padding-left:18px}
+  .foot{margin-top:20px;border-top:2px solid var(--red);padding-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--meta-ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="brand-mark" viewBox="0 0 64 64"><path d="M6 6H48L58 16V58H16L6 48Z" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/><path d="M15 49V18h9l8 12 8-12h9v31h-9V31l-8 12-8-12v18z" fill="#F5F1E8"/><path d="M32 46.5l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#FFD23F" stroke="#0A0A0A" stroke-width="1.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.7 6.9 7.4.4-5.7 4.7 1.8 7.2L12 16.7l-6.2 4 1.8-7.2L1.9 8.8l7.4-.4z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 5h18v11h-6l-1.5-2.5h-3L9 16H3zM3 16v3h18v-3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 3.5h7V21H4zM13 3.5h7V21h-7zM11 3.5v17.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M5 3.5h10l4 4V20.5H5zM15 3.5v4h4M8.5 12h7M8.5 15.5h5"/></symbol>
+</defs></svg>
+<div class="sheet">
+  <header class="head">
+    <div class="badge" aria-hidden="true">PF</div>
+    <div>
+      <p class="kicker">Mementos · Final design — views · 2026-12-28</p>
+      <h1>Profile</h1>
+      <p class="intro"><b>Progression as feedback, not payment.</b> Level 12 Seeker, an XP bar toward level 13, five skill plates (Knowledge, Recall, Practice, Craft, Consistency), opt-in challenges, medals that are never revoked and an append-only activity ledger. XP reflects real study and shipped tickets — never time spent or agent actions.</p>
+    </div>
+  </header>
+  <ul class="moves"><li>LV 12 · Seeker + XP bar</li><li>5 skill plates with stars + numeric rank</li><li>Opt-in challenges + medals + ledger</li><li>Mobile: Menu focused (Profile lives in hub plates)</li></ul>
+
+  <section class="desk" aria-label="Desktop Profile mockup">
+    <div class="rings" aria-hidden="true"></div>
+    <aside class="rail" aria-label="Sidebar">
+      <p class="wm"><svg aria-hidden="true"><use href="#brand-mark"/></svg>Mementos</p>
+      <nav aria-label="Primary"><ul>
+        <li><a href="#today">Today <span class="n">3</span></a></li>
+        <li><a href="#inbox">Inbox <span class="n">3</span></a></li>
+        <li><a href="#notes">Notes</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#study">Study <span class="n">12</span></a></li>
+        <li><a href="#calendar">Calendar</a></li>
+        <li><a href="#profile" aria-current="page">Profile</a></li>
+      </ul></nav>
+    </aside>
+    <div class="strip" aria-hidden="true"><span>12/28 Monday</span><span>|</span><span>Profile · A. Rivera</span><span>|</span><span>18 active days in 30</span><span class="lv">LV 12 · Seeker · 720 / 1,250 XP</span></div>
+
+    <section class="panel p-id" aria-label="Profile level">
+      <p class="k">Profile · Monday 28 Dec 2026</p>
+      <div class="id-row">
+        <div class="lv-num"><small>LEVEL</small>12</div>
+        <div class="id-info">
+          <h2>A. Rivera<em>.</em></h2>
+          <p class="rank">Seeker · level 12 → 13</p>
+          <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="720" aria-label="XP toward level 13"><i></i></div>
+          <p class="xp-meta">720 / 1,250 XP · next level 1,250 · 530 to go</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel ink p-curve" aria-label="Level curve and week">
+      <p class="k">Level curve · this week</p>
+      <h3>Feedback, not a currency</h3>
+      <div class="grid2">
+        <div><span>Reviews rated</span><b>86</b></div><div><span>Sessions completed</span><b>6</b></div>
+        <div><span>Tickets shipped</span><b>3</b></div><div><span>XP earned</span><b>+212</b></div>
+        <div><span>Active days</span><b>5 / 7</b></div><div><span>Challenges</span><b>opt-in</b></div>
+      </div>
+      <p style="margin:8px 0 0;font-size:11px;color:var(--meta-ink);line-height:1.45">xp_to_next(L) = 100 + 50·(L−1) + 10·(L−1)². No XP for time spent, opening notes or agent actions.</p>
+    </section>
+
+    <section class="panel p-skills" aria-label="Skill attributes">
+      <p class="k">Skill attributes · XP by real work</p>
+      <h3>Five skills</h3>
+      <div class="skills">
+        <div class="skill"><b>Knowledge</b><span class="st" aria-hidden="true">★★★☆☆</span><span class="rk">Rank 3 · 340/500</span><div class="bar"><i style="width:68%"></i></div><small>reading · linking</small></div>
+        <div class="skill"><b>Recall</b><span class="st" aria-hidden="true">★★★★☆</span><span class="rk">Rank 4 · 610/800</span><div class="bar"><i style="width:76%"></i></div><small>FSRS reviews</small></div>
+        <div class="skill"><b>Practice</b><span class="st" aria-hidden="true">★★☆☆☆</span><span class="rk">Rank 2 · 180/300</span><div class="bar"><i style="width:60%"></i></div><small>sessions</small></div>
+        <div class="skill"><b>Craft</b><span class="st" aria-hidden="true">★★★☆☆</span><span class="rk">Rank 3 · 290/500</span><div class="bar"><i style="width:58%"></i></div><small>tickets Done</small></div>
+        <div class="skill"><b>Consistency</b><span class="st" aria-hidden="true">★★☆☆☆</span><span class="rk">Rank 2 · 220/300</span><div class="bar"><i style="width:73%"></i></div><small>planned sessions</small></div>
+      </div>
+    </section>
+
+    <section class="panel red p-chal" aria-label="Challenges">
+      <p class="k">Challenges · opt-in · weekly cap +100 XP</p>
+      <h3>Optional weekly goals</h3>
+      <div class="ch"><b>Clear 30 due cards this week · 18 / 30</b><div class="bar"><i style="width:60%"></i></div><p>Finishing is a small confirmation; skipping costs nothing.</p></div>
+      <div class="ch"><b>Ship 2 tickets on pi-review · 1 / 2</b><div class="bar"><i style="width:50%"></i></div><p>Dismiss or hide all challenges at any time.</p></div>
+    </section>
+
+    <section class="panel p-medals" aria-label="Medals">
+      <p class="k">Medals · additive, never revoked</p>
+      <h3>Milestones</h3>
+      <div class="medals">
+        <div class="medal"><span class="s">★</span><b>First 100 reviews</b><small>EARNED 2026-11-04</small></div>
+        <div class="medal"><span class="s">★</span><b>First ticket shipped</b><small>EARNED 2026-10-19</small></div>
+        <div class="medal"><span class="s">★</span><b>Recall after 30 days</b><small>EARNED 2026-12-12</small></div>
+        <div class="medal"><span class="s">★</span><b>7 active days in 14</b><small>EARNED 2026-12-20</small></div>
+        <div class="medal locked"><span class="s">☆</span><b>500 reviews</b><small>412 / 500 IN PROGRESS</small></div>
+      </div>
+    </section>
+
+    <section class="panel ink p-ledger" aria-label="Activity ledger">
+      <p class="k">Activity ledger · append-only</p>
+      <h3>Recent XP</h3>
+      <div class="lrow"><span class="dt">28 DEC 16:40</span><span class="src">Flashcard Good · FSRS ch. 3</span><span class="sk">Recall</span><span class="xp">+8 XP</span></div>
+      <div class="lrow"><span class="dt">28 DEC 16:12</span><span class="src">Session complete · Mixed 20 cards</span><span class="sk">Consistency</span><span class="xp">+20 XP</span></div>
+      <div class="lrow"><span class="dt">27 DEC 18:03</span><span class="src">Ticket PF-142 → Done (M)</span><span class="sk">Craft</span><span class="xp">+30 XP</span></div>
+      <div class="lrow"><span class="dt">27 DEC 09:15</span><span class="src">Flashcard Again · Search ranking</span><span class="sk">Recall</span><span class="xp">+0 XP</span></div>
+    </section>
+  </section>
+
+  <div class="lower">
+    <div class="phone" role="group" aria-label="Mobile Profile mockup with the designed Mementos pill navbar, Menu focused">
+      <div class="rings" aria-hidden="true"></div>
+      <div class="ph-strip"><span class="brand"><svg aria-hidden="true"><use href="#brand-mark"/></svg>Mementos<i>.</i></span><span>12/28 MON</span><button class="cap-btn" type="button" aria-label="Capture a quick note">+</button><span class="lv">LV 12</span></div>
+      <div class="ph-body">
+        <h2>Profile<em>.</em></h2>
+        <p class="sub">A. Rivera · Seeker · 18 active days in 30</p>
+        <div class="card">
+          <div class="ph-lv"><b>12</b><div><p class="meta" style="margin:0 0 3px">Level 12 → 13</p><div class="bar"><i style="width:58%"></i></div><p class="meta" style="margin:3px 0 0">720 / 1,250 XP · 530 to go</p></div></div>
+        </div>
+        <div class="card"><p class="meta">Skills</p><h3>Recall R4 · Craft R3 · Knowledge R3</h3><p>Practice R2 · Consistency R2 — stars always paired with numeric rank.</p></div>
+        <div class="card red"><p class="meta">Opt-in weekly challenge</p><h3>Clear 30 due cards · 18 / 30</h3><p>No penalty if you skip — hide all challenges anytime.</p></div>
+        <div class="card" style="box-shadow:3px 3px 0 var(--gold);transform:rotate(.5deg)"><p class="meta">Recent XP · append-only</p><h3>+8 Recall · +20 Consistency · +30 Craft</h3><p>Again pays 0 XP; time spent never pays XP.</p></div>
+      </div>
+      <nav class="m-nav" aria-label="Primary">
+        <ul>
+          <li><a class="m-item" href="#today"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="lbl">Today</span></a></li>
+          <li><a class="m-item" href="#inbox"><svg aria-hidden="true"><use href="#i-inbox"/></svg><span class="lbl">Inbox</span></a></li>
+          <li><button class="m-item is-focus" type="button" aria-label="Close sections menu" aria-expanded="true"><svg aria-hidden="true"><use href="#i-grid"/></svg><span class="lbl">Menu</span></button></li>
+          <li><a class="m-item" href="#study"><svg aria-hidden="true"><use href="#i-book"/></svg><span class="lbl">Study</span></a></li>
+          <li><a class="m-item" href="#notes"><svg aria-hidden="true"><use href="#i-note"/></svg><span class="lbl">Notes</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <aside class="notes">
+      <h2>Progression rules</h2>
+      <ul>
+        <li><b>Append-only ledger:</b> levels and ranks derived; every award idempotent; no XP for time, opens, creation or agent claims.</li>
+        <li><b>Skills:</b> Knowledge (study milestones), Recall (Again 0 / Hard 4 / Good 8 / Easy 12, interval ≥30d bonus), Practice (sessions), Craft (ticket first Done by effort S/M/L 15/30/50), Consistency (planned sessions).</li>
+        <li><b>Guardrails:</b> no XP loss, no HP, no streak guilt, no leaderboards, no loot boxes; challenges opt-in; progression can be turned off in Settings.</li>
+        <li><b>Level-up:</b> skippable yellow “LEVEL UP!” splash with before/after plates, reduced-motion fade, sr heading.</li>
+      </ul>
+      <h2>Accessibility</h2>
+      <p>XP bars use progressbar semantics + text; stars pair with numeric rank; medals pair icon with name and date; red-deep + white 7.36:1, gold only on ink, ink on paper 17.56:1.</p>
+    </aside>
+  </div>
+  <footer class="foot"><span>Mementos · Final design — Profile</span><span>Desktop 1360×700 · Mobile 390×640 · 2026-12-28 Monday</span></footer>
+</div>
+</body>
+</html>

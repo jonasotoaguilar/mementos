@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="110" viewBox="0 0 120 110" role="img" aria-label="zap-small.svg">
+
+  <path d="M68 6L24 60H56L20 104L92 46H58L84 6Z" fill="#0a0a0a" transform="translate(8 8)"/>
+  <path d="M68 6L24 60H56L20 104L92 46H58L84 6Z" fill="#e60012" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="miter"/>
+</svg>

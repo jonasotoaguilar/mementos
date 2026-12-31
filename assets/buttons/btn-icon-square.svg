@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Icon button frame — cut-corner paper">
+
+    <path d="M10 10H40L51 21V51H21L10 40Z" fill="#0a0a0a" transform="translate(3 3)"/>
+    <path d="M6 6H36L47 17V47H17L6 36Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+</svg>

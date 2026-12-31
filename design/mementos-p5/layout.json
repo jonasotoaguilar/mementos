@@ -1,0 +1,129 @@
+{
+  "arrangement": "grid",
+  "positions": {
+    "system": {
+      "x": 0,
+      "y": 0
+    },
+    "01-desktop-today.html": {
+      "x": 1520,
+      "y": 0
+    },
+    "02-mobile-today.html": {
+      "x": 3040,
+      "y": 0
+    },
+    "03-language-atlas.html": {
+      "x": 4560,
+      "y": 0
+    },
+    "04-mobile-study-swipe.html": {
+      "x": 6080,
+      "y": 0
+    },
+    "05-desktop-notes.html": {
+      "x": 7600,
+      "y": 0
+    },
+    "06-motion-states.html": {
+      "x": 0,
+      "y": 7503
+    },
+    "07-profile-progress.html": {
+      "x": 1520,
+      "y": 7503
+    },
+    "08-mobile-nav-variants.html": {
+      "x": 3040,
+      "y": 7503
+    },
+    "09-web-direction-split-command.html": {
+      "x": 4560,
+      "y": 7503
+    },
+    "10-web-direction-editorial-paper.html": {
+      "x": 6080,
+      "y": 7503
+    },
+    "11-web-direction-tactical-hud.html": {
+      "x": 7600,
+      "y": 7503
+    },
+    "12-background-proposals.html": {
+      "x": 0,
+      "y": 11715
+    },
+    "13-mementos-icon.html": {
+      "x": 1520,
+      "y": 11715
+    },
+    "14-view-inbox.html": {
+      "x": 3040,
+      "y": 11715
+    },
+    "15-view-notes.html": {
+      "x": 4560,
+      "y": 11715
+    },
+    "16-view-projects.html": {
+      "x": 6080,
+      "y": 11715
+    },
+    "17-view-study.html": {
+      "x": 7600,
+      "y": 11715
+    },
+    "18-view-calendar.html": {
+      "x": 0,
+      "y": 13573
+    },
+    "19-view-profile.html": {
+      "x": 1520,
+      "y": 13573
+    },
+    "20-background-proposals-2.html": {
+      "x": 3040,
+      "y": 13573
+    },
+    "21-icon-v2.html": {
+      "x": 4560,
+      "y": 13573
+    },
+    "22-asset-sheet.html": {
+      "x": 6080,
+      "y": 13573
+    },
+    "23-backgrounds-gallery.html": {
+      "x": 7600,
+      "y": 13573
+    },
+    "24-components-nav-fab.html": {
+      "x": 0,
+      "y": 19597
+    },
+    "25-web-final-v2.html": {
+      "x": 1520,
+      "y": 19597
+    },
+    "26-mobile-final-v2.html": {
+      "x": 3040,
+      "y": 19597
+    },
+    "27-calendar-v2.html": {
+      "x": 4560,
+      "y": 19597
+    },
+    "28-mobile-all-views.html": {
+      "x": 6080,
+      "y": 19597
+    },
+    "29-profile-v2.html": {
+      "x": 7600,
+      "y": 19597
+    },
+    "30-study-projects-v2.html": {
+      "x": 0,
+      "y": 25232
+    }
+  }
+}

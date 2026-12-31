@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Components: nav, floating buttons &amp; disorderly chrome</title>
+<style>
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --ink:#0a0a0a; --paper:#f5f1e8; --white:#fff; --red:#e60012; --red-deep:#b00010;
+  --cyan:#35ddf0; --gold:#ffd23f; --meta-paper:#5a5752; --meta-ink:#b8b4ab;
+  --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.ab-sheet{width:1440px;margin:0 auto;padding:28px 40px 46px;background:var(--ink);position:relative;overflow:hidden}
+.ab-head{display:flex;gap:18px;align-items:flex-start;border-bottom:2px solid var(--red);padding-bottom:16px;position:relative;z-index:1}
+.ab-letter{flex:0 0 auto;width:74px;height:74px;display:grid;place-items:center;background:var(--red);color:var(--white);border:3px solid var(--paper);box-shadow:5px 5px 0 var(--paper);font-family:var(--display);font-size:44px;line-height:1;transform:rotate(-4deg) skewX(-6deg)}
+.ab-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 6px}
+.ab-h1{font-family:var(--display);font-size:clamp(34px,4.2vw,54px);line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white);text-shadow:3px 3px 0 var(--red)}
+.ab-intro{max-width:780px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+.ab-intro b{color:var(--white)}
+.ab-note{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(1deg)}
+.ab-note b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+.ab-note p{margin:0;font-size:13px;line-height:1.45}
+h2.ab-sec{font-family:var(--display);font-size:26px;letter-spacing:.05em;text-transform:uppercase;margin:32px 0 6px;display:flex;align-items:center;gap:12px;color:var(--paper);position:relative;z-index:1}
+h2.ab-sec::after{content:"";flex:1;height:2px;background:var(--red);transform:skewX(-24deg)}
+.ab-lede{margin:0 0 14px;color:var(--meta-ink);font-size:13.5px;max-width:1000px}
+.ab-grid{display:grid;gap:14px}
+.ab-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--paper);display:block;margin-top:6px;word-break:break-word}
+.ab-card{background:var(--ink);border:2px solid var(--paper);box-shadow:5px 5px 0 var(--red);padding:14px;display:flex;flex-direction:column;gap:10px;position:relative}
+.ab-card.paper{background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:5px 5px 0 var(--red)}
+.ab-card.paper .ab-cap{color:var(--meta-paper)}
+
+.ab-panel{position:relative;border:2px solid var(--paper);padding:18px;background:var(--ink);overflow:hidden;box-shadow:6px 6px 0 var(--red)}
+.ab-panel.paper{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.ab-panel > *{position:relative;z-index:2}
+.ab-panel .ab-bgscrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,10,10,.72),rgba(10,10,10,.9))}
+.ab-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ab-tile{background:var(--ink);border:2px solid rgba(245,241,232,.22);padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:0}
+.ab-tile.paper{background:var(--paper);border-color:var(--ink);color:var(--ink)}
+.ab-tile.paper .ab-cap{color:var(--meta-paper)}
+.ab-tile svg{display:block}
+.ab-icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.ab-icon-cell{background:var(--ink);border:1.5px solid rgba(245,241,232,.2);padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--paper)}
+.ab-icon-cell svg{width:26px;height:26px}
+.ab-icon-cell span{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--meta-ink)}
+.ab-icon-cell.paper{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.ab-icon-cell.paper span{color:var(--meta-paper)}
+.ab-foot{margin-top:30px;border-top:2px solid var(--red);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+.ab-reveal{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Mementos asset styles — P5-inspired system for web + mobile.
+   Tokens fall back to Mementos design tokens; link tokens.css first when present. */
+:root {
+  --m-ink: var(--mementos-ink, #0a0a0a);
+  --m-paper: var(--mementos-paper, #f5f1e8);
+  --m-white: var(--mementos-white, #ffffff);
+  --m-red: var(--mementos-red, #e60012);
+  --m-red-deep: var(--mementos-red-deep, #b00010);
+  --m-cyan: var(--mementos-cyan, #35ddf0);
+  --m-gold: var(--mementos-gold, #ffd23f);
+  --m-meta-paper: var(--mementos-meta-on-paper, #5a5752);
+  --m-meta-ink: var(--mementos-meta-on-ink, #b8b4ab);
+  --m-display: var(--mementos-font-display, Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif);
+  --m-body: var(--mementos-font-body, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --m-mono: var(--mementos-font-mono, "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --m-bg-scrim: linear-gradient(180deg, rgba(10,10,10,.45) 0%, rgba(10,10,10,.78) 58%, rgba(10,10,10,.94) 100%);
+  --m-bg-blur: 10px;
+  --m-tap-min: 44px;
+}
+
+/* Attention scrims: dim + desaturate a busy background so content and focus win */
+.m-bg { position: relative; isolation: isolate; background-color: var(--m-ink); background-size: cover; background-position: center; }
+.m-bg > .m-bg__scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--m-bg-scrim); }
+.m-bg > .m-bg__scrim--soft { background: linear-gradient(180deg, rgba(10,10,10,.35) 0%, rgba(10,10,10,.70) 100%); }
+.m-bg > .m-bg__scrim--focus { background: radial-gradient(120% 80% at 50% 35%, rgba(10,10,10,.25) 0%, rgba(10,10,10,.86) 100%); }
+.m-bg > .m-bg__scrim--blur { background: rgba(10,10,10,.55); backdrop-filter: blur(var(--m-bg-blur)) saturate(.6); -webkit-backdrop-filter: blur(var(--m-bg-blur)) saturate(.6); }
+.m-bg > :not(.m-bg__scrim) { position: relative; z-index: 1; }
+.m-bg__dim { filter: saturate(.45) brightness(.55); }
+
+/* Cut-corner plates */
+.m-plate { position: relative; background: var(--m-paper); color: var(--m-ink); border: 2px solid var(--m-ink); box-shadow: 5px 5px 0 var(--m-red); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.m-plate--ink { background: var(--m-ink); color: var(--m-paper); border-color: var(--m-paper); box-shadow: 5px 5px 0 var(--m-red-deep); }
+.m-plate--red { background: var(--m-red); color: var(--m-white); border-color: var(--m-ink); box-shadow: 5px 5px 0 var(--m-ink); }
+.m-plate--gold { background: var(--m-gold); color: var(--m-ink); border-color: var(--m-ink); box-shadow: 5px 5px 0 var(--m-ink); }
+.m-plate--flat { box-shadow: none; }
+
+/* Sticker text (deformed display) — keep short, never for paragraphs */
+.m-sticker { display: inline-block; font-family: var(--m-display); font-weight: 900; font-size: clamp(18px, 4vw, 28px); line-height: 1; letter-spacing: .03em; text-transform: uppercase; color: var(--m-paper); background: var(--m-ink); border: 2px solid var(--m-ink); padding: 6px 14px 5px; transform: skewX(-8deg) rotate(-1.5deg); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--red { background: var(--m-red); color: var(--m-white); box-shadow: 4px 4px 0 var(--m-ink); }
+.m-sticker--paper { background: var(--m-paper); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--gold { background: var(--m-gold); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-sticker--cyan { background: var(--m-cyan); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); }
+.m-sticker--outline { background: transparent; color: var(--m-paper); box-shadow: none; border: 0; text-shadow: 2px 2px 0 var(--m-ink), -2px 2px 0 var(--m-ink), 2px -2px 0 var(--m-ink), -2px -2px 0 var(--m-ink); }
+
+/* Buttons: skew plates with states; focus never hidden behind decoration */
+.m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--m-tap-min); padding: 10px 20px; font-family: var(--m-display); font-size: 16px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--m-white); background: var(--m-red); border: 2px solid var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); transform: skewX(-6deg); cursor: pointer; text-decoration: none; transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
+.m-btn > * { transform: skewX(6deg); }
+.m-btn:hover { transform: skewX(-6deg) translate(-1px, -1px); box-shadow: 6px 6px 0 var(--m-ink); background: #f01426; }
+.m-btn:active { transform: skewX(-6deg) translate(2px, 2px); box-shadow: 1px 1px 0 var(--m-ink); }
+.m-btn:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-btn[disabled], .m-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; filter: grayscale(.3); }
+.m-btn--secondary { background: var(--m-paper); color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-btn--secondary:hover { background: var(--m-white); box-shadow: 6px 6px 0 var(--m-red); }
+.m-btn--ink { background: var(--m-ink); color: var(--m-paper); border-color: var(--m-paper); box-shadow: 4px 4px 0 var(--m-red); }
+.m-btn--gold { background: var(--m-gold); color: var(--m-ink); }
+
+/* Floating action buttons (FAB) */
+.m-fab { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; min-width: var(--m-tap-min); min-height: var(--m-tap-min); color: var(--m-paper); background: var(--m-red); border: 3px solid var(--m-ink); box-shadow: 4px 4px 0 var(--m-ink); transform: rotate(-4deg); cursor: pointer; clip-path: polygon(50% 0, 78% 10%, 100% 34%, 96% 68%, 74% 96%, 40% 100%, 10% 84%, 0 54%, 6% 20%); transition: transform 160ms ease, box-shadow 160ms ease; }
+.m-fab:hover { transform: rotate(-2deg) scale(1.05); box-shadow: 6px 7px 0 var(--m-ink); }
+.m-fab:active { transform: rotate(0) scale(.97); box-shadow: 2px 2px 0 var(--m-ink); }
+.m-fab:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-fab--ink { background: var(--m-ink); border-color: var(--m-paper); color: var(--m-paper); box-shadow: 4px 4px 0 var(--m-red); }
+.m-fab--gold { background: var(--m-gold); color: var(--m-ink); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-fab--round { clip-path: none; border-radius: 50%; }
+.m-fab--note { clip-path: polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%); background: var(--m-red); color: var(--m-white); border: 0; box-shadow: 4px 4px 0 var(--m-ink); transform: none; border-radius: 0; }
+.m-fab--note:hover { transform: translateY(-2px); box-shadow: 6px 6px 0 var(--m-ink); }
+.m-fab--sm { width: 44px; height: 44px; }
+.m-fab__spark { position: absolute; top: -6px; right: -8px; width: 20px; height: 20px; color: var(--m-gold); }
+.m-fab svg { width: 24px; height: 24px; }
+
+/* Mobile bottom navigation — locked Mementos spec (matches 19-view-profile.html): straight full-width 80px paper bar, centred items, single floating red focus circle (56px, top -28px) with 68px ink cut-out disk behind it, label always visible */
+.m-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: stretch; justify-content: space-around; height: 80px; padding: 0 6px calc(0px + env(safe-area-inset-bottom, 0px)); background: var(--m-paper); border-radius: 20px 20px 0 0; }
+.m-nav__item { position: relative; z-index: 2; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; min-width: var(--m-tap-min); padding: 0 2px; color: var(--m-ink); text-decoration: none; background: transparent; border: 0; cursor: pointer; font-family: var(--m-display); font-size: 11px; font-weight: 400; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
+.m-nav__item svg { width: 24px; height: 24px; position: relative; z-index: 4; color: var(--m-ink); flex: 0 0 auto; }
+.m-nav__item .m-nav__label { position: relative; z-index: 4; background: var(--m-paper); white-space: nowrap; }
+.m-nav__item:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 2px; box-shadow: 0 0 0 2px var(--m-ink); border-radius: 6px; }
+.m-nav__item:focus-visible .m-nav__label { background: transparent; }
+.m-nav__item[aria-current="page"]::before { content: ""; position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 68px; height: 68px; border-radius: 50%; background: var(--m-ink); z-index: 1; pointer-events: none; }
+.m-nav__item[aria-current="page"] svg { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; padding: 16px; box-sizing: border-box; border-radius: 50%; background: var(--m-red); color: var(--m-white); border: 0; box-shadow: none; z-index: 5; }
+.m-nav__item[aria-current="page"] .m-nav__label { color: var(--m-red-deep); background: var(--m-paper); padding: 2px 4px; transform: translateY(14px); }
+.m-nav__badge { position: absolute; top: 10px; right: calc(50% - 30px); z-index: 5; background: var(--m-gold); color: var(--m-ink); border: 1.5px solid var(--m-ink); font-family: var(--m-mono); font-size: 11px; font-weight: 700; padding: 0 5px; line-height: 1.5; }
+.m-nav__meta { position: absolute; top: -22px; right: 10px; z-index: 3; font-family: var(--m-mono); font-size: 9px; letter-spacing: .12em; color: var(--m-paper); background: var(--m-ink); padding: 2px 6px; transform: rotate(-3deg); }
+
+/* Desktop sticky command rail variants (web) */
+.m-rail { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.m-rail__link { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; color: var(--m-paper); text-decoration: none; font-family: var(--m-display); font-size: 17px; letter-spacing: .05em; text-transform: uppercase; border: 2px solid transparent; transform: skewX(-4deg); }
+.m-rail__link svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.m-rail__link:hover { color: var(--m-ink); background: var(--m-paper); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-red); }
+.m-rail__link[aria-current="page"] { color: var(--m-white); background: var(--m-red); border-color: var(--m-ink); box-shadow: 4px 4px 0 var(--m-paper); }
+.m-rail__link:focus-visible { outline: 3px solid var(--m-cyan); outline-offset: 3px; }
+.m-rail__meta { margin-left: auto; font-family: var(--m-mono); font-size: 11px; letter-spacing: .06em; color: inherit; opacity: .8; }
+
+/* Calendar day numerals — white default, cyan Saturday, red Sunday/holiday */
+.m-cal-day { display: inline-flex; align-items: center; justify-content: center; font-family: var(--m-display); font-weight: 900; font-stretch: condensed; font-size: clamp(28px, 5vw, 46px); line-height: .9; color: #fff; text-shadow: 0 0 0 transparent; -webkit-text-stroke: 0; paint-order: stroke fill; }
+.m-cal-day--white { color: #fff; -webkit-text-stroke: 2px var(--m-ink); text-shadow: 3px 3px 0 var(--m-ink); }
+.m-cal-day--cyan { color: var(--m-cyan); -webkit-text-stroke: 2px var(--m-paper); text-shadow: 2px 2px 0 var(--m-ink); }
+.m-cal-day--red { color: var(--m-red); -webkit-text-stroke: 2px var(--m-paper); text-shadow: 2px 2px 0 var(--m-ink); }
+
+/* Utility texture backgrounds (no image files needed) */
+.m-halftone { background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.8px); background-size: 9px 9px; }
+.m-hazard { background-image: repeating-linear-gradient(-45deg, var(--m-red) 0 14px, var(--m-ink) 14px 28px); }
+.m-chevron { background-image: repeating-linear-gradient(135deg, var(--m-red) 0 8px, transparent 8px 18px); }
+
+@media (prefers-reduced-motion: reduce) { .m-btn, .m-fab { transition: none !important; } }
+
+.ab-phones{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.ab-phone{position:relative;width:330px;height:740px;overflow:hidden;border:2px solid var(--paper);border-radius:18px;box-shadow:6px 6px 0 var(--red);background:var(--ink);flex:0 0 auto}
+.ab-phone .m-bg{position:absolute;inset:0;z-index:0}
+.ab-phone .ab-phone-content{position:absolute;inset:0;z-index:2;padding:18px 16px 150px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.ab-phone .m-nav{position:absolute;left:0;right:0;bottom:0}
+.ab-phone .m-nav__meta{top:-20px;right:10px;left:auto}
+.ab-phone .ab-phone-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ab-phone .ab-phone-title .m-sticker{font-size:20px;padding:5px 12px 4px}
+.ab-phone .ab-phone-title .ab-date{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--paper);background:var(--ink);border:1.5px solid var(--paper);padding:3px 7px;transform:rotate(2deg)}
+.ab-phone .ab-mini-plate{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--red);padding:10px 12px;transform:rotate(-.6deg)}
+.ab-phone .ab-mini-plate h3{margin:0 0 4px;font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform:uppercase;color:var(--red-deep)}
+.ab-phone .ab-mini-plate p{margin:0;font-size:12.5px;line-height:1.4}
+.ab-phone .ab-mini-plate.dark{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:4px 4px 0 var(--red)}
+.ab-phone .ab-mini-plate.dark h3{color:var(--gold)}
+.ab-phone .ab-mini-row{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.ab-phone .ab-mini-row i{width:8px;height:8px;background:var(--red);display:inline-block;transform:rotate(45deg)}
+.ab-phone .ab-mini-row b{color:var(--red-deep)}
+.ab-phone .ab-stack{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.ab-phone .ab-stack .ab-strip{position:relative;display:flex;align-items:center;gap:10px;background:var(--ink);border:2px solid var(--paper);padding:8px 10px;color:var(--paper);font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform:uppercase;transform:rotate(-1deg)}
+.ab-phone .ab-stack .ab-strip:nth-child(2){transform:rotate(1deg);margin-left:12px;background:var(--red);border-color:var(--ink);color:var(--white);box-shadow:3px 3px 0 var(--ink)}
+.ab-phone .ab-stack .ab-strip:nth-child(3){transform:rotate(-.5deg);margin-left:-4px;background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--red)}
+.ab-phone .ab-stack .ab-strip svg{width:20px;height:20px;flex:0 0 auto}
+.ab-phone .ab-stack .ab-strip small{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.06em;opacity:1}
+.ab-phone .ab-stack .ab-strip:nth-child(2) small{color:var(--white)}
+.ab-phone .ab-stack .ab-strip span{font-family:inherit}
+.ab-web-demo{display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:stretch}
+.ab-rail-wrap{position:relative;background:var(--ink);border:2px solid var(--paper);box-shadow:6px 6px 0 var(--red);padding:16px 12px 18px;display:flex;flex-direction:column;gap:14px;min-height:520px}
+.ab-rail-wrap .m-rail__link svg{width:22px;height:22px}
+.ab-rail-head{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--red);padding-bottom:10px}
+.ab-rail-head svg{width:44px;height:44px;flex:0 0 auto}
+.ab-rail-head b{font-family:var(--display);font-size:24px;letter-spacing:.06em;text-transform:uppercase;line-height:1;transform:rotate(-2deg)}
+.ab-rail-head b em{font-family:var(--serif);font-style:italic;text-transform:none;color:var(--gold)}
+.ab-rail-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:2px solid rgba(245,241,232,.25);padding-top:10px}
+.ab-rail-foot .ab-meta{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--meta-ink);text-transform:uppercase}
+.ab-rail-foot .m-fab{width:48px;height:48px}
+.ab-inline-demo{position:relative;border:2px solid var(--paper);padding:20px 22px;display:flex;flex-direction:column;gap:14px;justify-content:center;box-shadow:6px 6px 0 var(--gold);overflow:hidden;min-height:520px}
+.ab-inline-demo .m-bg__scrim{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(10,10,10,.88),rgba(10,10,10,.62))}
+.ab-inline-demo > *{position:relative;z-index:1}
+.ab-inline-demo h3{margin:0;font-family:var(--display);font-size:28px;letter-spacing:.05em;text-transform:uppercase}
+.ab-inline-demo p{margin:0;font-size:13.5px;color:var(--meta-ink);max-width:520px}
+.ab-cmd-stack{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.ab-cmd{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 18px 8px 10px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);text-decoration:none;font-family:var(--display);font-size:24px;letter-spacing:.05em;text-transform:uppercase;transform:rotate(-1.2deg) skewX(-7deg);box-shadow:5px 5px 0 var(--red);transition:transform 140ms ease, background-color 140ms ease, color 140ms ease}
+.ab-cmd-stack li:nth-child(2) .ab-cmd{transform:rotate(1deg) skewX(-7deg);margin-left:26px;background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.ab-cmd-stack li:nth-child(3) .ab-cmd{transform:rotate(-.6deg) skewX(-7deg);margin-left:8px;background:var(--red);color:var(--white);border-color:var(--ink)}
+.ab-cmd-stack li:nth-child(4) .ab-cmd{transform:rotate(1.4deg) skewX(-7deg);margin-left:34px}
+.ab-cmd-stack li:nth-child(5) .ab-cmd{transform:rotate(-1deg) skewX(-7deg);margin-left:14px;background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:5px 5px 0 var(--red)}
+.ab-cmd:hover{transform:rotate(0deg) skewX(-7deg) scale(1.02);z-index:2}
+.ab-cmd:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
+.ab-cmd[aria-current="true"]{box-shadow:0 0 0 3px var(--cyan), 5px 5px 0 var(--gold)}
+.ab-cmd__ic{display:grid;place-items:center;width:32px;height:32px;flex:0 0 auto;background:var(--red);color:var(--white);border:1.5px solid currentColor;transform:skewX(7deg)}
+.ab-cmd__ic svg{width:20px;height:20px}
+.ab-cmd__txt{transform:skewX(7deg)}
+.ab-cmd__meta{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.06em;opacity:1;transform:skewX(7deg)}
+.ab-cmd-stack li:nth-child(3) .ab-cmd__meta{color:var(--white)}
+.m-rail__meta{opacity:1}
+.m-rail__link[aria-current="page"] .m-rail__meta{color:var(--white);opacity:1}
+.ab-fab-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ab-fab-card{background:var(--ink);border:2px solid var(--paper);padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:5px 5px 0 var(--red)}
+.ab-fab-card .ab-fab-stage{display:flex;align-items:center;justify-content:center;gap:16px;min-height:92px}
+.ab-fab-note-ic{width:64px;height:64px;display:block;flex:0 0 auto}
+.ab-fab-note-ic svg{width:64px;height:64px;display:block}
+.ab-fab-card .m-fab{width:64px;height:64px}
+.ab-fab-card .m-fab svg{width:26px;height:26px}
+.ab-notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
+.ab-notes .ab-card h3{margin:0;font-family:var(--display);font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--red-deep)}
+.ab-notes .ab-card{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.ab-notes ul{margin:0;padding-left:18px;font-size:13px}
+.ab-notes li{margin-bottom:4px}
+.ab-anatomy{margin:0;padding-left:18px;font-size:13.5px;color:var(--meta-ink)}
+.ab-anatomy li{margin-bottom:5px}
+.ab-anatomy b{color:var(--paper)}
+.ab-anatomy code,.ab-card p code{font-family:var(--mono);font-size:12px;color:var(--gold)}
+.ab-card.paper p code,.ab-card.paper .ab-anatomy code{color:var(--red-deep)}
+.ab-hub{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 2px}
+.ab-hubgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
+.ab-hubgrid span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:6px 4px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));box-shadow:3px 3px 0 var(--ink);font-family:var(--display);font-size:12px;letter-spacing:.04em;text-transform:uppercase;line-height:1;text-align:center}
+.ab-hubgrid span svg{width:18px;height:18px}
+.ab-hubgrid .red{background:var(--red);color:var(--white);box-shadow:3px 3px 0 var(--gold)}
+
+.m-btn,.side-toggle,.rail-link,.cal-cell,.cal-arrow,.pm-nav,.cal-month-toggle,.hub-plate,.fab-action,.fab-note,.sv-mode,.pj-lens,.pj-card,.pf-tab,.pf-m-tab,.pv-tab,.ticket,.rate,.rt,.m-nav__item,.m-nav__item svg,.fab-action-lbl,.fab-action-ic,.fab-note .fab-ic,.cs-x,.cs-sync{transition:transform 150ms cubic-bezier(.2,.9,.25,1),box-shadow 150ms ease,background-color 150ms ease,color 150ms ease,border-color 150ms ease}
+.hub-plate:hover{transform:translateY(-3px) rotate(-1deg) scale(1.04);box-shadow:6px 7px 0 var(--ink)}
+.hub-plate:active{transform:translateY(0) scale(.96)}
+.hub-menu .hub-plate:nth-child(3n+2):hover{transform:translateY(-3px) rotate(1deg) scale(1.04)}
+.fab-action:hover{transform:translateY(-2px) rotate(var(--tilt,0deg))}
+.fab-action:hover .fab-action-ic{transform:scale(1.14) rotate(8deg);background:var(--gold);box-shadow:3px 4px 0 var(--red)}
+.fab-action:hover .fab-action-lbl{transform:translateX(-3px) rotate(-2deg);box-shadow:3px 3px 0 var(--gold)}
+.fab-action:active .fab-action-ic{transform:scale(.92)}
+.fab-note:hover .fab-ic-closed{transform:translateY(-3px) rotate(-5deg) scale(1.04)}
+.fab-note[aria-expanded="true"]:hover .fab-ic-open{transform:rotate(-4deg) scale(1)}
+.fab-note:active{transform:translateY(1px) scale(.96)}
+.cs-x:hover{background:var(--gold);transform:rotate(8deg) scale(1.08)}
+.cs-sync:hover{transform:translateY(-2px);box-shadow:4px 5px 0 var(--gold)}
+.cal-cell:hover{transform:translateY(-3px) scale(1.07);border-color:var(--gold);background:rgba(10,10,10,.55);box-shadow:0 4px 0 var(--gold);z-index:4}
+.cal-cell:active{transform:scale(.93)}
+.cal-cell.selected:hover{box-shadow:0 0 0 3px var(--cyan),5px 5px 0 var(--gold)}
+.cal-arrow:hover,.pm-nav:hover span{transform:translateY(-2px) scale(1.08);background:var(--gold)}
+.cal-month-toggle:hover{color:var(--gold)}
+.sv-mode:hover{transform:rotate(0deg) skewX(-5deg) translateX(5px) scale(1.02);background:var(--white)}
+.pj-lens:hover{transform:skewX(-6deg) translateY(-2px);background:var(--paper);color:var(--ink)}
+.pj-card:hover{transform:translateY(-3px) rotate(-.8deg);box-shadow:6px 6px 0 var(--red);z-index:3}
+.pf-tab:hover{transform:rotate(0deg) skewX(-5deg) translateX(5px) scale(1.02)}
+.pf-m-tab:hover{background:var(--gold);transform:rotate(0deg) translateY(-2px)}
+.pv-tab:hover{transform:rotate(0) skewX(-5deg) translateX(5px) scale(1.02)}
+.ticket:hover{transform:translateY(-2px) rotate(0deg) scale(1.02);box-shadow:5px 6px 0 var(--gold)}
+.rate:hover{transform:skewX(-6deg) translateY(-2px) scale(1.04)}
+.pv-medals div:hover{transform:translateY(-2px) rotate(-1deg)}
+.hub-plate:focus-visible,.fab-action:focus-visible,.cal-cell:focus-visible,.m-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+.ab-hub .m-sticker{font-size:15px;padding:5px 10px 4px}
+.ab-card ul{font-size:13.5px}
+</style>
+</head>
+<body>
+<main class="ab-sheet">
+  <header class="ab-head">
+    <div class="ab-letter" aria-hidden="true">C</div>
+    <div>
+      <p class="ab-kicker">Mementos · Components proposal · 2026-12-31 · mobile + web</p>
+      <h1 class="ab-h1">Nav, FABs &amp; Disorder</h1>
+      <p class="ab-intro"><b>Loud, tilted, handwritten-ish chrome — readable notes inside.</b> Persona-style disorder lives in the chrome: skewed plates, ransom labels, hard offset shadows and tiny mono meta. The content zone stays calm and predictable. The mobile bottom bar keeps the locked Mementos spec: full-width straight paper bar, one floating red focus circle (no ring/shadow), label always visible. Implemented with plain HTML/CSS/JS from the asset kit — no library needed; SVG frames and CSS are both provided.</p>
+    </div>
+    <aside class="ab-note">
+      <b>Purpose-fit rule</b>
+      <p>Game energy at the edges; notes-app clarity in the middle. One loud accent per screen, 44px minimum targets, visible focus ring everywhere, reduced-motion respected.</p>
+    </aside>
+  </header>
+
+  <h2 class="ab-sec">01 · Mobile bottom navigation + FAB (live demo)</h2>
+  <p class="ab-lede">Click a tab to move the focus circle (keyboard: Tab then Enter). The quick-note Capture FAB is a Notes-page component: 56px at <code>bottom:128px</code>, above the tallest focus disk so it never collides with Menu or the rightmost tab. It is shown in section 03 and is not placed on other pages or on web.</p>
+  <div class="ab-phones">
+    <div class="ab-phone" role="group" aria-label="Mobile Today screen demo">
+      <div class="m-bg" style="background-image:url('../../assets/backgrounds/bg-today-subway.png')"><span class="m-bg__scrim"></span></div>
+      <div class="ab-phone-content">
+        <div class="ab-phone-title">
+          <span class="m-sticker m-sticker--red">Today</span>
+          <span class="ab-date">WED 31 · 2026</span>
+        </div>
+        <div class="ab-mini-plate">
+          <h3>Next up</h3>
+          <p>Study deck · 12 cards due · 18 min. Inbox · 12 new captures wait for triage.</p>
+        </div>
+        <div class="ab-mini-plate dark">
+          <h3>Keep going</h3>
+          <p>4-day streak · LV 12 Seeker · 240 XP to LV 13.</p>
+        </div>
+        <div class="ab-stack" aria-hidden="true">
+          <div class="ab-strip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg><span>Inbox</span><small>12 new</small></div>
+          <div class="ab-strip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg><span>Study</span><small>5 due</small></div>
+          <div class="ab-strip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span>Notes</span><small>48</small></div>
+        </div>
+      </div>
+      <nav class="m-nav" aria-label="Mobile primary demo" data-nav>
+  <span class="m-nav__meta" aria-hidden="true">WED 31 · LV 12</span>
+  <a class="m-nav__item" href="#today" aria-current="page" data-nav-id="today">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h12l4 4v11H4z"/><path d="M12 8l1.7 3.4L17 13l-3.3 1.6L12 18l-1.7-3.4L7 13l3.3-1.6z" fill="currentColor" stroke="none"/></g>
+</svg>
+      <span class="m-nav__label">Today</span>
+    </a>
+  <a class="m-nav__item" href="#inbox"  data-nav-id="inbox">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg>
+      <span class="m-nav__label">Inbox</span>
+    </a>
+  <button class="m-nav__item" type="button" data-nav-id="hub" aria-haspopup="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18M3 12h18M3 18h18"/></g>
+</svg>
+    <span class="m-nav__label">Menu</span>
+  </button>
+  <a class="m-nav__item" href="#study"  data-nav-id="study">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg>
+      <span class="m-nav__label">Study</span>
+    </a>
+  <a class="m-nav__item" href="#notes"  data-nav-id="notes">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg>
+      <span class="m-nav__label">Notes</span>
+    </a>
+</nav>
+    </div>
+    <div style="flex:1;min-width:520px;display:flex;flex-direction:column;gap:14px">
+      <div class="ab-card">
+        <span class="ab-cap" style="margin:0">Anatomy (mobile 390px)</span>
+        <ul class="ab-anatomy">
+          <li><b>Bar</b> 80px tall, full-width, paper <code>#f5f1e8</code>, top corners 20px, flush to bottom, safe-area inset padding.</li>
+          <li><b>Focus</b> 56×56px red circle, 16px padding, absolutely positioned at <code>top:-28px</code> so it floats half above the bar edge; a 68px ink disk at <code>top:-34px</code> forms the cut-out behind it; no border/ring/shadow.</li>
+          <li><b>Label</b> always visible; on focus it turns red-deep and shifts down 14px on a paper tag — the only "disorder" on the bar. Red-deep on paper 6.53:1.</li>
+          <li><b>Items</b> centred in the 80px bar for every slot, so nothing looks raised; targets ≥44×48px, labels 11px display uppercase.</li>
+          <li><b>FAB</b> quick-note component for the mobile <b>Notes page only</b> (56px, <code>bottom:128px</code> right 14px — clears all nav focus disks); shown in section 03; web uses the top-bar Capture button instead.</li>
+          <li><b>Classes</b> <code>.m-nav</code>, <code>.m-nav__item</code>, <code>.m-nav__label</code>, <code>[aria-current="page"]</code>.</li>
+        </ul>
+      </div>
+      <div class="ab-card" style="box-shadow:5px 5px 0 var(--gold)">
+        <span class="ab-cap" style="margin:0">Centre hub plate grid (3×2, dark scrim)</span>
+        <div class="ab-hubgrid" aria-hidden="true">
+          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z"/></g>
+</svg>Projects</span><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h1M3.5 12h1M3.5 18h1"/></g>
+</svg>Knowledge</span><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h13l3 3v11H4z"/><path d="M4 11h16M8 3v4M16 3v4"/></g>
+</svg>Calendar</span>
+          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.2"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></g>
+</svg>Profile</span><span class="red"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 4v16M4 12h16"/></g>
+</svg>Capture</span><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></g>
+</svg>Workspace</span>
+        </div>
+        <span class="ab-cap">Opened from the centre <b>Menu</b> item over a dark scrim; only plates or navbar stay clickable, and tapping outside / Esc closes it. The grid lists only sections outside the navbar: Today, Inbox and Study never appear; Notes leaves the grid while it owns the last navbar slot, and moves back into the grid when another section (Projects, Knowledge, Calendar, Profile, Workspace) takes that slot and focus. Capture is an action and never takes a slot.</span>
+      </div>
+      <div class="ab-card paper">
+        <span class="ab-cap" style="margin:0">Use SVG or CSS?</span>
+        <p style="margin:0;font-size:13.5px">Use the SVG frames (<code>buttons/*.svg</code>, <code>icons/*.svg</code>, <code>decor/*.svg</code>) when you need a fixed illustration/empty state; use the CSS classes (<code>.m-btn</code>, <code>.m-fab</code>, <code>.m-sticker</code>, <code>.m-plate</code>, <code>.m-nav</code>, <code>.m-rail</code>) for live controls, because they carry hover, pressed, disabled, focus and responsive behavior.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="ab-sec">02 · Desktop web rail + command stack</h2>
+  <p class="ab-lede">Web keeps the collapsible Split Command rail, now with the Mk II icon (link <code>../../assets/icon/mementos-icon-v2.svg</code>), sticker labels and the ransom command stack for quick navigation. Click items to move focus.</p>
+  <div class="ab-web-demo">
+    <div class="ab-rail-wrap">
+      <div class="ab-rail-head">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+
+  <defs>
+    <clipPath id="u12_tile"><path d="M28 28H404L484 108V484H108L28 404Z"/></clipPath>
+    <pattern id="u13_ht" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="9" cy="9" r="4.2" fill="#0a0a0a"/></pattern>
+  </defs>
+  <path d="M52 52H428L508 132V508H132L52 428Z" fill="#0a0a0a"/>
+  <path d="M28 28H404L484 108V484H108L28 404Z" fill="#e60012" stroke="#0a0a0a" stroke-width="16" stroke-linejoin="miter"/>
+  <g clip-path="url(#u12_tile)">
+    <path d="M484 310V484H276Z" fill="#b00010"/>
+    <path d="M-30 388L322 122L566 182V330L236 556Z" fill="#0a0a0a"/>
+    <path d="M28 28H204L28 238Z" fill="url(#u13_ht)"/>
+    <circle cx="434" cy="118" r="156" fill="none" stroke="#0a0a0a" stroke-width="18"/><circle cx="434" cy="118" r="108" fill="none" stroke="#0a0a0a" stroke-width="12"/>
+  </g>
+  <g transform="translate(120 0) skewX(-7)">
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="22" stroke-linejoin="miter" transform="translate(22 22)"/>
+    <path d="M30 452L60 150H146L178 288L220 150H306L336 452H250L236 292L198 414H160L126 292L106 452Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="18" stroke-linejoin="miter" paint-order="stroke fill"/>
+  </g>
+  <path d="M250 330L266 380L322 404L266 428L250 478L234 428L178 404L234 380Z" fill="#ffd23f" stroke="#0a0a0a" stroke-width="10" stroke-linejoin="miter" paint-order="stroke fill"/>
+</svg>
+        <b>Mementos<em>.</em></b>
+      </div>
+      <nav class="m-rail" aria-label="Web rail command demo" data-rail>
+  <a class="m-rail__link" href="#today" aria-current="page" data-rail-id="today"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h12l4 4v11H4z"/><path d="M12 8l1.7 3.4L17 13l-3.3 1.6L12 18l-1.7-3.4L7 13l3.3-1.6z" fill="currentColor" stroke="none"/></g>
+</svg><span>Today</span><span class="m-rail__meta">3</span></a><a class="m-rail__link" href="#inbox"  data-rail-id="inbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg><span>Inbox</span><span class="m-rail__meta">12</span></a><a class="m-rail__link" href="#notes"  data-rail-id="notes"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg><span>Notes</span><span class="m-rail__meta">48</span></a><a class="m-rail__link" href="#projects"  data-rail-id="projects"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z"/></g>
+</svg><span>Projects</span><span class="m-rail__meta">4</span></a><a class="m-rail__link" href="#study"  data-rail-id="study"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg><span>Study</span><span class="m-rail__meta">5 due</span></a><a class="m-rail__link" href="#calendar"  data-rail-id="calendar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h13l3 3v11H4z"/><path d="M4 11h16M8 3v4M16 3v4"/></g>
+</svg><span>Calendar</span><span class="m-rail__meta">31</span></a><a class="m-rail__link" href="#profile"  data-rail-id="profile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="8" r="3.2"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></g>
+</svg><span>Profile</span><span class="m-rail__meta">LV 12</span></a><a class="m-rail__link" href="#workspace"  data-rail-id="workspace"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></g>
+</svg><span>Workspace</span></a>
+</nav>
+      <div class="ab-rail-foot">
+        <span class="ab-meta">LV 12 · 1,240 XP</span>
+        <button class="m-fab m-fab--ink" type="button" aria-label="Quick capture"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 4h12l3 3v13H5z"/><path d="M12 8v8M8 12h8"/></g>
+</svg></button>
+      </div>
+    </div>
+    <div class="ab-inline-demo m-bg" style="background:url('../../assets/backgrounds/bg-title-slabs-wide.png') center/cover no-repeat var(--ink)">
+      <span class="m-bg__scrim"></span>
+      <h3>Command stack</h3>
+      <p>Tilted word-blocks with real spacing between them, so every label stays readable; hover straightens the item, and the selected state adds two functional cues besides colour: a cyan outline plus a gold offset shadow — never a black/white-only selection.</p>
+      <ul class="ab-cmd-stack" data-stack role="list">
+  <li><a href="#inbox" class="ab-cmd" aria-current="true"><span class="ab-cmd__ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18l1 8v5H2v-5z"/><path d="M2 13h6l2 3h4l2-3h6"/></g>
+</svg></span><span class="ab-cmd__txt">Inbox</span><span class="ab-cmd__meta">12 new</span></a></li>
+  <li><a href="#notes" class="ab-cmd"><span class="ab-cmd__ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M9 12h7M9 16h5M9 8h3"/></g>
+</svg></span><span class="ab-cmd__txt">Notes</span><span class="ab-cmd__meta">48 docs</span></a></li>
+  <li><a href="#study" class="ab-cmd"><span class="ab-cmd__ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 6C10 5 7 5 4 6v13c3-1 6-1 8 0 2-1 5-1 8 0V6c-3-1-6-1-8 0zM12 6v13"/></g>
+</svg></span><span class="ab-cmd__txt">Study</span><span class="ab-cmd__meta">5 due</span></a></li>
+  <li><a href="#calendar" class="ab-cmd"><span class="ab-cmd__ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h13l3 3v11H4z"/><path d="M4 11h16M8 3v4M16 3v4"/></g>
+</svg></span><span class="ab-cmd__txt">Calendar</span><span class="ab-cmd__meta">31</span></a></li>
+  <li><a href="#projects" class="ab-cmd"><span class="ab-cmd__ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z"/></g>
+</svg></span><span class="ab-cmd__txt">Projects</span><span class="ab-cmd__meta">4 live</span></a></li>
+</ul>
+    </div>
+  </div>
+
+  <h2 class="ab-sec">03 · Floating action buttons</h2>
+  <p class="ab-lede">Sizes 44 / 56 / 64px; each captures one intention. The <b>New note</b> FAB (Notes page mobile only) switches state clearly: closed = red cut-corner plus plate, open = ink cut-corner X plate, fanning a speed-dial menu of six typed actions (Quick note, Note, Checklist, Task, Reminder, Study card) with Calendar sync and Project / Notebook / tags relations — same actions and order as the web top-bar New menu. Other FABs: Music = ink octagon with red shadow; Study = gold plate + ink bolt.</p>
+  <div class="ab-fab-grid">
+    <div class="ab-fab-card">
+      <div class="ab-fab-stage"><span class="ab-fab-note-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+
+    <path d="M16 12H54L66 24V64H24L8 48V16Z" fill="#0a0a0a"/>
+    <path d="M10 6H50L62 18V58H20L4 42V12Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+    <path d="M13 10H48L57 19V54H22L9 41V14Z" fill="#e60012"/>
+    <path d="M33 22V44M22 33H44" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+</svg></span><span class="ab-fab-note-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+
+    <path d="M16 12H54L66 24V64H24L8 48V16Z" fill="#0a0a0a"/>
+    <path d="M10 6H50L62 18V58H20L4 42V12Z" fill="#f5f1e8" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="miter"/>
+    <path d="M13 10H48L57 19V54H22L9 41V14Z" fill="#0a0a0a"/>
+    <path d="M24 23L44 45M44 23L24 45" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
+</svg></span></div>
+      <span class="m-sticker m-sticker--red" style="font-size:14px;padding:4px 10px 3px">New note</span>
+      <span class="ab-cap" style="text-align:center">closed red plus → open ink X · 56px · Notes page mobile only · opens 6-action create menu (Calendar sync + relations); web uses top-bar New menu</span>
+    </div>
+    <div class="ab-fab-card">
+      <div class="ab-fab-stage"><button class="m-fab m-fab--ink" type="button" aria-label="Music toggle demo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></g>
+</svg></button></div>
+      <span class="m-sticker" style="font-size:14px;padding:4px 10px 3px">Music</span>
+      <span class="ab-cap" style="text-align:center">.m-fab--ink · 48–56px · opt-in audio, aria-pressed reflects state</span>
+    </div>
+    <div class="ab-fab-card">
+      <div class="ab-fab-stage"><button class="m-fab m-fab--gold" type="button" aria-label="Start study demo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M13 2L4 14h6l-2 8 10-13h-6z"/></g>
+</svg></button></div>
+      <span class="m-sticker m-sticker--gold" style="font-size:14px;padding:4px 10px 3px">Study</span>
+      <span class="ab-cap" style="text-align:center">.m-fab--gold · 56px · start review session</span>
+    </div>
+    <div class="ab-fab-card">
+      <div class="ab-fab-stage">
+        <button class="m-fab m-fab--round m-fab--sm" type="button" aria-label="Small round FAB demo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 4v16M4 12h16"/></g>
+</svg></button>
+        <button class="m-fab m-fab--round" type="button" aria-label="Round FAB demo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor" stroke="none"/></g>
+</svg></button>
+      </div>
+      <span class="m-sticker m-sticker--cyan" style="font-size:14px;padding:4px 10px 3px">More</span>
+      <span class="ab-cap" style="text-align:center">.m-fab--round · 44px and 56px · secondary actions only</span>
+    </div>
+  </div>
+
+  <div class="ab-notes">
+    <div class="ab-card">
+      <h3>Interaction &amp; a11y rules</h3>
+      <ul>
+        <li>Every control ≥44×44px on touch; icons are decorative (aria-hidden) inside labeled buttons.</li>
+        <li>Focus ring: 3px cyan + 2px ink halo, offset ≥2px, never clipped by the nav.</li>
+        <li>Selected/current state never colour alone: circle + label plate + cyan/gold outline.</li>
+        <li>Hover translate is 1–3px and 120–160ms; reduced-motion disables it.</li>
+        <li>Notes FAB (mobile only): red plus plate closed → ink X plate open, 38px round action icons + labels; six types, same order as web top-bar New menu. Never stack it over hub or nav; no FAB on web.</li>
+        <li>Hover/active: translate 1–3px, scale 1.02–1.08 or colour shift (120–160ms) on clickable days, tabs, plates and buttons; calendar days lift and gain a gold border; reduced-motion disables all of it.</li>
+      </ul>
+    </div>
+    <div class="ab-card">
+      <h3>Files</h3>
+      <ul>
+        <li>SVG: <code>buttons/btn-*.svg</code>, <code>buttons/fab-new-note*.svg</code>, <code>buttons/fab-*.svg</code>, <code>buttons/nav-label-plate.svg</code>, <code>icons/sprite.svg</code>, <code>decor/spark-gold.svg</code></li>
+        <li>CSS: <code>assets/mementos-assets.css</code> → <code>.m-nav</code>, <code>.m-rail</code>, <code>.m-fab</code>, <code>.m-btn</code>, <code>.m-sticker</code>, <code>.m-plate</code></li>
+        <li>Final proposals using these: <code>25-web-final-v2.html</code> (web) and <code>26-mobile-final-v2.html</code> (mobile)</li>
+        <li>Library choice: CSS + native JS only; no runtime library required.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="ab-foot">
+    <span>Mementos components proposal · assets/** · manifest.json</span>
+    <span>No external URLs · local backgrounds only</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var nav = document.querySelector('[data-nav]');
+  if (nav) {
+    nav.addEventListener('click', function (ev) {
+      var item = ev.target.closest('[data-nav-id]');
+      if (!item || !nav.contains(item)) return;
+      var id = item.getAttribute('data-nav-id');
+      if (id === 'hub') {
+        ev.preventDefault();
+        var hub = nav.querySelector('[aria-current="page"]');
+        if (hub) { hub.setAttribute('aria-current', ''); hub.removeAttribute('aria-current'); }
+        return;
+      }
+      ev.preventDefault();
+      var all = nav.querySelectorAll('[data-nav-id]');
+      all.forEach(function (a) { a.removeAttribute('aria-current'); });
+      item.setAttribute('aria-current', 'page');
+    });
+  }
+  var rail = document.querySelector('[data-rail]');
+  if (rail) {
+    rail.addEventListener('click', function (ev) {
+      var link = ev.target.closest('[data-rail-id]');
+      if (!link) return;
+      ev.preventDefault();
+      rail.querySelectorAll('[data-rail-id]').forEach(function (a) { a.removeAttribute('aria-current'); });
+      link.setAttribute('aria-current', 'page');
+    });
+  }
+  var stack = document.querySelector('[data-stack]');
+  if (stack) {
+    stack.addEventListener('click', function (ev) {
+      var link = ev.target.closest('.ab-cmd');
+      if (!link) return;
+      ev.preventDefault();
+      stack.querySelectorAll('.ab-cmd').forEach(function (a) { a.removeAttribute('aria-current'); });
+      link.setAttribute('aria-current', 'true');
+    });
+    stack.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+      var links = Array.prototype.slice.call(stack.querySelectorAll('.ab-cmd'));
+      var i = links.indexOf(document.activeElement);
+      if (i === -1) return;
+      ev.preventDefault();
+      var next = ev.key === 'ArrowDown' ? (i + 1) % links.length : (i - 1 + links.length) % links.length;
+      links[next].focus();
+    });
+  }
+})();
+</script>
+</body>
+</html>

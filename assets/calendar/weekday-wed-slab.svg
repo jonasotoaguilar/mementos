@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="40" viewBox="0 0 190 40" aria-label="WEDNESDAY">
+
+  <g transform="rotate(-2 95 22)">
+    <path d="M12 11 H180 L186 21 L180 35 H8 L2 24 Z" fill="#0a0a0a" stroke="#f5f1e8" stroke-width="3" stroke-linejoin="miter"/>
+    <text x="94" y="29" text-anchor="middle" font-family="Impact,'Arial Narrow Bold','Arial Black',sans-serif" font-size="20" font-weight="900" letter-spacing="1.6" fill="#ffffff">WEDNESDAY</text>
+  </g>
+</svg>

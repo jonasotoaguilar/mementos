@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="230" viewBox="0 0 190 230" role="img" aria-label="zap-bolt.svg">
+
+  <path d="M120 8L40 124H98L36 222L170 96H110L150 8Z" fill="#0a0a0a" transform="translate(8 8)"/>
+  <path d="M120 8L40 124H98L36 222L170 96H110L150 8Z" fill="#e60012" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="miter"/>
+</svg>

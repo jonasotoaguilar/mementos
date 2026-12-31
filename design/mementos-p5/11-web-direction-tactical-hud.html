@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mementos — Direction D: Tactical HUD</title>
+<style>
+  :root{
+    --ink:#0A0A0A; --paper:#F5F1E8; --white:#FFFFFF; --red:#E60012; --red-deep:#B00010;
+    --cyan:#35DDF0; --gold:#FFD23F; --meta-paper:#5A5752; --meta-ink:#B8B4AB;
+    --display:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  .sheet{max-width:1440px;margin:0 auto;padding:26px 40px 44px;position:relative;overflow:hidden}
+  /* header */
+  .dir-head{display:flex;gap:20px;align-items:flex-start}
+  .letter{flex:0 0 auto;width:78px;height:78px;display:grid;place-items:center;background:var(--red);color:var(--white);
+    border:2px solid var(--paper);box-shadow:5px 5px 0 var(--ink);font-family:var(--display);font-size:52px;line-height:1;transform:rotate(-3deg)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 6px}
+  .dir-head h1{font-family:var(--display);font-size:clamp(40px,5vw,64px);line-height:.92;margin:0;text-transform:uppercase;letter-spacing:.02em;color:var(--white)}
+  .dir-head h1 em{font-family:var(--serif);font-style:italic;color:var(--gold);text-transform:none;font-size:.9em}
+  .concept{max-width:720px;margin:10px 0 0;color:var(--meta-ink);font-size:15px}
+  .concept b{color:var(--white)}
+  .tradeoff{flex:0 0 330px;margin-left:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);padding:12px 14px;transform:rotate(-1.2deg)}
+  .tradeoff b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--red-deep);margin-bottom:3px}
+  .tradeoff p{margin:0;font-size:13px;line-height:1.45}
+  .moves{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;padding:0}
+  .moves li{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:6px 11px;
+    font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .moves li:nth-child(2n){transform:rotate(1deg)}
+  /* desktop mock */
+  .desktop-mock{position:relative;width:1360px;height:820px;margin:0 auto;background:var(--ink);border:2px solid var(--paper);
+    box-shadow:8px 8px 0 var(--red);overflow:hidden}
+  .rings{position:absolute;inset:0;background:
+    repeating-radial-gradient(circle at 68% 46%, transparent 0 38px, rgba(230,0,18,.55) 38px 46px, transparent 46px 86px);pointer-events:none}
+  .desk::after{content:"";position:absolute;right:-40px;bottom:-40px;width:360px;height:220px;color:var(--paper);
+    background-image:radial-gradient(circle,currentColor 1.4px,transparent 1.7px);background-size:9px 9px;opacity:.12;pointer-events:none}
+  .top-strip{position:absolute;left:26px;right:26px;top:20px;height:46px;z-index:4;background:var(--ink);border:2px solid var(--paper);
+    display:flex;align-items:center;gap:18px;padding:0 14px;transform:rotate(-.6deg);box-shadow:4px 4px 0 var(--red);
+    font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--paper);white-space:nowrap;overflow:hidden}
+  .top-strip .brand{font-family:var(--display);font-size:19px;letter-spacing:.05em;color:var(--white)}
+  .top-strip .brand i{font-style:normal;color:var(--gold)}
+  .top-strip .sep{width:2px;height:20px;background:var(--red);flex:0 0 auto}
+  .top-strip .push{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .top-strip .lv{background:var(--gold);color:var(--ink);padding:2px 7px;font-weight:700}
+  .panel{position:absolute;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.55);padding:14px 16px;z-index:3}
+  .panel.cut{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+  .panel.ink{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+  .panel h2,.panel h3{font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0}
+  .k{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red-deep);margin:0 0 4px}
+  .panel.ink .k{color:var(--gold)}
+  /* floating panels */
+  .p-tasks{left:56px;top:98px;width:420px;transform:rotate(-1deg)}
+  .p-tasks h2{font-size:34px;line-height:.9;margin-bottom:2px}
+  .p-tasks h2 em{font-family:var(--serif);font-style:italic;color:var(--red-deep)}
+  .p-tasks .sub{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--meta-paper);margin:0 0 10px}
+  .trow{display:flex;align-items:center;gap:10px;border-top:2px solid var(--ink);padding:8px 0}
+  .trow .box{width:22px;height:22px;flex:0 0 auto;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;background:var(--white)}
+  .trow.done .box{background:var(--ink);color:var(--gold)}
+  .trow.done .t{text-decoration:line-through;text-decoration-thickness:2px}
+  .trow .t{margin:0;font-size:14px;font-weight:600;line-height:1.3}
+  .trow .m{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--meta-paper);margin:2px 0 0}
+  .trow .tag{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px}
+  .tag.red{background:var(--red-deep);color:var(--white)} .tag.gold{background:var(--gold);color:var(--ink);border:1.5px solid var(--ink)}
+  .p-due{left:512px;top:112px;width:300px;background:var(--red-deep);color:var(--white);border-color:var(--ink);transform:rotate(1.2deg)}
+  .p-due .k{color:var(--white)}
+  .p-due .big{font-family:var(--display);font-size:74px;line-height:.82;margin:0}
+  .p-due p{margin:4px 0 0;font-size:12px;line-height:1.4}
+  .p-due .mono{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 15px;cursor:pointer;text-decoration:none;
+    font-family:var(--display);font-size:16px;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);
+    background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .p-due .btn{margin-top:10px;background:var(--paper);color:var(--ink)}
+  .p-projects{left:56px;top:500px;width:420px;transform:rotate(.7deg)}
+  .p-projects h3{font-size:20px;margin-bottom:8px}
+  .stat{display:flex;justify-content:space-between;gap:10px;border-top:2px solid var(--ink);padding:8px 0}
+  .stat:first-of-type{border-top:0;padding-top:0}
+  .stat .name{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red-deep)}
+  .stat .v{font-family:var(--display);font-size:20px;line-height:1;text-transform:uppercase;margin-top:2px}
+  .stat .s{font-size:11px;color:var(--meta-paper);margin:3px 0 0}
+  .stat .num{font-family:var(--display);font-size:36px;line-height:.9;align-self:center}
+  .p-inbox{left:512px;top:398px;width:300px;background:var(--ink);color:var(--paper);border-color:var(--paper);transform:rotate(-1.3deg)}
+  .p-inbox h3{font-size:22px}
+  .p-inbox p{margin:6px 0 0;font-size:12px;color:var(--meta-ink);line-height:1.45}
+  .p-inbox .n{display:inline-block;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);padding:1px 7px;font-family:var(--mono);font-size:12px;font-weight:700;margin-left:6px}
+  .p-next{right:36px;top:98px;width:330px;height:610px;transform:rotate(.6deg);background:var(--ink);color:var(--paper);border-color:var(--paper);overflow:hidden}
+  .p-next h3{font-size:20px;margin-bottom:10px}
+  .p-next .k{color:var(--gold)}
+  .p-next .item{border-top:2px solid rgba(245,241,232,.35);padding:9px 0}
+  .p-next .item b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .p-next .item .t{font-family:var(--display);font-size:16px;line-height:1.05;text-transform:uppercase;margin:4px 0 2px}
+  .p-next .item .m{font-family:var(--mono);font-size:11px;color:var(--meta-ink);margin:0}
+  .p-next .note{margin-top:12px;background:var(--paper);color:var(--ink);padding:9px 11px;border:2px solid var(--ink)}
+  .p-next .note b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--red-deep);margin-bottom:2px}
+  .p-next .note p{margin:0;font-size:12px;line-height:1.4}
+  .area-plates{position:absolute;left:20px;top:100px;display:flex;flex-direction:column;gap:8px;z-index:2}
+  .area-plates span{writing-mode:vertical-rl;transform:rotate(180deg);background:var(--ink);color:var(--paper);border:2px solid var(--paper);
+    font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:8px 4px}
+  .desk-star{position:absolute;right:360px;top:70px;width:60px;height:60px;color:var(--gold);transform:rotate(14deg);z-index:2}
+  /* lower */
+  .lower{display:flex;gap:26px;align-items:flex-start;margin-top:26px}
+  .phone{flex:0 0 auto;width:390px;height:720px;background:var(--ink);border:2px solid var(--paper);box-shadow:6px 6px 0 var(--red);
+    position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .phone .ph-rings{position:absolute;inset:0;background:repeating-radial-gradient(circle at 60% 36%, transparent 0 34px, rgba(230,0,18,.5) 34px 41px, transparent 41px 78px);pointer-events:none}
+  .ph-strip{position:relative;z-index:2;margin:12px 12px 0;background:var(--ink);border:2px solid var(--paper);display:flex;align-items:center;gap:8px;
+    padding:8px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper);transform:rotate(-.6deg)}
+  .ph-strip .brand{font-family:var(--display);font-size:16px;color:var(--white)}
+  .ph-strip .lv{margin-left:auto;background:var(--gold);color:var(--ink);padding:1px 6px;font-weight:700}
+  .ph-body{position:relative;z-index:2;flex:1;padding:14px 12px;overflow:hidden}
+  .ph-body h2{font-family:var(--display);font-size:36px;line-height:.9;margin:0 0 2px;text-transform:uppercase}
+  .ph-body h2 em{font-family:var(--serif);font-style:italic;color:var(--gold)}
+  .ph-body .sub{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--meta-ink);margin:0 0 10px}
+  .ph-card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);padding:10px 11px;margin-bottom:10px;transform:rotate(-.8deg)}
+  .ph-card h3{font-family:var(--display);font-size:17px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px}
+  .ph-card .trow{padding:6px 0}
+  .ph-card .trow .t{font-size:12.5px}
+  .ph-due{background:var(--red-deep);color:var(--white);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--gold);padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:10px;transform:rotate(.8deg)}
+  .ph-due .big{font-family:var(--display);font-size:36px;line-height:.85;margin:0}
+  .ph-due p{margin:0;font-size:11px;line-height:1.35}
+  .ph-due .btn{margin-left:auto;min-height:44px;padding:6px 12px;font-size:13px}
+  .ph-nav{position:relative;z-index:2;flex:0 0 auto;margin:0 12px 12px;background:var(--ink);border:2px solid var(--paper);border-radius:30px;
+    display:grid;grid-template-columns:repeat(4,1fr);padding:5px;gap:2px}
+  .ph-nav a{min-height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--paper);
+    font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .ph-nav a[aria-current="page"]{background:var(--red);color:var(--white);border-radius:24px;position:relative}
+  .notes-card{flex:1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:20px 22px}
+  .notes-card h2{font-family:var(--display);font-size:24px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+  .notes-card h2 + p{margin:0 0 14px;font-size:14px;color:var(--meta-paper)}
+  .notes-card ul{margin:0 0 16px;padding-left:20px;font-size:14px}
+  .notes-card li{margin-bottom:6px}
+  .notes-card .rule{border:0;border-top:2px solid var(--ink);margin:14px 0}
+  .notes-card .small{font-size:12.5px;color:var(--meta-paper);line-height:1.55}
+  .foot{margin-top:26px;border-top:2px solid var(--red);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--meta-ink);text-transform:uppercase}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="dir-head">
+    <div class="letter" aria-hidden="true">D</div>
+    <div>
+      <p class="kicker">Mementos · Web design direction · 2026-12-28</p>
+      <h1>Tactical <em>HUD</em></h1>
+      <p class="concept"><b>Mementos as a command center.</b> Red concentric rings on ink, a skewed status strip, and floating cut-corner HUD panels for today's work, due reviews, projects and inbox. Content stays level inside the panels so the atmosphere never costs readability.</p>
+    </div>
+    <div class="tradeoff">
+      <b>Tradeoff</b>
+      <p>Most atmospheric and information-dense; highest risk of visual noise — needs strict restraint on reading surfaces and panel count.</p>
+    </div>
+  </header>
+  <ul class="moves">
+    <li>Red concentric-ring canvas</li>
+    <li>Skewed status strip (date · level · due)</li>
+    <li>Floating cut-corner HUD panels</li>
+    <li>Level numerals + starburst accents</li>
+  </ul>
+
+  <section class="desktop-mock" aria-label="Desktop mockup: Tactical HUD direction">
+    <div class="rings" aria-hidden="true"></div>
+    <div class="desk" aria-hidden="true"></div>
+    <svg class="desk-star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#0A0A0A" stroke-width="1.2" d="M12 0l2 6.5L21 3l-3.5 5.5L24 12l-6.5 3.5L21 21l-6.5-3.5L12 24l-2-6.5L3 21l3.5-5.5L0 12l6.5-3.5L3 3l6.5 3.5z"/></svg>
+    <div class="top-strip" aria-hidden="true">
+      <span class="brand">★ Mementos</span><span class="sep"></span>
+      <span>12/28 Monday</span><span class="sep"></span>
+      <span>12 due</span><span class="sep"></span>
+      <span>Synced 2 min</span>
+      <span class="push"><span class="lv">LV 12 · Seeker</span><span>720 / 1,250 XP</span></span>
+    </div>
+
+    <div class="area-plates" aria-hidden="true">
+      <span>Development · pi-review</span><span>Thesis · Education</span><span>Today</span>
+    </div>
+
+    <section class="panel cut p-tasks" aria-label="Today tasks">
+      <p class="k">Today · Monday 28 Dec</p>
+      <h2>Today<em>.</em></h2>
+      <p class="sub">3 tasks · developer / learner workspace</p>
+      <div class="trow done"><span class="box" aria-hidden="true">★</span><div><p class="t">Review pi-review PR #142 threads</p><p class="m">09:30 · pi-review</p></div><span class="tag gold">Done</span></div>
+      <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Outline Thesis ch. 3 — related work</p><p class="m">11:00 · Thesis · overdue</p></div><span class="tag red">Overdue</span></div>
+      <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Read FSRS scheduler notes, ch. 3</p><p class="m">16:00 · Study</p></div></div>
+    </section>
+
+    <section class="panel cut p-due" aria-label="Due reviews">
+      <p class="k">Due reviews · FSRS</p>
+      <p class="big">12</p>
+      <p>Flashcards waiting<span class="mono">~6 min · FSRS scheduler ch. 3</span></p>
+      <a class="btn" href="#study">Start →</a>
+    </section>
+
+    <section class="panel cut p-projects" aria-label="Projects">
+      <h3>Projects</h3>
+      <div class="stat"><div><p class="name">pi-review · Development</p><p class="v">4 in progress</p><p class="s">WIP 1 / 3 · 1 blocked flag</p></div><span class="num">4</span></div>
+      <div class="stat"><div><p class="name">Thesis · Education</p><p class="v">7 notes this week</p><p class="s">Latest: Incremental indexing §3</p></div><span class="num">7</span></div>
+    </section>
+
+    <section class="panel cut p-inbox" aria-label="Inbox">
+      <h3>Inbox<span class="n">3</span></h3>
+      <p>3 captures waiting to be filed — one from the CLI, two from quick capture. Nothing is lost.</p>
+      <p style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:8px">Triage →</p>
+    </section>
+
+    <aside class="panel cut p-next" aria-label="Next up">
+      <p class="k">Inspector · Next up</p>
+      <h3>Next up</h3>
+      <div class="item"><b>Due today · 17:00</b><p class="t">pi-review — index rebuild notes due</p><p class="m">Ticket P1 · pi-review</p></div>
+      <div class="item"><b>Wed 30 Dec</b><p class="t">Thesis §2.4 draft to advisor</p><p class="m">Thesis · 2 days left</p></div>
+      <div class="item"><b>Fri 01 Jan</b><p class="t">FSRS scheduler chapter summary</p><p class="m">Study · 12 cards queued</p></div>
+      <div class="note"><b>Recent capture · 09:42</b><p>“Chunk overlap 200 tokens feels right for §3”</p></div>
+      <div class="note"><b>Activity</b><p>Flashcard Good +8 Recall · Session complete +20 Consistency</p></div>
+    </aside>
+  </section>
+
+  <div class="lower">
+    <div class="phone" role="img" aria-label="Mobile mockup of Tactical HUD Today screen">
+      <div class="ph-rings" aria-hidden="true"></div>
+      <div class="ph-strip"><span class="brand">★ Mementos</span><span>12/28 MON</span><span class="lv">LV 12</span></div>
+      <div class="ph-body">
+        <h2>Today<em>.</em></h2>
+        <p class="sub">3 tasks · 12 due · Mon 28 Dec</p>
+        <div class="ph-card">
+          <h3>Up next</h3>
+          <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Outline Thesis ch. 3</p><p class="m">11:00 · overdue</p></div></div>
+          <div class="trow"><span class="box" aria-hidden="true">☆</span><div><p class="t">Read FSRS notes ch. 3</p><p class="m">16:00 · Study</p></div></div>
+        </div>
+        <div class="ph-due"><div><p class="big">12</p><p>Flashcards waiting</p></div><span class="btn">Start</span></div>
+        <div class="ph-card" style="transform:rotate(.6deg)"><h3>Inbox <span style="font-family:var(--mono);font-size:11px">3</span></h3><div class="trow" style="border-top:0;padding:0"><div><p class="t">3 captures to triage</p><p class="m">CLI · quick capture</p></div></div></div>
+      </div>
+      <nav class="ph-nav" aria-label="Primary">
+        <a href="#today" aria-current="page">Today</a>
+        <a href="#inbox">Inbox</a>
+        <a href="#study">Study</a>
+        <a href="#menu">Menu</a>
+      </nav>
+    </div>
+
+    <aside class="notes-card">
+      <h2>When to choose it</h2>
+      <p>You want Mementos to feel like descending into the Mementos dungeon every time you open it: atmospheric, dense and a little dramatic.</p>
+      <ul>
+        <li>Dashboard-style sessions: scan agenda, due reviews and projects at a glance.</li>
+        <li>You like the map/HUD fantasy and want the workspace to carry it.</li>
+        <li>You accept more visual density in exchange for atmosphere.</li>
+      </ul>
+      <hr class="rule">
+      <h2>Accessibility notes</h2>
+      <p class="small">All reading content sits on level paper or ink panels with ink-on-paper 17.56:1 and white-on-red-deep 7.36:1; red is never small text on paper. Rings and halftone are decorative and aria-hidden, kept away from copy. Mobile targets are ≥44px; motion is limited to hover/focus and removed under reduced-motion.</p>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span>Mementos · Direction D — Tactical HUD · design proposal, not app code</span>
+    <span>Desktop 1360×820 mock · Mobile 390×720 mock · 2026-12-28 Monday</span>
+  </footer>
+</div>
+</body>
+</html>
