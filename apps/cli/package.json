@@ -16,11 +16,12 @@
     "mementos": "./src/index.ts"
   },
   "dependencies": {
-    "commander": "^15.1.0",
+    "@mementos/client": "workspace:*",
     "@mementos/contracts": "workspace:*",
-    "@mementos/client": "workspace:*"
+    "commander": "^15.1.0"
   },
   "devDependencies": {
+    "@mementos/server": "workspace:*",
     "@types/node": "^22.10.0",
     "tsx": "^4.23.18",
     "typescript": "^5.9.3",

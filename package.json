@@ -13,9 +13,12 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test:e2e": "playwright test",
     "mementos": "tsx apps/cli/src/index.ts",
-    "docs:check": "node docs/tools/docs-check.mjs"
+    "docs:check": "node docs/tools/docs-check.mjs",
+    "specs:check": "bash scripts/specs-check.sh",
+    "eval:retrieval": "node scripts/eval-retrieval.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.10.0",
     "fast-check": "^5.0.1",

@@ -219,11 +219,34 @@ export class PlanningService {
           next.syncToCalendar ? 1 : 0, next.listId, JSON.stringify(next.tags),
           next.recurrence ? JSON.stringify(next.recurrence) : null, next.completedAt, next.updatedAt, next.revision, id
         );
-      if (becameDone) this.progression.awardTaskCompleted(id);
+      if (becameDone) {
+        this.progression.awardTaskCompleted(id);
+        if (next.recurrence && next.dueDate) this.spawnNextOccurrence(next);
+      }
       if (next.syncToCalendar && next.dueDate) this.syncTaskToCalendar(next);
       else this.removeTaskCalendarEvent(id);
       return this.getTask(id);
     });
+  }
+
+  /** Completing a recurring task schedules the next occurrence (PLAN-01). */
+  private spawnNextOccurrence(done: Task): void {
+    const recurrence = done.recurrence;
+    if (!recurrence) return;
+    const base = done.dueDate ?? this.ctx.nowIso().slice(0, 10);
+    let nextDue: string;
+    if (recurrence.freq === "daily") nextDue = addDays(base, recurrence.interval ?? 1);
+    else if (recurrence.freq === "weekly") nextDue = addDays(base, 7 * (recurrence.interval ?? 1));
+    else nextDue = addMonths(base, recurrence.interval ?? 1);
+    if (recurrence.until && nextDue > recurrence.until) return;
+    const id = this.ctx.id();
+    const now = this.ctx.nowIso();
+    this.ctx.db
+      .prepare(
+        `INSERT INTO tasks (id, note_id, project_id, title, done, due_date, due_time, reminder_at, sync_to_calendar, list_id, tags, recurrence, created_at, updated_at, revision)
+         VALUES (?, ?, ?, ?, 0, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 1)`
+      )
+      .run(id, done.noteId, done.projectId, done.title, nextDue, done.dueTime, done.syncToCalendar ? 1 : 0, done.listId, JSON.stringify(done.tags), JSON.stringify(recurrence), now, now);
   }
 
   deleteTask(id: string): { ok: true } {

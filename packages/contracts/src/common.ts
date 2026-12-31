@@ -57,6 +57,12 @@ export const ERROR_CODES = [
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
+/** Query-string boolean: "true"/"1" → true, "false"/"0" → false (z.coerce.boolean would treat "false" as true). */
+export const queryBoolean = z.preprocess((value) => {
+  if (typeof value === "string") return value === "true" || value === "1";
+  return value;
+}, z.boolean());
+
 export const paginationQuerySchema = z.object({
   cursor: z.string().max(500).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50)

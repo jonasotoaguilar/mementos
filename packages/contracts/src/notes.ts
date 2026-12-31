@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  queryBoolean,
   expectedRevisionSchema,
   idSchema,
   idempotencyKeySchema,
@@ -72,9 +73,9 @@ export const noteListQuerySchema = paginationQuerySchema.extend({
   projectId: idSchema.optional(),
   collectionId: idSchema.optional(),
   tag: z.string().max(60).optional(),
-  favorite: z.coerce.boolean().optional(),
+  favorite: queryBoolean.optional(),
   capability: noteCapabilitySchema.optional(),
-  includeAllStates: z.coerce.boolean().optional(),
+  includeAllStates: queryBoolean.optional(),
   sort: z.enum(["recent", "title", "updated"]).optional()
 });
 export type NoteListQuery = z.infer<typeof noteListQuerySchema>;
@@ -121,7 +122,7 @@ export const noteExportSchema = z.object({
 export type NoteExport = z.infer<typeof noteExportSchema>;
 
 export const deleteQuerySchema = z.object({
-  confirm: z.coerce.boolean().optional(),
+  confirm: queryBoolean.optional(),
   expectedRevision: z.coerce.number().int().min(1).optional()
 });
 export type DeleteQuery = z.infer<typeof deleteQuerySchema>;
@@ -241,7 +242,7 @@ export const templateFromNoteInputSchema = z.object({
 
 export const templateListQuerySchema = z.object({
   category: templateCategorySchema.optional(),
-  builtIn: z.coerce.boolean().optional()
+  builtIn: queryBoolean.optional()
 });
 export type TemplateListQuery = z.infer<typeof templateListQuerySchema>;
 
@@ -290,7 +291,7 @@ export const searchQuerySchema = paginationQuerySchema.extend({
   tag: z.string().max(60).optional(),
   state: noteStateSchema.optional(),
   section: z.string().max(120).optional(),
-  expandRelations: z.coerce.boolean().optional()
+  expandRelations: queryBoolean.optional()
 });
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
 
@@ -365,3 +366,18 @@ export const markdownImportInputSchema = z.object({
     collectionId: idSchema.nullable().optional()
   }))
 });
+
+export const knowledgeMilestoneInputSchema = z.object({
+  kind: z.enum(["verified_source", "guide_complete"])
+});
+export type KnowledgeMilestoneInput = z.infer<typeof knowledgeMilestoneInputSchema>;
+
+export const cellRunnerSchema = z.enum(["js", "html", "sqlite", "python"]);
+export const interactiveCellSchema = z.object({
+  index: z.number().int().min(0),
+  enabled: z.boolean().default(false),
+  runner: cellRunnerSchema,
+  timeoutMs: z.number().int().min(100).max(30000).default(5000)
+});
+export const interactiveCellsSchema = z.array(interactiveCellSchema);
+export type InteractiveCell = z.infer<typeof interactiveCellSchema>;

@@ -1,15 +1,18 @@
-/* Mementos design tokens — source: docs/ui/persona5-design-language.md */
+/* Mementos design tokens (Persona 5-inspired, "loud chrome, calm content").
+   Source: docs/ui/persona5-design-language.md + docs/ui/background-contrast-and-palette.md */
 :root {
   --mementos-ink: #0a0a0a;
   --mementos-paper: #f5f1e8;
   --mementos-white: #ffffff;
   --mementos-red: #e60012;
   --mementos-red-deep: #b00010;
-  --mementos-cyan: #35ddf0;
   --mementos-gold: #ffd23f;
-  --mementos-meta-on-paper: #5a5752;
-  --mementos-meta-on-ink: #b8b4ab;
-  --mementos-font-display: Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif;
-  --mementos-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mementos-font-mono: "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mementos-cyan: #35ddf0;
+  --mementos-muted: #5a5752;
+  --mementos-muted-ink: #b8b4ab;
+  --mementos-shadow: 5px 5px 0 var(--mementos-ink);
+  --mementos-shadow-red: 5px 5px 0 var(--mementos-red);
+  --mementos-shadow-gold: 5px 5px 0 var(--mementos-gold);
+  --mementos-motion: 140ms cubic-bezier(.2, .9, .25, 1);
+  --mementos-radius: 4px;
 }

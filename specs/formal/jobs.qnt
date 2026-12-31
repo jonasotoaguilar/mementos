@@ -1,7 +1,7 @@
 // Background job retry/backoff with bounded attempts.
 // A job that keeps failing stops after MAX_ATTEMPTS and stays visible as failed.
 module jobs {
-  const MAX_ATTEMPTS: int
+  pure def MAX_ATTEMPTS = 5
 
   var state: str
   var attempts: int
@@ -17,14 +17,14 @@ module jobs {
     attempts' = attempts + 1,
   }
 
-  action fail = all {
+  action jobFail = all {
     state == "pending",
     attempts < MAX_ATTEMPTS,
     state' = if (attempts + 1 >= MAX_ATTEMPTS) "failed" else "pending",
     attempts' = attempts + 1,
   }
 
-  action step = any { succeed, fail }
+  action step = any { succeed, jobFail }
 
   // Safety: attempts never exceed the bound and a failed job never returns to pending.
   val boundedAttempts = attempts <= MAX_ATTEMPTS

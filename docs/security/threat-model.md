@@ -14,4 +14,5 @@ status: current
 | Malicious uploads / traversal | Extension allowlist, 25MB limit, filename `..`/slash rejection, hashed storage paths | `packages/domain/src/attachments.ts` |
 | Publishing secrets | Publication requires explicit public body; secret/private-path scan blocks; duplicates warned; dry-run supported | `packages/domain/src/integrations.ts` |
 | Credential leakage in logs/exports | Tokens hashed; integration config never serialized in API responses; no secrets in logs | `auth.ts`, `integrations.ts` |
+| Interactive cell escape / network | Opaque-origin `iframe sandbox=allow-scripts` with strict CSP (`connect-src 'none'` except self-hosted Python runtime origin), parent-enforced timeout, cancellation destroys iframe, output capped; no shell/server execution | `apps/web/src/cells.ts` |
 | Data loss on conflict | Optimistic `expectedRevision`; 409 with `current`; transactional writes; backups | `notes.ts`, `backup.ts` |

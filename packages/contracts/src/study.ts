@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { expectedRevisionSchema, idSchema, idempotencyKeySchema, isoTimestampSchema, paginatedSchema, paginationQuerySchema } from "./common.js";
+import { expectedRevisionSchema, idSchema, idempotencyKeySchema, isoTimestampSchema, paginatedSchema, paginationQuerySchema, queryBoolean } from "./common.js";
 
 export const notebookKindSchema = z.enum(["notebook", "book", "chapter", "concept", "reference", "exercise"]);
 export type NotebookKind = z.infer<typeof notebookKindSchema>;
@@ -10,6 +10,7 @@ export const notebookSchema = z.object({
   kind: notebookKindSchema,
   parentId: idSchema.nullable(),
   noteId: idSchema.nullable(),
+  completedAt: isoTimestampSchema.nullable().default(null),
   createdAt: isoTimestampSchema,
   updatedAt: isoTimestampSchema
 });
@@ -25,6 +26,7 @@ export const notebookUpdateInputSchema = notebookCreateInputSchema.partial();
 export type NotebookUpdateInput = z.infer<typeof notebookUpdateInputSchema>;
 export interface NotebookTree {
   id: string;
+  completedAt?: string | null;
   title: string;
   kind: NotebookKind;
   parentId: string | null;
@@ -90,7 +92,7 @@ export const cardListQuerySchema = paginationQuerySchema.extend({
   notebookId: idSchema.optional(),
   noteId: idSchema.optional(),
   state: cardStateSchema.optional(),
-  dueOnly: z.coerce.boolean().optional(),
+  dueOnly: queryBoolean.optional(),
   asOf: isoTimestampSchema.optional()
 });
 export type CardListQuery = z.infer<typeof cardListQuerySchema>;

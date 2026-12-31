@@ -1,0 +1,8 @@
+.m-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px; font-family: Impact, "Arial Narrow Bold", "Arial Black", sans-serif; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--mementos-white); background: var(--mementos-red); border: 2px solid var(--mementos-ink); box-shadow: 4px 4px 0 var(--mementos-ink); transform: skewX(-6deg); cursor: pointer; transition: transform var(--mementos-motion), box-shadow var(--mementos-motion), background-color var(--mementos-motion); }
+.m-button:hover:not(:disabled) { transform: skewX(-6deg) translate(-1px, -1px); box-shadow: 6px 6px 0 var(--mementos-ink); }
+.m-button:active:not(:disabled) { transform: skewX(-6deg) scale(.97); box-shadow: 2px 2px 0 var(--mementos-ink); }
+.m-button:focus-visible { outline: 3px solid var(--mementos-cyan); outline-offset: 3px; }
+.m-button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.m-button--secondary { background: var(--mementos-paper); color: var(--mementos-ink); box-shadow: 4px 4px 0 var(--mementos-red); }
+.m-button--ghost { background: transparent; color: var(--mementos-paper); border-color: var(--mementos-paper); box-shadow: 4px 4px 0 var(--mementos-gold); }
+@media (prefers-reduced-motion: reduce) { .m-button { transition: none; } .m-button:hover:not(:disabled), .m-button:active:not(:disabled) { transform: skewX(-6deg); } }

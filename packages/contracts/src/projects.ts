@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  queryBoolean,
   expectedRevisionSchema,
   idSchema,
   idempotencyKeySchema,
@@ -58,7 +59,7 @@ export const projectUpdateInputSchema = projectCreateInputSchema.partial();
 export type ProjectUpdateInput = z.infer<typeof projectUpdateInputSchema>;
 export const projectListSchema = paginatedSchema(projectSchema);
 export const projectListQuerySchema = paginationQuerySchema.extend({
-  archived: z.coerce.boolean().optional()
+  archived: queryBoolean.optional()
 });
 
 export const githubRefSchema = z.object({
@@ -127,7 +128,7 @@ export type TicketUpdateInput = z.infer<typeof ticketUpdateInputSchema>;
 export const ticketListQuerySchema = paginationQuerySchema.extend({
   projectId: idSchema.optional(),
   status: ticketStatusKeySchema.optional(),
-  blocked: z.coerce.boolean().optional(),
+  blocked: queryBoolean.optional(),
   label: z.string().max(40).optional(),
   kind: ticketKindSchema.optional()
 });
@@ -236,3 +237,17 @@ export const publishResultSchema = z.object({
   payload: z.object({ title: z.string(), body: z.string() })
 });
 export type PublishResult = z.infer<typeof publishResultSchema>;
+
+export const githubProjectsSyncInputSchema = z.object({
+  projectId: idSchema,
+  owner: z.string().min(1).max(100),
+  projectNumber: z.number().int().min(1),
+  dryRun: z.boolean().optional()
+});
+export type GithubProjectsSyncInput = z.infer<typeof githubProjectsSyncInputSchema>;
+export const githubProjectsSyncResultSchema = z.object({
+  updated: z.number().int(),
+  skipped: z.number().int(),
+  items: z.number().int(),
+  errors: z.array(z.string())
+});

@@ -1,0 +1,6 @@
+.m-pill-ui { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font: 700 11px/1.5 system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; border: 1.5px solid var(--mementos-ink); white-space: nowrap; }
+.m-pill-ui--paper { background: var(--mementos-paper); color: var(--mementos-ink); }
+.m-pill-ui--red { background: var(--mementos-red); color: var(--mementos-white); }
+.m-pill-ui--ink { background: var(--mementos-ink); color: var(--mementos-paper); }
+.m-pill-ui--cyan { background: var(--mementos-cyan); color: var(--mementos-ink); }
+.m-pill-ui--gold { background: var(--mementos-gold); color: var(--mementos-ink); }
