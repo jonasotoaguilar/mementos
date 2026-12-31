@@ -1,3 +1,10 @@
+---
+title: p5-asset-library
+owner: mementos
+sources: [PRD.md, design/mementos-p5/]
+verified: 0000000
+status: current
+---
 # Mementos P5 Asset Library v2
 
 **Status:** delivered 2026-12-31 · **Owners:** primary asset session · **Consumers:** Mementos web + mobile UI

@@ -1,3 +1,10 @@
+---
+title: views-and-components
+owner: mementos
+sources: [PRD.md, design/mementos-p5/]
+verified: 0000000
+status: current
+---
 # Mementos — Views & Components Catalog (Persona 5–inspired UI)
 
 **Companion documents:** `docs/ui/persona5-design-language.md` (tokens and rules), `docs/implementation-plan.md` (delivery order)

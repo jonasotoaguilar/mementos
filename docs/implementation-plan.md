@@ -1,3 +1,10 @@
+---
+title: implementation-plan
+owner: mementos
+sources: [PRD.md, design/mementos-p5/]
+verified: 0000000
+status: current
+---
 # Mementos — Implementation Plan
 
 **Source:** `PRD.md` v0.1 (Draft) · **Date:** 2026-12-28 · **Status:** Working plan, pending kickoff

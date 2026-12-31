@@ -1,11 +1,27 @@
 {
   "name": "mementos",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "type": "module",
   "packageManager": "pnpm@10.15.0",
   "scripts": {
-    "test": "pnpm -r test",
+    "dev": "pnpm --filter @mementos/server dev",
+    "dev:web": "pnpm --filter @mementos/web dev",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
     "test:ui": "pnpm --filter @mementos/ui test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test:e2e": "playwright test",
+    "mementos": "tsx apps/cli/src/index.ts",
+    "docs:check": "node docs/tools/docs-check.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.10.0",
+    "fast-check": "^5.0.1",
+    "msw": "^2.12.0",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   }
 }
