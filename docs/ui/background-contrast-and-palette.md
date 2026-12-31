@@ -1,3 +1,10 @@
+---
+title: background-contrast-and-palette
+owner: mementos
+sources: [PRD.md, design/mementos-p5/]
+verified: 0000000
+status: current
+---
 # Backgrounds, Contrast & Attention Guide
 
 **Companion to:** `docs/ui/p5-asset-library.md` (assets, components, artboards)

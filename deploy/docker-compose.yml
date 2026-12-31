@@ -1,0 +1,25 @@
+services:
+  mementos:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: mementos
+    restart: unless-stopped
+    # Loopback only: expose privately through Tailscale Serve, never LAN or public ports.
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "8787"
+      MEMENTOS_DB: /data/mementos.db
+      MEMENTOS_UPLOADS: /data/uploads
+    volumes:
+      - mementos-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  mementos-data:

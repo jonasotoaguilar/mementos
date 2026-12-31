@@ -1,3 +1,10 @@
+---
+title: persona5-visual-research
+owner: mementos
+sources: [PRD.md, design/mementos-p5/]
+verified: 0000000
+status: current
+---
 # Persona 5–inspired visual research — menus, backgrounds, asset kits
 
 Scope: original Mementos visual assets, not copies. We reuse *principles* (flat spot colour, tilt, cut-paper collage, ransom lettering, halftone print texture, diagonal wipes) and never Atlus characters, logos, official lettering or ripped textures.

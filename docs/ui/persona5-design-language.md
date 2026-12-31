@@ -1,3 +1,10 @@
+---
+title: persona5-design-language
+owner: mementos
+sources: [PRD.md, design/mementos-p5/]
+verified: 0000000
+status: current
+---
 # Mementos — Persona 5 Design Language
 
 > Status: Working design guide for the `mementos-p5` direction. It owns the shared tokens, composition rules and component blueprints used by the desktop, mobile and atlas artboards and, later, by `packages/ui`.
