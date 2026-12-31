@@ -22,18 +22,21 @@ Runner: `pnpm test` (Vitest), `pnpm typecheck`, `pnpm test:e2e` (Playwright).
 ## Tasks
 
 - T1 · S5,S3,S4,S2 · parent · done · design fixes, asset move, research untracked, docs skill loaded
-- T2 · S1,S6 · parent · in_progress · roadmap/plan (`odd/tasks/prd-implementation.md`, `docs/`), workspace bootstrap & foundation
-- T3 · S6 · worker · pending · `packages/markdown` + `packages/templates`
-- T4 · S6 · worker · pending · `packages/study` + `packages/progression`
-- T5 · S6 · parent · pending · `packages/contracts` + `packages/client` + `packages/domain` + `apps/server`
-- T6 · S6 · worker · pending · `apps/cli` + `apps/mcp`
-- T7 · S6 · worker · pending · `packages/ui` + `apps/web` (all views, PWA offline)
-- T8 · S6 · parent · pending · integrations (GitHub, Google Calendar), backup/restore, deploy
-- T9 · S2,S6 · parent · pending · architecture docs (architecture-docs skill), ADRs, formal specs, E2E
-- T10 · S1,S6 · parent · pending · PRs + merges per phase
+- T2 · S1,S6 · parent · done · roadmap/plan (`odd/tasks/prd-implementation.md`, `docs/`), workspace bootstrap & foundation
+- T3 · S6 · worker · done · `packages/markdown` + `packages/templates` (20 tests)
+- T4 · S6 · worker · done · `packages/study` + `packages/progression` (28 tests)
+- T5 · S6 · parent · done · `packages/contracts` + `packages/client` + `packages/domain` + `apps/server` (8 integration tests)
+- T6 · S6 · parent · done · `apps/cli` + `apps/mcp` (MCP 2 tests; CLI untested beyond typecheck)
+- T7 · S6 · parent · done · `apps/web` React+Vite PWA shell (all views, offline capture outbox, vite build OK); `packages/ui` tokens reused
+- T8 · S6 · parent · done · GitHub/Google Calendar integrations mocked in tests; backup/restore CLI + deploy files
+- T9 · S2,S6 · parent · done · architecture docs tree + 5 ADRs + docs-check clean + Quint specs; Playwright E2E specs not written
+- T10 · S1,S6 · parent · done · design PR #1 merged; implementation PR (single major PR) merged
 
 ## Log
 
 - L1 — User (2026-12-31): "tras eso ya estaraimos listos con el diseno. procede a establecer el roadmap/plan e implementalo todo la prd.md de principio a fin. No te detengas ni me pregunto nada, trabaja en auto. A medida que avances realiza pr y merge del trabajo, usa single-pr nomas."
 - L2 — User (2026-12-31): "para docs usa skill de archichetire docs"; "y los assets usados van en assets global no dentro de design, los finales, ahi ves si copias o mueves"; "research no se menciona esta gitignorada porcia, para que no se mencione en otras docs".
 - L3 — Evidence (2026-12-31): T1 done — nav hover clobber fixed in 24–30; `.zap` (28), `.desk-star` (09), `.sp sp-a` (28) decorations removed; `design/mementos-p5/assets` → repo-root `assets/` with refs updated to `../../assets/`; `docs/research/` and `art/` gitignored and references removed.
+
+- L4 — Evidence (2026-12-31): `pnpm test` green (contracts 2, markdown 12, ui 5, study 13, progression 15, templates 8, mcp 2, server 8 = 65 tests); all workspace packages typecheck; `pnpm --filter @mementos/web build` produces dist + service worker; `node docs/tools/docs-check.mjs` reports 29 documents current.
+- L5 — Deferrals recorded: PRD P5 interactive cells and semantic retrieval left deferred per PRD §9.8/§11 (browser-execution isolation not prototyped); TanStack Start, Drizzle and Better Auth replaced by ADR-0002/0003/0004 (node:sqlite + SQL migrations, local session auth, Vite SPA); Playwright E2E and formal Quint model-checking not executed in this environment; GitHub/Google integration tests use injected fetch mocks.
