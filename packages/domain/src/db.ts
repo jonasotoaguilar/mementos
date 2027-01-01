@@ -1,4 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { MIGRATIONS, currentVersion } from "./schema.js";
 
 export type Db = DatabaseSync;
@@ -10,6 +12,9 @@ export interface OpenDatabaseOptions {
 }
 
 export function openDatabase(options: OpenDatabaseOptions): Db {
+  if (options.path !== ":memory:" && !options.path.startsWith("file:")) {
+    mkdirSync(dirname(options.path), { recursive: true });
+  }
   const db = new DatabaseSync(options.path);
   db.exec("PRAGMA foreign_keys = ON;");
   if (options.path !== ":memory:") {
