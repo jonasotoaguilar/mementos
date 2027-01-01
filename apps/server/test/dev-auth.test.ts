@@ -51,7 +51,7 @@ describe("dev auth + demo seed (S6)", () => {
 
     const cfg = await app.inject({ method: "GET", url: "/api/v1/auth/config" });
     expect(cfg.statusCode).toBe(200);
-    expect(cfg.json()).toEqual({ devAuth: true, userExists: true });
+    expect(cfg.json()).toEqual({ devAuth: true, userExists: true, authenticated: false });
 
     const post = await app.inject({ method: "POST", url: "/api/v1/auth/dev-login" });
     expect(post.statusCode).toBe(200);
@@ -108,7 +108,7 @@ describe("dev auth + demo seed (S6)", () => {
   it("without devAuth: config false and dev-login 404 (POST+GET)", async () => {
     built = await makeApp();
     const cfg = await built.app.inject({ method: "GET", url: "/api/v1/auth/config" });
-    expect(cfg.json()).toEqual({ devAuth: false, userExists: false });
+    expect(cfg.json()).toEqual({ devAuth: false, userExists: false, authenticated: false });
     for (const method of ["POST", "GET"] as const) {
       const res = await built.app.inject({
         method,

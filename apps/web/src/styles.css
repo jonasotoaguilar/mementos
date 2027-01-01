@@ -1912,3 +1912,48 @@ button:active {
     transform: none !important;
   }
 }
+
+.m-plate {
+  min-width: 0;
+}
+/* T11 verification fixes: paper-surface link/button contrast, visible outline digits, mobile table scroll, focused plate hint */
+.m-plate--paper .link-btn,
+.cal-day-card .link-btn,
+.cal-day-card a {
+  color: #075e6b;
+  text-decoration: underline;
+}
+.m-plate--paper .link-btn.is-active {
+  color: var(--red-deep);
+}
+.cal-day-card a {
+  text-decoration: underline;
+}
+.mode-plate.is-focused span {
+  color: #ffffff;
+}
+.mode-plate.is-focused strong {
+  color: #ffffff;
+}
+.cal-digit--outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--paper);
+}
+.cal-cell.is-sat .cal-digit--outline {
+  -webkit-text-stroke-color: var(--cyan);
+}
+.cal-cell.is-sun .cal-digit--outline {
+  -webkit-text-stroke-color: #ff5a67;
+}
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.m-grid > * {
+  min-width: 0;
+}
+.m-plate--paper a,
+.capture-box a,
+.md-preview a {
+  text-decoration: underline;
+}

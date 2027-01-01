@@ -1,6 +1,6 @@
 export interface AuthBootstrapClient {
   me(): Promise<{ csrfToken?: string }>;
-  config(): Promise<{ devAuth: boolean; userExists: boolean }>;
+  config(): Promise<{ devAuth: boolean; userExists: boolean; authenticated: boolean }>;
   devLogin(): Promise<{ csrfToken: string }>;
 }
 
@@ -18,14 +18,12 @@ export async function resolveInitialAuth(
   setCsrf: (token: string | undefined) => void,
 ): Promise<InitialAuthDecision> {
   try {
-    const info = await client.me();
-    if (info?.csrfToken) setCsrf(info.csrfToken);
-    return "session";
-  } catch {
-    // No session — try the opt-in dev bootstrap.
-  }
-  try {
     const config = await client.config();
+    if (config.authenticated) {
+      const info = await client.me();
+      if (info?.csrfToken) setCsrf(info.csrfToken);
+      return "session";
+    }
     if (!config.devAuth) return "signed-out";
     const info = await client.devLogin();
     setCsrf(info.csrfToken);

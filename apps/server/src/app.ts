@@ -351,10 +351,11 @@ export async function buildApp(
     return info;
   });
 
-  app.get("/api/v1/auth/config", async () => ({
-    devAuth,
-    userExists: domain.auth.userCount() > 0,
-  }));
+  app.get("/api/v1/auth/config", async (req) => {
+    const cookieToken = req.cookies[SESSION_COOKIE];
+    const authenticated = Boolean(cookieToken && domain.auth.authenticateSession(cookieToken));
+    return { devAuth, userExists: domain.auth.userCount() > 0, authenticated };
+  });
 
   async function devLogin(reply: FastifyReply) {
     if (!devAuth) throw new DomainError("not_found", "Dev login is not available");

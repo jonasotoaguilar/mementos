@@ -193,7 +193,7 @@ test("accessibility audit: sign-in screen with dev auth off", async ({ page }) =
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ devAuth: false, userExists: true }),
+      body: JSON.stringify({ devAuth: false, userExists: true, authenticated: false }),
     }),
   );
   await page.goto("/");

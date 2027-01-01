@@ -301,13 +301,16 @@ describe("initial auth bootstrap (dev auto-login)", () => {
     expect(initialAuthStep({ meOk: false })).toBe("signed-out");
   });
 
-  it("existing session short-circuits and stores csrf", async () => {
+  it("existing session short-circuits via config.authenticated and stores csrf without a 401 probe", async () => {
     const calls: string[] = [];
     const client: AuthBootstrapClient = {
-      me: async () => ({ csrfToken: "csrf-session" }),
+      me: async () => {
+        calls.push("me");
+        return { csrfToken: "csrf-session" };
+      },
       config: async () => {
         calls.push("config");
-        return { devAuth: true, userExists: true };
+        return { devAuth: true, userExists: true, authenticated: true };
       },
       devLogin: async () => {
         calls.push("devLogin");
@@ -318,7 +321,7 @@ describe("initial auth bootstrap (dev auto-login)", () => {
     const decision = await resolveInitialAuth(client, (t) => tokens.push(t));
     expect(decision).toBe("session");
     expect(tokens).toEqual(["csrf-session"]);
-    expect(calls).toEqual([]);
+    expect(calls).toEqual(["config", "me"]);
   });
 
   it("401 then devAuth true dev-logins and stores csrf (no reload)", async () => {
@@ -326,7 +329,7 @@ describe("initial auth bootstrap (dev auto-login)", () => {
       me: async () => {
         throw new Error("401");
       },
-      config: async () => ({ devAuth: true, userExists: false }),
+      config: async () => ({ devAuth: true, userExists: false, authenticated: false }),
       devLogin: async () => ({ csrfToken: "csrf-dev" }),
     };
     const tokens: (string | undefined)[] = [];
@@ -339,7 +342,7 @@ describe("initial auth bootstrap (dev auto-login)", () => {
       me: async () => {
         throw new Error("401");
       },
-      config: async () => ({ devAuth: false, userExists: true }),
+      config: async () => ({ devAuth: false, userExists: true, authenticated: false }),
       devLogin: async () => {
         throw new Error("should not be called");
       },
@@ -349,7 +352,7 @@ describe("initial auth bootstrap (dev auto-login)", () => {
       me: async () => {
         throw new Error("401");
       },
-      config: async () => ({ devAuth: true, userExists: true }),
+      config: async () => ({ devAuth: true, userExists: true, authenticated: false }),
       devLogin: async () => {
         throw new Error("404");
       },

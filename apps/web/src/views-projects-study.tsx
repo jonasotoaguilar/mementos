@@ -360,13 +360,12 @@ export function ProjectsView({ navigate, initialProjectId, initialTicketId }: Pr
           {message}
         </p>
       )}
-      <div className="m-row project-picker" role="tablist" aria-label="Projects">
+      <div className="m-row project-picker" role="group" aria-label="Projects">
         {projects.map((p) => (
           <button
             key={p.id}
             type="button"
-            role="tab"
-            aria-selected={p.id === projectId}
+            aria-pressed={p.id === projectId}
             className={`seg-btn${p.id === projectId ? " is-active" : ""}`}
             onClick={() => {
               setProjectId(p.id);
@@ -463,36 +462,42 @@ export function ProjectsView({ navigate, initialProjectId, initialTicketId }: Pr
                 </DndContext>
               )}
               {lens === "backlog" && (
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Key</th>
-                      <th>Title</th>
-                      <th>Status</th>
-                      <th>Priority</th>
-                      <th>Effort</th>
-                      <th>Blocked</th>
-                      <th>Deadline</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tickets.map((t) => (
-                      <tr key={t.id}>
-                        <td>
-                          <button type="button" className="link-btn" onClick={() => openTicket(t)}>
-                            {t.key}
-                          </button>
-                        </td>
-                        <td>{t.title}</td>
-                        <td>{t.status}</td>
-                        <td>{t.priority}</td>
-                        <td>{t.effort}</td>
-                        <td>{t.blocked ? "Yes" : "No"}</td>
-                        <td>{t.deadline ?? "—"}</td>
+                <div className="table-scroll">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Key</th>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Effort</th>
+                        <th>Blocked</th>
+                        <th>Deadline</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {tickets.map((t) => (
+                        <tr key={t.id}>
+                          <td>
+                            <button
+                              type="button"
+                              className="link-btn"
+                              onClick={() => openTicket(t)}
+                            >
+                              {t.key}
+                            </button>
+                          </td>
+                          <td>{t.title}</td>
+                          <td>{t.status}</td>
+                          <td>{t.priority}</td>
+                          <td>{t.effort}</td>
+                          <td>{t.blocked ? "Yes" : "No"}</td>
+                          <td>{t.deadline ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
               {lens === "roadmap" && (
                 <div className="m-grid">
@@ -1241,28 +1246,30 @@ export function StudyView() {
       </div>
       {progress && progress.byTopic.length > 0 && (
         <Plate heading="Progress by topic">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Notebook</th>
-                <th>Cards</th>
-                <th>Due</th>
-                <th>Reviews</th>
-                <th>Accuracy</th>
-              </tr>
-            </thead>
-            <tbody>
-              {progress.byTopic.map((topic: any) => (
-                <tr key={topic.notebookId}>
-                  <td>{topic.title}</td>
-                  <td>{topic.cards}</td>
-                  <td>{topic.due}</td>
-                  <td>{topic.reviews}</td>
-                  <td>{Math.round(topic.accuracy * 100)}%</td>
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Notebook</th>
+                  <th>Cards</th>
+                  <th>Due</th>
+                  <th>Reviews</th>
+                  <th>Accuracy</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {progress.byTopic.map((topic: any) => (
+                  <tr key={topic.notebookId}>
+                    <td>{topic.title}</td>
+                    <td>{topic.cards}</td>
+                    <td>{topic.due}</td>
+                    <td>{topic.reviews}</td>
+                    <td>{Math.round(topic.accuracy * 100)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Plate>
       )}
       <Plate heading={`Cards (${cards.length})`}>

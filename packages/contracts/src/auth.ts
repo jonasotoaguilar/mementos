@@ -25,6 +25,8 @@ export type SessionInfo = z.infer<typeof sessionInfoSchema>;
 export const publicAuthConfigSchema = z.object({
   devAuth: z.boolean(),
   userExists: z.boolean(),
+  /** True when the request carries a valid session cookie (lets the web app avoid a noisy 401 probe). */
+  authenticated: z.boolean(),
 });
 export type PublicAuthConfig = z.infer<typeof publicAuthConfigSchema>;
 

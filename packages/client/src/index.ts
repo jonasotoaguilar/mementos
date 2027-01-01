@@ -39,7 +39,7 @@ export interface MementosClient {
       password: string;
     }): Promise<{ csrfToken: string; user: { id: string; username: string } }>;
     me(): Promise<{ user: { id: string; username: string }; csrfToken: string; authMode: string }>;
-    config(): Promise<{ devAuth: boolean; userExists: boolean }>;
+    config(): Promise<{ devAuth: boolean; userExists: boolean; authenticated: boolean }>;
     devLogin(): Promise<{
       user: { id: string; username: string; displayName: string; createdAt: string };
       csrfToken: string;
