@@ -18,7 +18,9 @@
     "eval:retrieval": "node scripts/eval-retrieval.mjs",
     "lint": "oxlint",
     "format": "oxfmt apps packages e2e scripts docs/tools/*.mjs",
-    "format:check": "oxfmt --check apps packages e2e scripts docs/tools/*.mjs"
+    "format:check": "oxfmt --check apps packages e2e scripts docs/tools/*.mjs",
+    "dev:demo": "MEMENTOS_DEV_AUTH=1 MEMENTOS_SEED_DEMO=1 pnpm --filter @mementos/server dev",
+    "seed:demo": "pnpm --filter @mementos/server seed"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

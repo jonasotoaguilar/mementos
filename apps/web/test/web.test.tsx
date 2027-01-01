@@ -19,6 +19,12 @@ import {
 import { lastSlotTarget, hubEntries, MobileNav } from "../src/components/shell.js";
 import { NEW_ACTIONS } from "../src/components/new-menu.js";
 import { notifyDueReminders, notificationSupported } from "../src/notifications.js";
+import {
+  initialAuthStep,
+  resolveInitialAuth,
+  type AuthBootstrapClient,
+} from "../src/auth-bootstrap.js";
+import { getCsrf, setCsrf } from "../src/api.js";
 
 describe("interactive cells", () => {
   it("lists only runnable code blocks and keeps fenced code inert until enabled", () => {
@@ -282,5 +288,82 @@ describe("S6 web UX helpers", () => {
     expect(html.slice(r[0]!.start, r[0]!.end)).toContain("Sub");
     expect(html.slice(r[0]!.start, r[0]!.end)).not.toContain("c");
     expect(html.slice(r[1]!.start, r[1]!.end)).toBe("<h3>Sub</h3><p>b</p>");
+  });
+});
+
+describe("initial auth bootstrap (dev auto-login)", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("pure decision: session wins, then dev-login, then signed-out", () => {
+    expect(initialAuthStep({ meOk: true, devAuth: true })).toBe("signed-in");
+    expect(initialAuthStep({ meOk: false, devAuth: true })).toBe("dev-login");
+    expect(initialAuthStep({ meOk: false, devAuth: false })).toBe("signed-out");
+    expect(initialAuthStep({ meOk: false })).toBe("signed-out");
+  });
+
+  it("existing session short-circuits via config.authenticated and stores csrf without a 401 probe", async () => {
+    const calls: string[] = [];
+    const client: AuthBootstrapClient = {
+      me: async () => {
+        calls.push("me");
+        return { csrfToken: "csrf-session" };
+      },
+      config: async () => {
+        calls.push("config");
+        return { devAuth: true, userExists: true, authenticated: true };
+      },
+      devLogin: async () => {
+        calls.push("devLogin");
+        return { csrfToken: "csrf-dev" };
+      },
+    };
+    const tokens: (string | undefined)[] = [];
+    const decision = await resolveInitialAuth(client, (t) => tokens.push(t));
+    expect(decision).toBe("session");
+    expect(tokens).toEqual(["csrf-session"]);
+    expect(calls).toEqual(["config", "me"]);
+  });
+
+  it("401 then devAuth true dev-logins and stores csrf (no reload)", async () => {
+    const client: AuthBootstrapClient = {
+      me: async () => {
+        throw new Error("401");
+      },
+      config: async () => ({ devAuth: true, userExists: false, authenticated: false }),
+      devLogin: async () => ({ csrfToken: "csrf-dev" }),
+    };
+    const tokens: (string | undefined)[] = [];
+    expect(await resolveInitialAuth(client, (t) => tokens.push(t))).toBe("dev");
+    expect(tokens).toEqual(["csrf-dev"]);
+  });
+
+  it("devAuth false or devLogin failure falls back to signed-out", async () => {
+    const off: AuthBootstrapClient = {
+      me: async () => {
+        throw new Error("401");
+      },
+      config: async () => ({ devAuth: false, userExists: true, authenticated: false }),
+      devLogin: async () => {
+        throw new Error("should not be called");
+      },
+    };
+    expect(await resolveInitialAuth(off, () => {})).toBe("signed-out");
+    const failing: AuthBootstrapClient = {
+      me: async () => {
+        throw new Error("401");
+      },
+      config: async () => ({ devAuth: true, userExists: true, authenticated: false }),
+      devLogin: async () => {
+        throw new Error("404");
+      },
+    };
+    expect(await resolveInitialAuth(failing, () => {})).toBe("signed-out");
+  });
+
+  it("setCsrf persists the token the api client will send", () => {
+    setCsrf("csrf-xyz");
+    expect(getCsrf()).toBe("csrf-xyz");
+    setCsrf(undefined);
+    expect(getCsrf()).toBeUndefined();
   });
 });

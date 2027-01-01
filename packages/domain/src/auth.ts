@@ -6,6 +6,15 @@ import type { AgentToken, AgentTokenScope, AuditEntry, User } from "@mementos/co
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
+/** Fixed local dev/test identity. Only used when dev auth is explicitly opted in. */
+export const DEV_USER = {
+  username: "tester",
+  password: "mementos-dev-password",
+  displayName: "Test User",
+} as const;
+
+export const DEV_AGENT_TOKEN = "mmt_dev_0123456789abcdef0123456789abcdef";
+
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
@@ -68,6 +77,51 @@ export class AuthService {
       )
       .run(id, username, input.displayName ?? username, hashPassword(input.password), now);
     return { id, username, displayName: input.displayName ?? username, createdAt: now };
+  }
+
+  /** Idempotently create (or return) the named user. Dev-mode/seed only: unlike
+   * bootstrapUser this is allowed even when other users already exist. */
+  ensureUser(input: { username: string; password: string; displayName?: string }): User {
+    const username = input.username.trim().toLowerCase();
+    const existing = this.ctx.db.prepare("SELECT * FROM users WHERE username = ?").get(username) as
+      | Row
+      | undefined;
+    if (existing) return rowToUser(existing);
+    const id = this.ctx.id();
+    const now = this.ctx.nowIso();
+    this.ctx.db
+      .prepare(
+        "INSERT INTO users (id, username, display_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+      )
+      .run(id, username, input.displayName ?? username, hashPassword(input.password), now);
+    return { id, username, displayName: input.displayName ?? username, createdAt: now };
+  }
+
+  /** Idempotently ensure an agent token with the given plaintext exists (stored hashed only). */
+  ensureAgentToken(input: { name: string; token: string; scopes: AgentTokenScope[] }): AgentToken {
+    const tokenHash = hashToken(input.token);
+    const existing = this.ctx.db
+      .prepare("SELECT * FROM agent_tokens WHERE token_hash = ?")
+      .get(tokenHash) as Row | undefined;
+    if (existing) return rowToAgentToken(existing);
+    const parts = input.token.split("_");
+    const prefix = parts.length >= 2 ? `${parts[0]}_${parts[1]}` : (parts[0] ?? "mmt");
+    const id = this.ctx.id();
+    const now = this.ctx.nowIso();
+    this.ctx.db
+      .prepare(
+        "INSERT INTO agent_tokens (id, name, scopes, prefix, token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .run(id, input.name.trim(), JSON.stringify(input.scopes), prefix, tokenHash, now);
+    return {
+      id,
+      name: input.name.trim(),
+      scopes: [...input.scopes],
+      prefix,
+      createdAt: now,
+      lastUsedAt: null,
+      revokedAt: null,
+    };
   }
 
   userCount(): number {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, InputField, LevelUpSplash, Pill, Plate } from "@mementos/ui";
 import { api, setCsrf } from "./api.js";
+import { resolveInitialAuth } from "./auth-bootstrap.js";
 import {
   AudioPrefs,
   isAudioToggleKey,
@@ -57,42 +58,51 @@ function SignIn({ onDone }: { onDone: () => void }) {
   }
   return (
     <main className="signin-page">
-      <h1 className="m-title">Mementos</h1>
-      <form className="m-plate m-plate--paper" onSubmit={submit} aria-label="Sign in">
-        <InputField
-          label="Username"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          autoComplete="username"
-          required
-        />
-        <InputField
-          label="Password"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete={mode === "bootstrap" ? "new-password" : "current-password"}
-          required
-          hint={mode === "bootstrap" ? "At least 8 characters" : undefined}
-        />
-        {error && (
-          <p role="alert" className="field-error">
-            {error}
-          </p>
-        )}
-        <div className="m-row">
-          <Button type="submit" disabled={busy}>
-            {mode === "bootstrap" ? "Create local account" : "Sign in"}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => setMode(mode === "login" ? "bootstrap" : "login")}
-          >
-            {mode === "login" ? "First run? Create account" : "Back to sign in"}
-          </Button>
-        </div>
-      </form>
-      <p className="muted">Private workspace · loopback + Tailscale only</p>
+      <div className="signin-bg" aria-hidden="true" />
+      <div className="signin-bg__scrim" aria-hidden="true" />
+      <div className="signin-bg__halftone" aria-hidden="true" />
+      <div className="signin-inner">
+        <img className="signin-brand-icon" src="/icon-512.png" alt="" width="56" height="56" />
+        <h1 className="m-title signin-wordmark">Mementos</h1>
+        <span className="signin-sticker" aria-hidden="true">
+          Local workspace
+        </span>
+        <form className="m-plate m-plate--paper signin-card" onSubmit={submit} aria-label="Sign in">
+          <InputField
+            label="Username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            required
+          />
+          <InputField
+            label="Password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete={mode === "bootstrap" ? "new-password" : "current-password"}
+            required
+            hint={mode === "bootstrap" ? "At least 8 characters" : undefined}
+          />
+          {error && (
+            <p role="alert" className="field-error">
+              {error}
+            </p>
+          )}
+          <div className="m-row">
+            <Button type="submit" disabled={busy}>
+              {mode === "bootstrap" ? "Create local account" : "Sign in"}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => setMode(mode === "login" ? "bootstrap" : "login")}
+            >
+              {mode === "login" ? "First run? Create account" : "Back to sign in"}
+            </Button>
+          </div>
+        </form>
+        <p className="signin-tagline">Private workspace · loopback + Tailscale only</p>
+      </div>
     </main>
   );
 }
@@ -218,13 +228,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    api.auth
-      .me()
-      .then((info: any) => {
-        if (info.csrfToken) setCsrf(info.csrfToken);
-        setAuthState("signed-in");
-      })
-      .catch(() => setAuthState("signed-out"));
+    let cancelled = false;
+    void resolveInitialAuth(api.auth, setCsrf).then((decision) => {
+      if (cancelled) return;
+      setAuthState(decision === "signed-out" ? "signed-out" : "signed-in");
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /* ------------------------------------------------------------- audio */

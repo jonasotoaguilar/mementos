@@ -39,6 +39,12 @@ export interface MementosClient {
       password: string;
     }): Promise<{ csrfToken: string; user: { id: string; username: string } }>;
     me(): Promise<{ user: { id: string; username: string }; csrfToken: string; authMode: string }>;
+    config(): Promise<{ devAuth: boolean; userExists: boolean; authenticated: boolean }>;
+    devLogin(): Promise<{
+      user: { id: string; username: string; displayName: string; createdAt: string };
+      csrfToken: string;
+      authMode: string;
+    }>;
     logout(): Promise<unknown>;
     tokens(): Promise<unknown[]>;
     createToken(input: { name: string; scopes: string[] }): Promise<{ token: string }>;
@@ -275,6 +281,8 @@ export function createMementosClient(options: ClientOptions = {}): MementosClien
       bootstrap: (input) => request("POST", "/auth/bootstrap", { body: input }),
       login: (input) => request("POST", "/auth/login", { body: input }),
       me: () => request("GET", "/auth/me"),
+      config: () => request("GET", "/auth/config"),
+      devLogin: () => request("POST", "/auth/dev-login"),
       logout: () => request("POST", "/auth/logout"),
       tokens: () => request("GET", "/auth/tokens"),
       createToken: (input) => request("POST", "/auth/tokens", { body: input }),

@@ -1396,11 +1396,146 @@ summary:focus-visible {
   padding: 8px;
 }
 
-/* misc */
+/* misc — sign-in: full-viewport P5 slab background, paper card on top */
 .signin-page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: clip;
+  padding: 32px 16px;
+  background: linear-gradient(135deg, #1a0508 0%, #0a0a0a 55%, #2b060c 100%);
+}
+.signin-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/backgrounds/bg-title-slabs-wide.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #160509;
+}
+.signin-bg__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(100deg, rgba(230, 0, 18, 0.18) 0%, transparent 42%),
+    linear-gradient(
+      180deg,
+      rgba(10, 10, 10, 0.52) 0%,
+      rgba(10, 10, 10, 0.72) 55%,
+      rgba(10, 10, 10, 0.86) 100%
+    );
+}
+.signin-bg__halftone {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(-45deg, rgba(255, 210, 63, 0.16) 0 10px, transparent 10px 26px),
+    radial-gradient(rgba(245, 241, 232, 0.14) 1.2px, transparent 1.3px);
+  background-size:
+    100% 64px,
+    14px 14px;
+  background-position:
+    0 100%,
+    0 0;
+  background-repeat: no-repeat, repeat;
+  mask-image: linear-gradient(180deg, transparent 78%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 78%, #000 100%);
+}
+.signin-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
   max-width: 420px;
-  margin: 8vh auto;
-  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.signin-brand-icon {
+  width: 56px;
+  height: 56px;
+  align-self: center;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--red);
+  background: var(--paper);
+}
+.signin-wordmark {
+  margin: 0;
+  align-self: center;
+  font-size: clamp(44px, 9vw, 64px);
+  line-height: 1;
+  color: var(--paper);
+  transform: rotate(-2deg) skewX(-6deg);
+  text-shadow:
+    4px 4px 0 var(--red),
+    8px 8px 0 var(--ink);
+}
+.signin-sticker {
+  align-self: center;
+  transform: rotate(-2deg);
+  background: var(--red);
+  color: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 10px) 100%, 0 100%);
+  padding: 4px 14px;
+  font-family: Impact, "Arial Narrow Bold", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.signin-card {
+  width: 100%;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transform: rotate(-0.5deg);
+}
+.signin-card .m-button {
+  min-height: 48px;
+  flex: 1 1 auto;
+}
+.signin-tagline {
+  margin: 0;
+  align-self: center;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--paper);
+  box-shadow: 3px 3px 0 var(--gold);
+  padding: 5px 12px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .signin-bg {
+    background-image: url("/backgrounds/bg-title-slabs.png");
+  }
+  .signin-page {
+    align-items: flex-start;
+    padding-top: 8vh;
+  }
+  .signin-card {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signin-wordmark,
+  .signin-sticker,
+  .signin-card {
+    transform: none;
+  }
 }
 .audio-toggle {
   position: fixed;
@@ -1776,4 +1911,49 @@ button:active {
   button:active {
     transform: none !important;
   }
+}
+
+.m-plate {
+  min-width: 0;
+}
+/* T11 verification fixes: paper-surface link/button contrast, visible outline digits, mobile table scroll, focused plate hint */
+.m-plate--paper .link-btn,
+.cal-day-card .link-btn,
+.cal-day-card a {
+  color: #075e6b;
+  text-decoration: underline;
+}
+.m-plate--paper .link-btn.is-active {
+  color: var(--red-deep);
+}
+.cal-day-card a {
+  text-decoration: underline;
+}
+.mode-plate.is-focused span {
+  color: #ffffff;
+}
+.mode-plate.is-focused strong {
+  color: #ffffff;
+}
+.cal-digit--outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--paper);
+}
+.cal-cell.is-sat .cal-digit--outline {
+  -webkit-text-stroke-color: var(--cyan);
+}
+.cal-cell.is-sun .cal-digit--outline {
+  -webkit-text-stroke-color: #ff5a67;
+}
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.m-grid > * {
+  min-width: 0;
+}
+.m-plate--paper a,
+.capture-box a,
+.md-preview a {
+  text-decoration: underline;
 }

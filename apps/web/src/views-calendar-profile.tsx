@@ -775,26 +775,28 @@ export function ProfileView() {
           )}
           {section === "Ledger" && (
             <Plate heading="XP ledger">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>When</th>
-                    <th>Skill</th>
-                    <th>XP</th>
-                    <th>Reason</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ledger.map((event: any) => (
-                    <tr key={event.id}>
-                      <td>{new Date(event.createdAt).toLocaleString()}</td>
-                      <td>{event.skill}</td>
-                      <td>+{event.amount}</td>
-                      <td>{event.reason}</td>
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>When</th>
+                      <th>Skill</th>
+                      <th>XP</th>
+                      <th>Reason</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {ledger.map((event: any) => (
+                      <tr key={event.id}>
+                        <td>{new Date(event.createdAt).toLocaleString()}</td>
+                        <td>{event.skill}</td>
+                        <td>+{event.amount}</td>
+                        <td>{event.reason}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               {ledgerCursor && (
                 <Button variant="secondary" onClick={() => void loadMoreLedger()}>
                   Load more
