@@ -61,9 +61,12 @@ import {
   type SessionInfo,
 } from "@mementos/contracts";
 import {
+  DEV_AGENT_TOKEN,
+  DEV_USER,
   DomainError,
   createDomain,
   schemaVersion,
+  seedDemoData,
   validation,
   type Domain,
 } from "@mementos/domain";
@@ -86,6 +89,10 @@ export interface BuildAppOptions {
   clock?: () => Date;
   id?: () => string;
   webDist?: string;
+  /** Opt-in dev/test bootstrap. Defaults to MEMENTOS_DEV_AUTH=1. Never allowed in production. */
+  devAuth?: boolean;
+  /** Opt-in demo seed data. Defaults to MEMENTOS_SEED_DEMO=1. */
+  seedDemo?: boolean;
 }
 
 interface AuthCtx {
@@ -126,6 +133,11 @@ function parse<T extends z.ZodTypeAny>(schema: T, data: unknown): z.output<T> {
 export async function buildApp(
   options: BuildAppOptions = {},
 ): Promise<{ app: FastifyInstance; domain: Domain }> {
+  const devAuth = options.devAuth ?? process.env.MEMENTOS_DEV_AUTH === "1";
+  const seedDemo = options.seedDemo ?? process.env.MEMENTOS_SEED_DEMO === "1";
+  if (devAuth && process.env.NODE_ENV === "production") {
+    throw new Error("MEMENTOS_DEV_AUTH cannot be enabled in production");
+  }
   const logger = options.logger === false ? false : { level: process.env.LOG_LEVEL ?? "info" };
   const app = Fastify({
     logger,
@@ -144,6 +156,19 @@ export async function buildApp(
   });
 
   domain.templates.ensureSeeded();
+
+  if (devAuth) {
+    domain.auth.ensureUser(DEV_USER);
+    domain.auth.ensureAgentToken({
+      name: "dev-agent",
+      token: process.env.MEMENTOS_DEV_TOKEN ?? DEV_AGENT_TOKEN,
+      scopes: ["read", "write", "publish"],
+    });
+  }
+  if (seedDemo) {
+    const result = seedDemoData(domain);
+    app.log.info({ seed: result }, "demo seed");
+  }
 
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: 25 * 1024 * 1024, files: 1 } });
@@ -325,6 +350,22 @@ export async function buildApp(
     const info: SessionInfo = { user, csrfToken: login.csrfToken, authMode: "session" };
     return info;
   });
+
+  app.get("/api/v1/auth/config", async () => ({
+    devAuth,
+    userExists: domain.auth.userCount() > 0,
+  }));
+
+  async function devLogin(reply: FastifyReply) {
+    if (!devAuth) throw new DomainError("not_found", "Dev login is not available");
+    domain.auth.ensureUser(DEV_USER);
+    const login = domain.auth.login(DEV_USER.username, DEV_USER.password);
+    setSession(reply, login.sessionToken, login.expiresAt);
+    const info: SessionInfo = { user: login.user, csrfToken: login.csrfToken, authMode: "session" };
+    return info;
+  }
+  app.post("/api/v1/auth/dev-login", async (_req, reply) => devLogin(reply));
+  app.get("/api/v1/auth/dev-login", async (_req, reply) => devLogin(reply));
 
   app.post("/api/v1/auth/login", async (req, reply) => {
     const body = parse(loginInputSchema, req.body);
@@ -543,7 +584,7 @@ export async function buildApp(
 
   /* ------------------------------------------------------------ workspace */
 
-  app.get("/api/v1/export", { preHandler: guard("session") }, async () =>
+  app.get("/api/v1/export", { preHandler: guard("read") }, async () =>
     domain.backup.exportWorkspace(),
   );
   app.post("/api/v1/import", { preHandler: guard("session") }, async (req) =>

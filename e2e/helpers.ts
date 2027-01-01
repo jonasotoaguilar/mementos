@@ -5,9 +5,12 @@ export const PASSWORD = "correct horse battery";
 export async function apiSession(
   request: APIRequestContext,
 ): Promise<{ cookie: string; csrf: string }> {
-  let response = await request.post("/api/v1/auth/login", {
-    data: { username: "owner", password: PASSWORD },
-  });
+  let response = await request.post("/api/v1/auth/dev-login");
+  if (response.status() !== 200) {
+    response = await request.post("/api/v1/auth/login", {
+      data: { username: "owner", password: PASSWORD },
+    });
+  }
   if (response.status() !== 200) {
     response = await request.post("/api/v1/auth/bootstrap", {
       data: { username: "owner", password: PASSWORD },

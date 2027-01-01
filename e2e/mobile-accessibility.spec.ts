@@ -144,3 +144,64 @@ test("accessibility audit (axe) on core views", async ({ page }) => {
   }
   expect(failures, failures.join("\n")).toEqual([]);
 });
+
+test("dev auth: auto-login on load and deterministic dev agent token", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: "http://127.0.0.1:8799" });
+  const page = await context.newPage();
+  // No explicit signIn(): the web app must auto-login through /auth/config + /auth/dev-login.
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Today/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
+  const me = await page.request.get("/api/v1/auth/me");
+  expect(me.status()).toBe(200);
+  const meBody = (await me.json()) as { user: { username: string; displayName: string } };
+  expect(meBody.user.username).toBe("tester");
+  expect(meBody.user.displayName).toBe("Test User");
+  await page.goto("/#/profile");
+  await expect(page.getByRole("button", { name: "Identity", exact: true })).toBeVisible();
+
+  // The dev agent token authorizes API calls directly (read/write scopes; audited as agent).
+  const token = "mmt_dev_0123456789abcdef0123456789abcdef";
+  const created = await page.request.post("/api/v1/notes", {
+    headers: { authorization: `Bearer ${token}` },
+    data: { markdown: "# Dev token note\n\ncreated by the deterministic dev agent token" },
+  });
+  expect(created.status()).toBe(200);
+  const search = await page.request.get("/api/v1/search?q=deterministic", {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  const hits = (await search.json()) as { items: { title: string }[] };
+  expect(hits.items.some((item) => item.title.includes("Dev token note"))).toBe(true);
+  // Identity page reflects the test user; the normal tester password login also works.
+  const login = await page.request.post("/api/v1/auth/login", {
+    data: { username: "tester", password: "mementos-dev-password" },
+  });
+  expect(login.status()).toBe(200);
+  await context.close();
+});
+
+test("accessibility audit: sign-in screen with dev auth off", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ error: { code: "unauthorized", message: "Authentication required" } }),
+    }),
+  );
+  await page.route("**/api/v1/auth/config", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ devAuth: false, userExists: true }),
+    }),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await page.waitForTimeout(300);
+  const results = await new AxeBuilder({ page }).analyze();
+  const failures = results.violations.filter(
+    (v) => v.impact === "critical" || v.impact === "serious",
+  );
+  expect(failures.map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 120)}`)).toEqual([]);
+});

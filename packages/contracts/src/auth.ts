@@ -22,6 +22,12 @@ export const sessionInfoSchema = z.object({
 });
 export type SessionInfo = z.infer<typeof sessionInfoSchema>;
 
+export const publicAuthConfigSchema = z.object({
+  devAuth: z.boolean(),
+  userExists: z.boolean(),
+});
+export type PublicAuthConfig = z.infer<typeof publicAuthConfigSchema>;
+
 export const agentTokenScopeSchema = z.enum(["read", "write", "publish"]);
 export type AgentTokenScope = z.infer<typeof agentTokenScopeSchema>;
 

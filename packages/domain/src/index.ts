@@ -79,5 +79,7 @@ export { openDatabase, migrate, migrateDown, schemaVersion, latestVersion, tx } 
 export { buildFtsQuery, splitSections, sectionText } from "./search.js";
 export { parseIssueTemplates, scanPublicationContent } from "./integrations.js";
 export { verifyBackupFile, restoreBackup } from "./backup.js";
+export { DEV_USER, DEV_AGENT_TOKEN } from "./auth.js";
+export { seedDemoData, type SeedResult } from "./seed.js";
 export { createGoogleAuthUrl, createPkcePair, exchangeGoogleCode, pkceChallenge } from "./oauth.js";
 export type { Ctx, DomainOptions, DomainConfig } from "./context.js";

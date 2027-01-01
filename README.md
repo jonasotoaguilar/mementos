@@ -12,6 +12,7 @@ Private, self-hosted, Markdown-first, agent-native personal workspace: capture â
 ```sh
 pnpm install
 pnpm dev            # API + static web on http://127.0.0.1:8787
+pnpm dev:demo       # local test mode: auto-login as tester + optional demo seed (MEMENTOS_SEED_DEMO=1)
 pnpm dev:web        # Vite dev server on http://127.0.0.1:5173 (proxies /api)
 pnpm test           # Vitest suites across the workspace
 pnpm typecheck
